@@ -462,27 +462,121 @@ html, body {
 
 .paper-strip {
   width: 100%;
-  min-height: 82px;
+  min-height: 112px;
   border-radius: 14px;
-  padding: 12px 14px;
-  border: 1px dashed rgba(30, 27, 58, 0.25);
+  padding: 10px 14px;
+  border: 1px solid rgba(30, 27, 58, 0.18);
+  box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.08);
   margin-bottom: 14px;
+  transition: background 0.2s ease;
 }
 
 .strip-input {
   font-family: 'Gellyroll', 'Pretendard', sans-serif;
   width: 100%;
+  min-height: 84px;
+  max-height: 240px;
   border: none;
-  background: transparent;
+  background-color: transparent;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 27px,
+    rgba(30, 27, 58, 0.14) 27px,
+    rgba(30, 27, 58, 0.14) 28px
+  );
+  background-attachment: local;
   color: #1E1B3A;
-  font-size: 19px;
-  font-weight: 700;
-  line-height: 1.35;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 28px;
+  padding: 0 2px;
   resize: none;
   outline: none;
+  overflow-y: auto;
 }
 
-.strip-input::placeholder { color: rgba(30, 27, 58, 0.45); }
+.paper-strip.dark-paper .strip-input {
+  color: #FFFFFF;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 27px,
+    rgba(255, 255, 255, 0.22) 27px,
+    rgba(255, 255, 255, 0.22) 28px
+  );
+}
+
+.strip-input::placeholder { color: #D2D2D2; opacity: 1; }
+
+.add-color-pill {
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1.5px dashed rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
+  font-family: 'Gellyroll', 'Pretendard', sans-serif;
+  font-size: 13px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  position: relative;
+}
+
+.add-color-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.add-color-confirm {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: none;
+  background: var(--accent-btn);
+  color: #FFFFFF;
+  font-family: 'Gellyroll', 'Pretendard', sans-serif;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.credits-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 12px 0 16px;
+  text-align: left;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.credits-row {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.credits-label {
+  display: block;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.65);
+  margin-bottom: 2px;
+}
+
+@keyframes paperPop {
+  0% { transform: scale(0.92) rotate(-2deg); opacity: 0.7; }
+  60% { transform: scale(1.03) rotate(0.5deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+.fold-anim {
+  animation: paperPop 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
 
 .primary-btn {
   width: 100%;
@@ -736,6 +830,7 @@ html, body {
   <header class="floating-top">
     <button class="sky-title-btn" id="editTitleBtn" type="button"><h1 class="sky-title" id="skyTitleText">5tar with M3 (우리의 종이별 일기)</h1><span class="title-edit-hint">✎</span></button>
     <div class="top-right-pills">
+      <button class="profile-pill-btn" id="creditsBtn" type="button">크레딧</button>
       <button class="profile-pill-btn" id="shareRoomBtn" type="button">링크 복사</button>
       <button class="profile-pill-btn" id="editProfileBtn" type="button">프로필</button>
       <div class="count-pill" id="starCountBadge">✦ 0</div>
@@ -761,9 +856,14 @@ html, body {
 
     <div id="writeMode">
       <div class="color-palette" id="colorPalette" role="radiogroup" aria-label="별종이 색깔"></div>
+      <div class="add-color-row hidden" id="addColorRow">
+        <input type="color" id="newColorPicker" value="#A78BFA" style="width:40px;height:36px;border:none;border-radius:10px;background:transparent;cursor:pointer;">
+        <button class="add-color-confirm" id="confirmAddColorBtn" type="button">색종이 추가하기</button>
+        <button class="cancel-fold" id="cancelAddColorBtn" type="button" style="margin-top:0;">취소</button>
+      </div>
       <div class="paper-strip" id="paperStrip">
-        <textarea class="strip-input" id="stripInput" rows="2" maxlength="120"
-          placeholder="친구한테 남길 말이나 오늘 한 줄을 적어봐"></textarea>
+        <textarea class="strip-input" id="stripInput" rows="3" maxlength="500"
+          placeholder="친구한테 남기고픈 말, 친구와 공유하고 싶은 일을 적어보기"></textarea>
       </div>
       <button class="primary-btn" id="startFoldBtn" type="button">별 접으러 가기</button>
     </div>
@@ -807,6 +907,27 @@ html, body {
   </div>
 </div>
 
+<div class="modal-backdrop" id="creditsModalBackdrop">
+  <div class="title-modal">
+    <h3>크레딧</h3>
+    <div class="credits-list">
+      <div class="credits-row">
+        <span class="credits-label">밤하늘 배경 사진</span>
+        <span>AI 생성 은하수 밤하늘 일러스트 (Pickle AI)</span>
+      </div>
+      <div class="credits-row">
+        <span class="credits-label">사용 폰트</span>
+        <span>그리운 겔리롤</span>
+      </div>
+      <div class="credits-row">
+        <span class="credits-label">만든 이</span>
+        <span>ai picke &amp; olabt</span>
+      </div>
+    </div>
+    <button class="title-save-btn" id="creditsCloseBtn" type="button" style="width:100%;">닫기</button>
+  </div>
+</div>
+
 <script>
 (function() {
   const SB_URL = 'https://iwugnlvbnpvaurwpkldp.supabase.co';
@@ -814,24 +935,43 @@ html, body {
   const PROFILE_KEY = '5tarwithMe_profile_v1';
   const DEFAULT_TITLE = '5tar with M3 (우리의 종이별 일기)';
 
+  const CUSTOM_COLORS_KEY = '5tarwithMe_custom_colors_v1';
   const COLORS = [
-    { id: 'sky',      name: '하늘',     bg: '#E0F2FE', glow: '#7DD3FC', strip: 'linear-gradient(135deg, #D8EEFF, #B5DEFF)' },
-    { id: 'mint',     name: '클로버',   bg: '#DCFCE7', glow: '#6EE7B7', strip: 'linear-gradient(135deg, #D8FAEA, #B2EECD)' },
-    { id: 'pink',     name: '딸기우유', bg: '#FCE7F3', glow: '#F9A8D4', strip: 'linear-gradient(135deg, #FFE0EC, #FFC2DA)' },
-    { id: 'lemon',    name: '레몬',     bg: '#FEF9C3', glow: '#FDE047', strip: 'linear-gradient(135deg, #FFF7C9, #FFEC99)' },
-    { id: 'lavender', name: '라벤더',   bg: '#EDE9FE', glow: '#C4B5FD', strip: 'linear-gradient(135deg, #ECE3FF, #D6C6FF)' },
-    { id: 'peach',    name: '복숭아',   bg: '#FFEDD5', glow: '#FDBA74', strip: 'linear-gradient(135deg, #FFE5D4, #FFCCA9)' }
+    { id: 'white',  name: '흰색',   bg: '#FDFFFF', glow: '#E2E8F0', strip: '#FDFFFF', dark: false },
+    { id: 'blue',   name: '파란색', bg: '#5A6E97', glow: '#93B4E8', strip: '#5A6E97', dark: true },
+    { id: 'yellow', name: '노란색', bg: '#FCE8B4', glow: '#FDE047', strip: '#FCE8B4', dark: false }
   ];
+
+  function isHexDark(hex) {
+    const h = (hex || '#FFFFFF').replace('#', '');
+    if (h.length !== 6) return false;
+    const r = parseInt(h.slice(0,2), 16);
+    const g = parseInt(h.slice(2,4), 16);
+    const b = parseInt(h.slice(4,6), 16);
+    return (0.299 * r + 0.587 * g + 0.114 * b) < 140;
+  }
 
   function makeCustomColor(hex) {
     return {
-      id: 'custom_' + hex,
-      name: '내 색깔',
-      bg: '#FFFFFF',
+      id: 'custom_' + hex.toLowerCase(),
+      name: '내 색종이',
+      bg: hex,
       glow: hex,
-      strip: 'linear-gradient(135deg, ' + hex + '77, ' + hex + 'CC)',
-      customHex: hex
+      strip: hex,
+      customHex: hex,
+      dark: isHexDark(hex)
     };
+  }
+
+  function loadSavedCustomColors() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(CUSTOM_COLORS_KEY));
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+
+  function saveCustomColors(arr) {
+    try { localStorage.setItem(CUSTOM_COLORS_KEY, JSON.stringify(arr)); } catch (e) {}
   }
 
   function randomHexColor() {
@@ -853,7 +993,7 @@ html, body {
   const urlParams = new URLSearchParams(window.location.search);
   let currentRoom = (urlParams.get('room') || 'main').trim() || 'main';
 
-  let selectedColor = COLORS[2];
+  let selectedColor = COLORS[0];
   let selectedPhoto = '';
   let foldStep = 0;
   let activeStarDbId = null;
@@ -1023,35 +1163,41 @@ html, body {
     if (typeof colorId === 'string' && colorId.startsWith('custom_')) {
       return makeCustomColor(colorId.slice(7));
     }
-    return COLORS.find(c => c.id === colorId) || COLORS[2];
+    return COLORS.find(c => c.id === colorId) || COLORS[0];
   }
+
+  const addColorRow = document.getElementById('addColorRow');
+  const newColorPicker = document.getElementById('newColorPicker');
 
   function updateStripColor() {
     paperStrip.style.background = selectedColor.strip;
+    paperStrip.classList.toggle('dark-paper', !!selectedColor.dark);
   }
 
-  let customColorInputRef = null;
+  function autoResizeStrip() {
+    stripInput.style.height = 'auto';
+    stripInput.style.height = Math.min(240, Math.max(84, stripInput.scrollHeight)) + 'px';
+  }
+  stripInput.addEventListener('input', autoResizeStrip);
+
   function syncPaletteActive() {
     paletteEl.querySelectorAll('.color-swatch[data-color-id]').forEach(el => {
       el.classList.toggle('active', el.dataset.colorId === selectedColor.id);
     });
-    if (customColorInputRef) {
-      const isCustom = !COLORS.some(c => c.id === selectedColor.id);
-      customColorInputRef.parentElement.classList.toggle('active', isCustom);
-    }
   }
 
   function renderPalette() {
-    if (paletteEl.childElementCount > 0) {
-      syncPaletteActive();
-      return;
-    }
-    COLORS.forEach(c => {
+    paletteEl.innerHTML = '';
+    const customList = loadSavedCustomColors().map(makeCustomColor);
+    const allSwatches = COLORS.concat(customList);
+
+    allSwatches.forEach(c => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'color-swatch' + (selectedColor.id === c.id ? ' active' : '');
       btn.dataset.colorId = c.id;
       btn.style.background = c.bg;
+      btn.style.boxShadow = 'inset 0 0 0 1px rgba(15,23,42,0.12)';
       btn.setAttribute('aria-label', c.name);
       btn.addEventListener('click', () => {
         selectedColor = c;
@@ -1083,31 +1229,43 @@ html, body {
     });
     paletteEl.appendChild(randBtn);
 
-    const customWrap = document.createElement('label');
-    customWrap.className = 'color-swatch';
-    customWrap.style.background = 'rgba(255,255,255,0.22)';
-    customWrap.style.border = '1.5px dashed rgba(255,255,255,0.65)';
-    customWrap.title = '직접 색깔 고르기';
-    const spanIcon = document.createElement('span');
-    spanIcon.textContent = '+';
-    spanIcon.style.fontSize = '18px';
-    spanIcon.style.fontWeight = '700';
-    spanIcon.style.color = '#FFFFFF';
-    customWrap.appendChild(spanIcon);
-    const colorInput = document.createElement('input');
-    colorInput.type = 'color';
-    colorInput.value = selectedColor.customHex || '#A78BFA';
-    colorInput.style.cssText = 'position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;';
-    colorInput.addEventListener('input', e => {
-      selectedColor = makeCustomColor(e.target.value);
-      updateStripColor();
-      syncPaletteActive();
+    const addBtn = document.createElement('button');
+    addBtn.type = 'button';
+    addBtn.className = 'add-color-pill';
+    addBtn.textContent = '+ 색종이 추가하기';
+    addBtn.addEventListener('click', () => {
+      addColorRow.classList.toggle('hidden');
     });
-    customColorInputRef = colorInput;
-    customWrap.appendChild(colorInput);
-    paletteEl.appendChild(customWrap);
+    paletteEl.appendChild(addBtn);
     updateStripColor();
   }
+
+  document.getElementById('confirmAddColorBtn').addEventListener('click', () => {
+    const hex = (newColorPicker.value || '#A78BFA').toLowerCase();
+    const list = loadSavedCustomColors();
+    if (!list.includes(hex)) {
+      list.push(hex);
+      saveCustomColors(list);
+    }
+    selectedColor = makeCustomColor(hex);
+    addColorRow.classList.add('hidden');
+    renderPalette();
+  });
+
+  document.getElementById('cancelAddColorBtn').addEventListener('click', () => {
+    addColorRow.classList.add('hidden');
+  });
+
+  const creditsModalBackdrop = document.getElementById('creditsModalBackdrop');
+  document.getElementById('creditsBtn').addEventListener('click', () => {
+    creditsModalBackdrop.classList.add('open');
+  });
+  document.getElementById('creditsCloseBtn').addEventListener('click', () => {
+    creditsModalBackdrop.classList.remove('open');
+  });
+  creditsModalBackdrop.addEventListener('click', e => {
+    if (e.target === creditsModalBackdrop) creditsModalBackdrop.classList.remove('open');
+  });
 
   function createRealStarSVG(c) {
     const svgNS = 'http://www.w3.org/2000/svg';
@@ -1146,6 +1304,9 @@ html, body {
     document.getElementById('dot2').classList.toggle('done', step >= 2);
     document.getElementById('dot3').classList.toggle('done', step >= 3);
     foldVisual.innerHTML = '';
+    foldVisual.classList.remove('fold-anim');
+    void foldVisual.offsetWidth;
+    foldVisual.classList.add('fold-anim');
 
     const svgNS = 'http://www.w3.org/2000/svg';
     const el = (tag, attrs, parent) => {
@@ -1155,85 +1316,119 @@ html, body {
       return node;
     };
 
-    const baseHex = selectedColor.glow;
-    const lightBg = selectedColor.bg;
+    const paperMain = selectedColor.bg;
+    const paperEdge = selectedColor.dark ? 'rgba(255,255,255,0.45)' : 'rgba(15,23,42,0.18)';
+
+    const svg = el('svg', { viewBox: '0 0 260 170', width: '250', height: '164' });
+    const defs = el('defs', {}, svg);
+    const sh = el('filter', { id: 'paperShadow', x: '-20%', y: '-20%', width: '140%', height: '140%' }, defs);
+    el('feDropShadow', { dx: '0', dy: '4', stdDeviation: '4', 'flood-color': '#0F172A', 'flood-opacity': '0.28' }, sh);
+
+    const sheen = el('linearGradient', { id: 'paperSheen', x1: '0', y1: '0', x2: '1', y2: '1' }, defs);
+    el('stop', { offset: '0%', 'stop-color': '#FFFFFF', 'stop-opacity': '0.35' }, sheen);
+    el('stop', { offset: '60%', 'stop-color': '#FFFFFF', 'stop-opacity': '0' }, sheen);
+    el('stop', { offset: '100%', 'stop-color': '#0F172A', 'stop-opacity': '0.12' }, sheen);
 
     if (step === 1) {
-      foldGuide.textContent = '1단계: 종이 띠를 교차해서 오각형 매듭을 묶어줘!';
-      foldTapHint.textContent = '톡 눌러서 매듭 묶기 (1/3)';
-      const svg = el('svg', { viewBox: '0 0 240 160', width: '230', height: '150' });
-      const defs = el('defs', {}, svg);
-      const grad = el('linearGradient', { id: 'pGrad1', x1: '0', y1: '0', x2: '1', y2: '1' }, defs);
-      el('stop', { offset: '0%', 'stop-color': lightBg }, grad);
-      el('stop', { offset: '100%', 'stop-color': baseHex }, grad);
+      foldGuide.textContent = '1단계: 길쭉한 색종이 띠로 오각형 매듭 묶기!';
+      foldTapHint.textContent = '종이를 톡 눌러 매듭 조이기 (1/3)';
 
+      // Left ribbon tail going under
       el('path', {
-        d: 'M24,108 L104,46 L124,68 L44,130 Z',
-        fill: 'url(#pGrad1)', stroke: 'rgba(255,255,255,0.65)', 'stroke-width': '1.5'
+        d: 'M18,118 L112,66 L126,90 L32,142 Z',
+        fill: paperMain, stroke: paperEdge, 'stroke-width': '1.2', filter: 'url(#paperShadow)'
+      }, svg);
+      // Right long ribbon tail
+      el('path', {
+        d: 'M134,76 L240,126 L228,148 L122,98 Z',
+        fill: paperMain, stroke: paperEdge, 'stroke-width': '1.2', filter: 'url(#paperShadow)'
+      }, svg);
+      // Top tucked flap
+      el('path', {
+        d: 'M108,24 L138,24 L144,68 L102,68 Z',
+        fill: paperMain, stroke: paperEdge, 'stroke-width': '1.2', filter: 'url(#paperShadow)'
       }, svg);
       el('path', {
-        d: 'M98,42 L136,42 L182,130 L150,130 Z',
-        fill: lightBg, stroke: baseHex, 'stroke-width': '2'
+        d: 'M108,24 L138,24 L144,68 L102,68 Z',
+        fill: 'url(#paperSheen)'
+      }, svg);
+      // Center folded pentagon knot
+      el('polygon', {
+        points: '123,44 152,64 140,98 106,98 94,64',
+        fill: paperMain, stroke: paperEdge, 'stroke-width': '1.5', filter: 'url(#paperShadow)'
       }, svg);
       el('polygon', {
-        points: '116,42 142,60 132,90 100,90 90,60',
-        fill: 'url(#pGrad1)', stroke: '#FFFFFF', 'stroke-width': '2'
+        points: '123,44 152,64 140,98 106,98 94,64',
+        fill: 'url(#paperSheen)'
       }, svg);
-      el('path', {
-        d: 'M122,26 Q142,18 148,36',
-        fill: 'none', stroke: '#FFFFFF', 'stroke-width': '2.2', 'stroke-dasharray': '4 3', 'stroke-linecap': 'round'
-      }, svg);
-      foldVisual.appendChild(svg);
+      // Crease lines
+      el('line', { x1: '94', y1: '64', x2: '152', y2: '64', stroke: paperEdge, 'stroke-width': '1', 'stroke-dasharray': '3 3' }, svg);
+      // Fold arrow
+      el('path', { d: 'M146,32 Q166,26 168,48', fill: 'none', stroke: '#FFFFFF', 'stroke-width': '2', 'stroke-linecap': 'round' }, svg);
+      el('polygon', { points: '164,45 172,45 168,53', fill: '#FFFFFF' }, svg);
     } else if (step === 2) {
-      foldGuide.textContent = '2단계: 남은 긴 종이 띠를 대각선으로 돌돌 감아줘!';
-      foldTapHint.textContent = '톡 눌러서 단단히 감기 (2/3)';
-      const svg = el('svg', { viewBox: '0 0 240 160', width: '230', height: '150' });
-      const defs = el('defs', {}, svg);
-      const grad = el('linearGradient', { id: 'pGrad2', x1: '0', y1: '0', x2: '1', y2: '1' }, defs);
-      el('stop', { offset: '0%', 'stop-color': lightBg }, grad);
-      el('stop', { offset: '100%', 'stop-color': baseHex }, grad);
+      foldGuide.textContent = '2단계: 남은 종이 띠를 대각선으로 돌돌 감아주기!';
+      foldTapHint.textContent = '톡 눌러서 틈새에 끼워 넣기 (2/3)';
 
+      // Wrapping ribbon strip angled across
       el('path', {
-        d: 'M132,74 L218,30 L226,56 L142,100 Z',
-        fill: lightBg, stroke: baseHex, 'stroke-width': '1.8', opacity: '0.88'
+        d: 'M130,84 L232,26 L246,52 L144,110 Z',
+        fill: paperMain, stroke: paperEdge, 'stroke-width': '1.2', filter: 'url(#paperShadow)'
       }, svg);
+      el('path', {
+        d: 'M130,84 L232,26 L246,52 L144,110 Z',
+        fill: 'url(#paperSheen)'
+      }, svg);
+      // Thick folded pentagon body
       el('polygon', {
-        points: '108,24 156,58 138,116 78,116 60,58',
-        fill: 'url(#pGrad2)', stroke: '#FFFFFF', 'stroke-width': '2.5'
+        points: '116,28 164,62 146,122 86,122 68,62',
+        fill: paperMain, stroke: paperEdge, 'stroke-width': '1.6', filter: 'url(#paperShadow)'
       }, svg);
-      el('polygon', {
-        points: '108,24 156,58 78,116 60,58',
-        fill: lightBg, opacity: '0.45'
-      }, svg);
-      el('polygon', {
-        points: '108,24 138,116 78,116',
-        fill: baseHex, opacity: '0.28'
-      }, svg);
-      foldVisual.appendChild(svg);
+      // Folded layer creases
+      el('polygon', { points: '116,28 164,62 86,122 68,62', fill: 'url(#paperSheen)' }, svg);
+      el('line', { x1: '116', y1: '28', x2: '86', y2: '122', stroke: paperEdge, 'stroke-width': '1.1', opacity: '0.7' }, svg);
+      el('line', { x1: '68', y1: '62', x2: '146', y2: '122', stroke: paperEdge, 'stroke-width': '1.1', opacity: '0.7' }, svg);
+      // Wrap arrow
+      el('path', { d: 'M216,74 Q202,98 176,94', fill: 'none', stroke: '#FFFFFF', 'stroke-width': '2', 'stroke-linecap': 'round' }, svg);
+      el('polygon', { points: '179,89 178,99 170,93', fill: '#FFFFFF' }, svg);
     } else {
-      foldGuide.textContent = '3단계: 다섯 모서리 사이를 꾹 눌러 별 만들기!';
+      foldGuide.textContent = '3단계: 다섯 면 가운데를 손끝으로 꾹 눌러주기!';
       foldTapHint.textContent = '꾹 눌러서 밤하늘로 띄우기 (3/3)';
-      const svg = el('svg', { viewBox: '0 0 240 160', width: '230', height: '150' });
-      const defs = el('defs', {}, svg);
-      const grad = el('radialGradient', { id: 'pGrad3', cx: '45%', cy: '40%', r: '60%' }, defs);
-      el('stop', { offset: '0%', 'stop-color': '#FFFFFF' }, grad);
-      el('stop', { offset: '45%', 'stop-color': lightBg }, grad);
-      el('stop', { offset: '100%', 'stop-color': baseHex }, grad);
 
-      const starPts = '120,14 140,56 186,62 152,92 162,138 120,114 78,138 88,92 54,62 100,56';
+      const cx = 130, cy = 88;
+      const outer = [[130,18],[198,66],[172,146],[88,146],[62,66]];
+      const inner = [[152,60],[162,98],[130,122],[98,98],[108,60]];
+
+      // 10-point origami star silhouette with shadow
+      const pts = [];
+      for (let i = 0; i < 5; i++) {
+        pts.push(outer[i][0] + ',' + outer[i][1]);
+        pts.push(inner[i][0] + ',' + inner[i][1]);
+      }
       el('polygon', {
-        points: starPts,
-        fill: 'url(#pGrad3)', stroke: baseHex, 'stroke-width': '2.5', 'stroke-linejoin': 'round'
+        points: pts.join(' '),
+        fill: paperMain, stroke: paperEdge, 'stroke-width': '1.5', 'stroke-linejoin': 'round', filter: 'url(#paperShadow)'
       }, svg);
-      [[120,14],[186,62],[162,138],[78,138],[54,62]].forEach(([x,y]) => {
-        el('line', { x1: '120', y1: '82', x2: String(x), y2: String(y), stroke: 'rgba(255,255,255,0.85)', 'stroke-width': '2' }, svg);
-      });
-      [[140,56],[152,92],[120,114],[88,92],[100,56]].forEach(([x,y]) => {
-        el('line', { x1: '120', y1: '82', x2: String(x), y2: String(y), stroke: 'rgba(15,23,42,0.22)', 'stroke-width': '1.8' }, svg);
-        el('circle', { cx: String(x), cy: String(y), r: '4.5', fill: '#FFFFFF', opacity: '0.85' }, svg);
-      });
-      foldVisual.appendChild(svg);
+
+      // Draw 5 origami facets with subtle light/shadow shading so it looks like real folded paper
+      const facetOpacities = [0.28, 0.12, 0.04, 0.16, 0.22];
+      for (let i = 0; i < 5; i++) {
+        const o = outer[i];
+        const inR = inner[i];
+        const inL = inner[(i + 4) % 5];
+        el('polygon', {
+          points: `${cx},${cy} ${inL[0]},${inL[1]} ${o[0]},${o[1]}`,
+          fill: '#FFFFFF', opacity: String(facetOpacities[i])
+        }, svg);
+        el('polygon', {
+          points: `${cx},${cy} ${o[0]},${o[1]} ${inR[0]},${inR[1]}`,
+          fill: '#0F172A', opacity: '0.10'
+        }, svg);
+        // Pinch dot
+        el('circle', { cx: String(inR[0]), cy: String(inR[1]), r: '3.8', fill: '#FFFFFF', opacity: '0.9' }, svg);
+      }
     }
+    foldVisual.appendChild(svg);
   }
 
   function pickRandomPosition(existing) {
@@ -1343,6 +1538,7 @@ html, body {
     const txt = document.createElement('span');
     txt.textContent = '✦ ' + (star.date || '') + who;
     modalDate.appendChild(txt);
+    modalBody.style.whiteSpace = 'pre-wrap';
     modalBody.textContent = star.text;
     modalBackdrop.classList.add('open');
   }
@@ -1410,6 +1606,7 @@ html, body {
       justLaunchedTs = ts;
       remoteStars = remoteStars.concat([item]);
       stripInput.value = '';
+      autoResizeStrip();
       closeSheet();
       renderSky();
 
