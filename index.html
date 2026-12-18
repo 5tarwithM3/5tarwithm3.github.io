@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>우리의 밤하늘 별종이</title>
+<style>
+@font-face {
+  font-family: 'Gellyroll';
+  src: url('gellyroll.ttf') format('truetype');
+  font-display: swap;
+}
+/*
+  Three things this page could be:
+  1. An edge-to-edge full-screen Milky Way night sky shared by friends, with an onboarding nickname card, floating dark-glass "+ 별종이 접기" pill, and twinkling starlights
+  2. A shared corkboard with sticky notes
+  3. A shared notebook calendar
+
+  Chosen: #1 — Edge-to-edge full-screen shared Milky Way night sky with dark-glass UI for Yeongju and her friends.
+  Ground: Full-viewport Milky Way photograph (night-sky.png) with zero boxed frames.
+*/
+:root {
+  --glass: rgba(10, 26, 78, 0.80);
+  --glass-heavy: rgba(121, 145, 194, 0.96);
+  --glass-border: rgba(255, 255, 255, 0.36);
+  --text: #F8FAFC;
+  --text-sub: rgba(226, 232, 255, 0.72);
+  --accent: #93C5FD;
+  --accent-btn: #4B659B;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #090D1F url("night-sky.png") center / cover no-repeat fixed;
+  color: var(--text);
+  font-family: 'Gellyroll', 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.hidden { display: none !important; }
+
+.sky-fullscreen {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at 50% 45%, transparent 40%, rgba(5, 8, 22, 0.35) 100%);
+}
+
+/* Onboarding Profile Screen */
+.onboard-wrap {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 60;
+  background: rgba(6, 9, 24, 0.45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.onboard-card {
+  width: 100%;
+  max-width: 380px;
+  background: var(--glass-heavy);
+  border: 1px solid var(--glass-border);
+  border-radius: 28px;
+  padding: 28px 22px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  text-align: center;
+}
+
+.onboard-card h1 {
+  margin: 0 0 6px;
+  font-family: 'Gellyroll', 'Pretendard', sans-serif;
+  font-size: 23px;
+  font-weight: 400;
+  color: #FFFFFF;
+}
+
+.onboard-card p {
+  margin: 0 0 18px;
+  font-size: 13.5px;
+  color: var(--text-sub);
+}
+
+.avatar-row {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.avatar-btn {
+  width: 46px;
+  height: 46px;
+  border-radius: 15px;
+  border: 1.5px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 22px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.avatar-btn.active {
+  border-color: var(--accent);
+  background: rgba(244, 114, 182, 0.24);
+  transform: scale(1.08);
+}
+
+.photo-upload-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.photo-preview {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--accent);
+  display: none;
+}
+
+.photo-preview.show { display: block; }
+
+.photo-upload-btn {
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px dashed rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.08);
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nick-input {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  outline: none;
+}
+
+.nick-input::placeholder { color: rgba(255, 255, 255, 0.45); }
+
+/* Minimal Floating Header */
+.floating-top {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  left: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.sky-title {
+  font-family: 'Gellyroll', 'Pretendard', sans-serif;
+  font-size: 19px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.94);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+  margin: 0;
+}
+
+.top-right-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto;
+}
+
+.profile-pill-btn {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mini-avatar-img {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.modal-avatar-img {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  vertical-align: middle;
+  margin-right: 4px;
+}
+
+.count-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #FEF08A;
+  font-family: 'Gellyroll', 'Pretendard', sans-serif;
+  font-size: 13.5px;
+}
+
+.sky-stars-layer {
+  position: fixed;
+  top: calc(56px + env(safe-area-inset-top));
+  left: 12px;
+  right: 12px;
+  bottom: calc(88px + env(safe-area-inset-bottom));
+  z-index: 5;
+}
+
+.sky-star-btn {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translate(-50%, -50%);
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: starTwinkle 3.4s ease-in-out infinite alternate;
+  animation-delay: var(--delay, 0s);
+}
+
+.sky-star-btn:hover,
+.sky-star-btn:focus-visible {
+  transform: translate(-50%, -50%) scale(1.38);
+  z-index: 15;
+  outline: none;
+}
+
+.sky-star-btn:active { transform: translate(-50%, -50%) scale(0.9); }
+
+.sky-star-btn.just-launched {
+  animation: launchIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.sky-star-btn.just-launched::after {
+  content: '';
+  position: absolute;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  animation: sparkleRing 0.9s ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes starTwinkle {
+  0% { opacity: 0.78; transform: translate(-50%, -50%) scale(0.95); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1.07); }
+}
+
+@keyframes launchIn {
+  0% { transform: translate(-50%, 240px) scale(0.2) rotate(-180deg); opacity: 0; }
+  65% { transform: translate(-50%, -50%) scale(1.5) rotate(12deg); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); opacity: 1; }
+}
+
+@keyframes sparkleRing {
+  0% { transform: scale(0.4); opacity: 1; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+
+.floating-bottom {
+  position: fixed;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  z-index: 12;
+}
+
+.empty-hint {
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.8);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
+}
+
+.fab-fold {
+  pointer-events: auto;
+  min-height: 50px;
+  padding: 0 24px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: var(--glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  color: #FFFFFF;
+  font-family: 'Gellyroll', 'Pretendard', sans-serif;
+  font-size: 16.5px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 7, 18, 0.52);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 40;
+}
+
+.sheet-backdrop.open { display: flex; }
+
+.glass-sheet {
+  width: 100%;
+  max-width: 520px;
+  background: var(--glass-heavy);
+  border: 1px solid var(--glass-border);
+  border-bottom: none;
+  border-radius: 28px 28px 0 0;
+  padding: 18px 18px calc(24px + env(safe-area-inset-bottom));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.55);
+}
+
+@media (min-width: 600px) {
+  .sheet-backdrop { align-items: center; padding: 20px; }
+  .glass-sheet {
+    border-bottom: 1px solid var(--glass-border);
+    border-radius: 28px;
+    padding: 22px;
+  }
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.sheet-head h2 {
+  margin: 0;
+  font-family: 'Gellyroll', 'Pretendard', sans-serif;
+  font-size: 18px;
+  font-weight: 400;
+  color: #FFFFFF;
+}
+
+.sheet-close {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.10);
+  color: #FFFFFF;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.color-palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.color-swatch {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.color-swatch.active {
+  border-color: #FFFFFF;
+  transform: scale(1.1);
+}
+
+.font-picker {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  margin-bottom: 12px;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+.font-picker::-webkit-scrollbar { display: none; }
+
+.font-chip {
+  flex-shrink: 0;
+  min-height: 34px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.font-chip.active {
+  background: #FFFFFF;
+  color: #0F142C;
+  border-color: #FFFFFF;
+  font-weight: 700;
+}
+
+.paper-strip {
+  width: 100%;
+  min-height: 82px;
+  border-radius: 14px;
+  padding: 12px 14px;
+  border: 1px dashed rgba(30, 27, 58, 0.25);
+  margin-bottom: 14px;
+}
+
+.strip-input {
+  font-family: 'Gellyroll', 'Pretendard', sans-serif;
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: #1E1B3A;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.35;
+  resize: none;
+  outline: none;
+}
+
+.strip-input::placeholder { color: rgba(30, 27, 58, 0.45); }
+
+.primary-btn {
+  width: 100%;
+  min-height: 48px;
+  border: none;
+  border-radius: 15px;
+  background: var(--accent-btn);
+  color: #FFFFFF;
+  font-family: 'Gellyroll', 'Pretendard', sans-serif;
+  font-size: 16.5px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.fold-stage {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 6px 0;
+}
+
+.fold-stage.active { display: flex; }
+
+.fold-steps-dots {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.step-dot {
+  width: 28px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.step-dot.done { background: var(--accent); }
+
+.fold-guide {
+  font-family: 'Gellyroll', 'Pretendard', sans-serif;
+  font-size: 17px;
+  margin: 0 0 12px;
+  color: #FFFFFF;
+}
+
+.fold-tap-area {
+  width: 100%;
+  min-height: 230px;
+  border-radius: 20px;
+  border: 1.5px dashed rgba(244, 114, 182, 0.55);
+  background: rgba(255, 255, 255, 0.06);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  padding: 16px;
+}
+
+.fold-tap-hint {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.cancel-fold {
+  margin-top: 10px;
+  min-height: 36px;
+  padding: 4px 12px;
+  border: none;
+  background: transparent;
+  color: var(--text-sub);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 7, 18, 0.62);
+  backdrop-filter: blur(5px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 50;
+}
+
+.modal-backdrop.open { display: flex; }
+
+.note-modal {
+  width: 100%;
+  max-width: 360px;
+  border-radius: 24px;
+  padding: 20px;
+  color: #1E1B3A;
+  box-shadow: 0 24px 50px rgba(0,0,0,0.45);
+}
+
+.note-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.note-date {
+  font-size: 13px;
+  font-weight: 700;
+  color: rgba(30, 27, 58, 0.72);
+}
+
+.note-close {
+  width: 38px;
+  height: 38px;
+  border: none;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.55);
+  color: #1E1B3A;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.note-body {
+  font-family: 'Gellyroll', 'Pretendard', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+  margin: 6px 0 18px;
+  min-height: 54px;
+}
+
+.note-del-btn {
+  min-height: 40px;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.65);
+  color: #B91C1C;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sky-title-btn {
+  pointer-events: auto;
+  background: transparent;
+  border: none;
+  padding: 4px 8px 4px 0;
+  margin: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.sky-title-btn:active { opacity: 0.7; }
+.title-edit-hint {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.55);
+}
+.title-modal {
+  width: 100%;
+  max-width: 340px;
+  background: var(--glass-heavy);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  padding: 20px;
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.5);
+}
+.title-modal h3 {
+  margin: 0 0 12px;
+  font-size: 17px;
+  font-weight: 400;
+  color: #FFFFFF;
+}
+.title-input {
+  width: 100%;
+  min-height: 46px;
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 17px;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  outline: none;
+}
+.title-btn-row {
+  display: flex;
+  gap: 8px;
+}
+.title-cancel-btn {
+  flex: 1;
+  min-height: 44px;
+  border-radius: 14px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.08);
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+.title-save-btn {
+  flex: 1;
+  min-height: 44px;
+  border-radius: 14px;
+  border: none;
+  background: var(--accent-btn);
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+</style>
+</head>
+<body>
+<div class="sky-fullscreen"></div>
+
+<div class="onboard-wrap" id="onboardScreen">
+  <div class="onboard-card">
+    <h1>우리의 밤하늘에 어서 와</h1>
+    <p>프로필 사진이랑 닉네임을 설정해줘</p>
+    <div class="photo-upload-row">
+      <img class="photo-preview" id="photoPreview" alt="프로필 사진 미리보기">
+      <label class="photo-upload-btn">
+        <span>프로필 사진 고르기</span>
+        <input id="photoFileInput" type="file" accept="image/*" style="display:none;">
+      </label>
+    </div>
+    <input class="nick-input" id="nickInput" type="text" maxlength="12" placeholder="내 닉네임 입력 (예: 영주)">
+    <button class="primary-btn" id="enterSkyBtn" type="button">밤하늘로 들어가기</button>
+  </div>
+</div>
+
+<div id="mainScreen" class="hidden">
+  <header class="floating-top">
+    <button class="sky-title-btn" id="editTitleBtn" type="button"><h1 class="sky-title" id="skyTitleText">우리의 밤하늘</h1><span class="title-edit-hint">✎</span></button>
+    <div class="top-right-pills">
+      <button class="profile-pill-btn" id="editProfileBtn" type="button">프로필</button>
+      <div class="count-pill" id="starCountBadge">✦ 0</div>
+    </div>
+  </header>
+
+  <div class="sky-stars-layer" id="skyStarsLayer"></div>
+
+  <div class="floating-bottom">
+    <span class="empty-hint" id="skyHint"></span>
+    <button class="fab-fold" id="openSheetBtn" type="button">
+      <span>✦ 별종이 접기</span>
+    </button>
+  </div>
+</div>
+
+<div class="sheet-backdrop" id="sheetBackdrop">
+  <div class="glass-sheet">
+    <div class="sheet-head">
+      <h2 id="sheetTitle">같이 띄울 별종이 쓰기</h2>
+      <button class="sheet-close" id="closeSheetBtn" type="button" aria-label="닫기">✕</button>
+    </div>
+
+    <div id="writeMode">
+      <div class="color-palette" id="colorPalette" role="radiogroup" aria-label="별종이 색깔"></div>
+      <div class="paper-strip" id="paperStrip">
+        <textarea class="strip-input" id="stripInput" rows="2" maxlength="120"
+          placeholder="친구한테 남길 말이나 오늘 한 줄을 적어봐"></textarea>
+      </div>
+      <button class="primary-btn" id="startFoldBtn" type="button">별 접으러 가기</button>
+    </div>
+
+    <div class="fold-stage" id="foldStage">
+      <div class="fold-steps-dots">
+        <span class="step-dot" id="dot1"></span>
+        <span class="step-dot" id="dot2"></span>
+        <span class="step-dot" id="dot3"></span>
+      </div>
+      <p class="fold-guide" id="foldGuide">1단계: 별종이를 톡 눌러 매듭을 묶어줘!</p>
+      <button class="fold-tap-area" id="foldTapBtn" type="button">
+        <div id="foldVisual"></div>
+        <span class="fold-tap-hint" id="foldTapHint">여기를 톡 탭하기!</span>
+      </button>
+      <button class="cancel-fold" id="cancelFoldBtn" type="button">글 다시 고치기</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="noteModalBackdrop">
+  <div class="note-modal" id="noteModal">
+    <div class="note-top">
+      <span class="note-date" id="modalDate"></span>
+      <button class="note-close" id="modalCloseBtn" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="note-body" id="modalBody"></div>
+    <button class="note-del-btn" id="modalDeleteBtn" type="button">이 별 지우기</button>
+  </div>
+</div>
+
+
+<div class="modal-backdrop" id="titleModalBackdrop">
+  <div class="title-modal">
+    <h3>밤하늘 이름 바꾸기</h3>
+    <input class="title-input" id="titleEditInput" type="text" maxlength="20" placeholder="원하는 제목을 입력해봐">
+    <div class="title-btn-row">
+      <button class="title-cancel-btn" id="titleCancelBtn" type="button">취소</button>
+      <button class="title-save-btn" id="titleSaveBtn" type="button">저장</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const PREFIX = 'shared_star_';
+  const FONT_KEY = 'shared_star_font';
+  const PROFILE_KEY = 'shared_my_profile';
+
+  const FONTS = [
+    { id: 'gellyroll',  label: '젤리롤체', css: "'Gellyroll', 'Pretendard', sans-serif" },
+    { id: 'gaegu',      label: '손글씨',   css: "'Gaegu', 'Pretendard', sans-serif" },
+    { id: 'nanumpen',   label: '펜글씨',   css: "'Nanum Pen', 'Pretendard', sans-serif" },
+    { id: 'jua',        label: '동글체',   css: "'Gellyroll', 'Pretendard', sans-serif" },
+    { id: 'pretendard', label: '깔끔고딕', css: "'Pretendard', sans-serif" },
+    { id: 'hahmlet',    label: '책명조',   css: "'Hahmlet', serif" },
+    { id: 'galmuri',    label: '픽셀체',   css: "'Galmuri11', 'Pretendard', sans-serif" }
+  ];
+
+  const COLORS = [
+    { id: 'sky',      name: '하늘',     bg: '#E0F2FE', glow: '#7DD3FC', strip: 'linear-gradient(135deg, #D8EEFF, #B5DEFF)' },
+    { id: 'mint',     name: '클로버',   bg: '#DCFCE7', glow: '#6EE7B7', strip: 'linear-gradient(135deg, #D8FAEA, #B2EECD)' },
+    { id: 'pink',     name: '딸기우유', bg: '#FCE7F3', glow: '#F9A8D4', strip: 'linear-gradient(135deg, #FFE0EC, #FFC2DA)' },
+    { id: 'lemon',    name: '레몬',     bg: '#FEF9C3', glow: '#FDE047', strip: 'linear-gradient(135deg, #FFF7C9, #FFEC99)' },
+    { id: 'lavender', name: '라벤더',   bg: '#EDE9FE', glow: '#C4B5FD', strip: 'linear-gradient(135deg, #ECE3FF, #D6C6FF)' },
+    { id: 'peach',    name: '복숭아',   bg: '#FFEDD5', glow: '#FDBA74', strip: 'linear-gradient(135deg, #FFE5D4, #FFCCA9)' }
+  ];
+
+  function makeCustomColor(hex) {
+    return {
+      id: 'custom_' + hex,
+      name: '내 색깔',
+      bg: '#FFFFFF',
+      glow: hex,
+      strip: 'linear-gradient(135deg, ' + hex + '77, ' + hex + 'CC)',
+      customHex: hex
+    };
+  }
+
+  function randomHexColor() {
+    const h = Math.floor(Math.random() * 360);
+    const s = 0.82, l = 0.78;
+    const a = s * Math.min(l, 1 - l);
+    const f = n => {
+      const k = (n + h / 30) % 12;
+      const color = l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
+      return Math.round(255 * color).toString(16).padStart(2, '0');
+    };
+    return '#' + f(0) + f(8) + f(4);
+  }
+
+  const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+  const now = new Date();
+  const todayStr = now.getFullYear() + '.' + String(now.getMonth()+1).padStart(2,'0') + '.' + String(now.getDate()).padStart(2,'0') + ' (' + WEEKDAYS[now.getDay()] + ')';
+
+  let selectedColor = COLORS[2];
+  let selectedPhoto = '';
+  let foldStep = 0;
+  let activeStarKey = null;
+  let justLaunchedKey = null;
+
+  const onboardScreen = document.getElementById('onboardScreen');
+  const mainScreen = document.getElementById('mainScreen');
+  const photoPreview = document.getElementById('photoPreview');
+  const photoFileInput = document.getElementById('photoFileInput');
+  const nickInput = document.getElementById('nickInput');
+  const editProfileBtn = document.getElementById('editProfileBtn');
+
+  const sheetBackdrop = document.getElementById('sheetBackdrop');
+  const sheetTitle = document.getElementById('sheetTitle');
+  const paletteEl = document.getElementById('colorPalette');
+  const paperStrip = document.getElementById('paperStrip');
+  const stripInput = document.getElementById('stripInput');
+  const writeMode = document.getElementById('writeMode');
+  const foldStage = document.getElementById('foldStage');
+  const foldGuide = document.getElementById('foldGuide');
+  const foldVisual = document.getElementById('foldVisual');
+  const foldTapHint = document.getElementById('foldTapHint');
+  const skyStarsLayer = document.getElementById('skyStarsLayer');
+  const starCountBadge = document.getElementById('starCountBadge');
+  const skyHint = document.getElementById('skyHint');
+
+  const modalBackdrop = document.getElementById('noteModalBackdrop');
+  const noteModal = document.getElementById('noteModal');
+  const modalDate = document.getElementById('modalDate');
+  const modalBody = document.getElementById('modalBody');
+
+  function loadProfile() {
+    try { return JSON.parse(sessionStorage.getItem(PROFILE_KEY)); } catch (e) { return null; }
+  }
+
+  photoFileInput.addEventListener('change', e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const objUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const size = 96;
+      const canvas = document.createElement('canvas');
+      canvas.width = size; canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const minSide = Math.min(img.width, img.height);
+      const sx = (img.width - minSide) / 2;
+      const sy = (img.height - minSide) / 2;
+      ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+      URL.revokeObjectURL(objUrl);
+      selectedPhoto = canvas.toDataURL('image/jpeg', 0.72);
+      photoPreview.src = selectedPhoto;
+      photoPreview.classList.add('show');
+    };
+    img.onerror = () => URL.revokeObjectURL(objUrl);
+    img.src = objUrl;
+  });
+
+  function showMain(profile) {
+    editProfileBtn.innerHTML = '';
+    if (profile.photo) {
+      const img = document.createElement('img');
+      img.className = 'mini-avatar-img';
+      img.src = profile.photo;
+      img.alt = '';
+      editProfileBtn.appendChild(img);
+    }
+
+    const nm = document.createElement('span');
+    nm.textContent = profile.nick;
+    editProfileBtn.appendChild(nm);
+    onboardScreen.classList.add('hidden');
+    mainScreen.classList.remove('hidden');
+  }
+
+  function showOnboard(profile) {
+    if (profile) {
+      selectedPhoto = profile.photo || '';
+      nickInput.value = profile.nick || '';
+      if (selectedPhoto) {
+        photoPreview.src = selectedPhoto;
+        photoPreview.classList.add('show');
+      } else {
+        photoPreview.classList.remove('show');
+      }
+    }
+    mainScreen.classList.add('hidden');
+    onboardScreen.classList.remove('hidden');
+  }
+
+  document.getElementById('enterSkyBtn').addEventListener('click', () => {
+    const nick = nickInput.value.trim();
+    if (!nick) { nickInput.focus(); return; }
+    const prof = { nick: nick, photo: selectedPhoto };
+    sessionStorage.setItem(PROFILE_KEY, JSON.stringify(prof));
+    showMain(prof);
+  });
+
+  editProfileBtn.addEventListener('click', () => showOnboard(loadProfile()));
+
+  function getColorObj(id) {
+    if (typeof id === 'string' && id.startsWith('custom_')) return makeCustomColor(id.slice(7));
+    return COLORS.find(c => c.id === id) || COLORS[0];
+  }
+
+  let paletteBuilt = false;
+  let swatchBtns = [];
+  let pickerWrapRef = null;
+
+  function updatePaletteUI() {
+    swatchBtns.forEach(({ id, btn }) => {
+      btn.classList.toggle('active', id === selectedColor.id);
+    });
+    if (pickerWrapRef) {
+      const isCustom = selectedColor.id.startsWith('custom_');
+      pickerWrapRef.classList.toggle('active', isCustom);
+      if (isCustom && selectedColor.customHex) {
+        pickerWrapRef.style.background = selectedColor.customHex;
+      }
+    }
+    paperStrip.style.background = selectedColor.strip;
+  }
+
+  function renderPalette() {
+    if (paletteBuilt) { updatePaletteUI(); return; }
+    paletteBuilt = true;
+    paletteEl.innerHTML = '';
+    swatchBtns = [];
+    COLORS.forEach(c => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'color-swatch';
+      btn.style.background = c.strip;
+      btn.setAttribute('aria-label', c.name);
+      btn.addEventListener('click', () => { selectedColor = c; updatePaletteUI(); });
+      paletteEl.appendChild(btn);
+      swatchBtns.push({ id: c.id, btn });
+    });
+
+    const randBtn = document.createElement('button');
+    randBtn.type = 'button';
+    randBtn.className = 'color-swatch';
+    randBtn.style.background = 'transparent';
+    randBtn.style.padding = '0';
+    randBtn.style.overflow = 'hidden';
+    const randImg = document.createElement('img');
+    randImg.src = 'random-icon.png';
+    randImg.alt = '랜덤';
+    randImg.style.width = '100%';
+    randImg.style.height = '100%';
+    randImg.style.objectFit = 'cover';
+    randBtn.appendChild(randImg);
+    randBtn.setAttribute('aria-label', '랜덤 색깔');
+    randBtn.addEventListener('click', () => { selectedColor = makeCustomColor(randomHexColor()); updatePaletteUI(); });
+    paletteEl.appendChild(randBtn);
+
+    const pickerWrap = document.createElement('label');
+    pickerWrap.className = 'color-swatch';
+    pickerWrap.style.background = 'rgba(255,255,255,0.22)';
+    pickerWrap.style.fontSize = '15px';
+    pickerWrap.setAttribute('aria-label', '직접 색깔');
+    const spanIcon = document.createElement('span');
+    spanIcon.textContent = '+'; spanIcon.style.fontSize = '18px'; spanIcon.style.fontWeight = '700'; spanIcon.style.color = '#FFFFFF';
+    const inp = document.createElement('input');
+    inp.type = 'color';
+    inp.value = '#F9A8D4';
+    inp.style.position = 'absolute'; inp.style.opacity = '0'; inp.style.width = '100%'; inp.style.height = '100%'; inp.style.cursor = 'pointer';
+    inp.addEventListener('input', e => {
+      selectedColor = makeCustomColor(e.target.value);
+      updatePaletteUI();
+    });
+    pickerWrap.appendChild(spanIcon);
+    pickerWrap.appendChild(inp);
+    paletteEl.appendChild(pickerWrap);
+    pickerWrapRef = pickerWrap;
+
+    updatePaletteUI();
+  }
+
+  function createRealStarSVG(colorObj) {
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('viewBox', '0 0 48 48');
+    svg.setAttribute('width', '26');
+    svg.setAttribute('height', '26');
+    svg.style.filter = 'drop-shadow(0 0 6px ' + colorObj.glow + ') drop-shadow(0 0 12px rgba(255,255,255,0.88))';
+
+    const halo = document.createElementNS(svgNS, 'circle');
+    halo.setAttribute('cx', '24'); halo.setAttribute('cy', '24'); halo.setAttribute('r', '7');
+    halo.setAttribute('fill', colorObj.glow); halo.setAttribute('opacity', '0.45');
+    svg.appendChild(halo);
+
+    const star = document.createElementNS(svgNS, 'path');
+    star.setAttribute('d', 'M24 3 C25.2 16.5, 31.5 22.8, 45 24 C31.5 25.2, 25.2 31.5, 24 45 C22.8 31.5, 16.5 25.2, 3 24 C16.5 22.8, 22.8 16.5, 24 3 Z');
+    star.setAttribute('fill', colorObj.bg);
+    svg.appendChild(star);
+
+    const core = document.createElementNS(svgNS, 'circle');
+    core.setAttribute('cx', '24'); core.setAttribute('cy', '24'); core.setAttribute('r', '3.2');
+    core.setAttribute('fill', '#FFFFFF');
+    svg.appendChild(core);
+    return svg;
+  }
+
+  function renderFoldVisual(step) {
+    const c = selectedColor;
+    const baseHex = c.customHex || c.glow || '#7DD3FC';
+    const lightBg = c.bg || '#E0F2FE';
+    foldVisual.innerHTML = '';
+    const svgNS = 'http://www.w3.org/2000/svg';
+    document.getElementById('dot1').classList.toggle('done', step >= 1);
+    document.getElementById('dot2').classList.toggle('done', step >= 2);
+    document.getElementById('dot3').classList.toggle('done', step >= 3);
+
+    function el(tag, attrs, parent) {
+      const node = document.createElementNS(svgNS, tag);
+      for (const [k, v] of Object.entries(attrs || {})) node.setAttribute(k, v);
+      if (parent) parent.appendChild(node);
+      return node;
+    }
+
+    if (step === 1) {
+      foldGuide.textContent = '1단계: 종이 띠를 교차해 오각형 매듭 묶기';
+      foldTapHint.textContent = '여기를 톡 눌러 매듭 묶기 (1/3)';
+      const svg = el('svg', { viewBox: '0 0 280 140', width: '260', height: '130' });
+      const defs = el('defs', {}, svg);
+      const grad = el('linearGradient', { id: 'pGrad1', x1: '0%', y1: '0%', x2: '100%', y2: '100%' }, defs);
+      el('stop', { offset: '0%', 'stop-color': lightBg }, grad);
+      el('stop', { offset: '100%', 'stop-color': baseHex }, grad);
+
+      // Left ribbon tail going into knot
+      el('path', {
+        d: 'M 20 88 L 118 50 L 134 76 L 34 114 Z',
+        fill: 'url(#pGrad1)', stroke: 'rgba(15,23,42,0.28)', 'stroke-width': '1.5'
+      }, svg);
+      // Right long tail coming out
+      el('path', {
+        d: 'M 142 54 L 260 66 L 256 96 L 138 84 Z',
+        fill: 'url(#pGrad1)', stroke: 'rgba(15,23,42,0.28)', 'stroke-width': '1.5'
+      }, svg);
+      // Center folded pentagon knot with crease shadow
+      el('polygon', {
+        points: '138,24 172,48 160,92 116,92 104,48',
+        fill: lightBg, stroke: baseHex, 'stroke-width': '2.5', 'stroke-linejoin': 'round'
+      }, svg);
+      el('polygon', {
+        points: '138,24 172,48 138,60 104,48',
+        fill: baseHex, opacity: '0.32'
+      }, svg);
+      // Crease lines
+      el('line', { x1: '104', y1: '48', x2: '160', y2: '92', stroke: 'rgba(255,255,255,0.65)', 'stroke-width': '1.5', 'stroke-dasharray': '4 3' }, svg);
+      el('line', { x1: '172', y1: '48', x2: '116', y2: '92', stroke: 'rgba(15,23,42,0.18)', 'stroke-width': '1.5' }, svg);
+      foldVisual.appendChild(svg);
+    } else if (step === 2) {
+      foldGuide.textContent = '2단계: 오각형에 긴 종이 띠 돌돌 감기';
+      foldTapHint.textContent = '여기를 톡 눌러 돌돌 감기 (2/3)';
+      const svg = el('svg', { viewBox: '0 0 280 150', width: '260', height: '140' });
+      const defs = el('defs', {}, svg);
+      const grad = el('linearGradient', { id: 'pGrad2', x1: '0%', y1: '0%', x2: '100%', y2: '100%' }, defs);
+      el('stop', { offset: '0%', 'stop-color': lightBg }, grad);
+      el('stop', { offset: '100%', 'stop-color': baseHex }, grad);
+
+      // Remaining strip wrapping around
+      el('path', {
+        d: 'M 140 62 L 258 34 L 264 66 L 148 94 Z',
+        fill: 'url(#pGrad2)', stroke: 'rgba(15,23,42,0.28)', 'stroke-width': '1.5'
+      }, svg);
+      // Curved wrap arrow hint
+      el('path', {
+        d: 'M 218 86 Q 196 122 148 118',
+        fill: 'none', stroke: 'rgba(255,255,255,0.85)', 'stroke-width': '2.5', 'stroke-linecap': 'round', 'stroke-dasharray': '5 4'
+      }, svg);
+      // Thick layered pentagon
+      el('polygon', {
+        points: '108,24 156,58 138,116 78,116 60,58',
+        fill: 'url(#pGrad2)', stroke: 'rgba(255,255,255,0.7)', 'stroke-width': '2.5', 'stroke-linejoin': 'round'
+      }, svg);
+      // Diagonal wrap layers on the pentagon
+      el('polygon', {
+        points: '108,24 156,58 78,116 60,58',
+        fill: lightBg, opacity: '0.45'
+      }, svg);
+      el('polygon', {
+        points: '108,24 138,116 78,116',
+        fill: baseHex, opacity: '0.28'
+      }, svg);
+      foldVisual.appendChild(svg);
+    } else {
+      foldGuide.textContent = '3단계: 다섯 모서리 사이를 꾹 눌러 별 만들기!';
+      foldTapHint.textContent = '꾹 눌러서 밤하늘로 띄우기 (3/3)';
+      const svg = el('svg', { viewBox: '0 0 240 160', width: '230', height: '150' });
+      const defs = el('defs', {}, svg);
+      const grad = el('radialGradient', { id: 'pGrad3', cx: '45%', cy: '40%', r: '60%' }, defs);
+      el('stop', { offset: '0%', 'stop-color': '#FFFFFF' }, grad);
+      el('stop', { offset: '45%', 'stop-color': lightBg }, grad);
+      el('stop', { offset: '100%', 'stop-color': baseHex }, grad);
+
+      // Puffy 3D origami lucky star (10 points: outer & pinched inner)
+      const starPts = '120,14 140,56 186,62 152,92 162,138 120,114 78,138 88,92 54,62 100,56';
+      el('polygon', {
+        points: starPts,
+        fill: 'url(#pGrad3)', stroke: baseHex, 'stroke-width': '2.5', 'stroke-linejoin': 'round'
+      }, svg);
+      // 3D ridge lines from center (120, 82) to outer 5 tips
+      [[120,14],[186,62],[162,138],[78,138],[54,62]].forEach(([x,y]) => {
+        el('line', { x1: '120', y1: '82', x2: String(x), y2: String(y), stroke: 'rgba(255,255,255,0.85)', 'stroke-width': '2' }, svg);
+      });
+      // Valley pinch shadow lines to inner 5 vertices
+      [[140,56],[152,92],[120,114],[88,92],[100,56]].forEach(([x,y]) => {
+        el('line', { x1: '120', y1: '82', x2: String(x), y2: String(y), stroke: 'rgba(15,23,42,0.22)', 'stroke-width': '1.8' }, svg);
+        el('circle', { cx: String(x), cy: String(y), r: '4.5', fill: '#FFFFFF', opacity: '0.85' }, svg);
+      });
+      foldVisual.appendChild(svg);
+    }
+  }
+
+  function loadAllStars() {
+    const list = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(PREFIX)) {
+        try {
+          const obj = JSON.parse(localStorage.getItem(k));
+          if (obj && obj.text) list.push({ key: k, ...obj });
+        } catch (e) {}
+      }
+    }
+    list.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+    return list;
+  }
+
+  function pickRandomPosition(existing) {
+    let best = { x: 15 + Math.random() * 70, y: 15 + Math.random() * 68 };
+    let bestDist = -1;
+    for (let attempt = 0; attempt < 25; attempt++) {
+      const x = 8 + Math.random() * 84;
+      const y = 8 + Math.random() * 76;
+      let minDist = 999;
+      existing.forEach(s => {
+        const d = Math.hypot((s.x || 50) - x, (s.y || 50) - y);
+        if (d < minDist) minDist = d;
+      });
+      if (minDist > bestDist) { bestDist = minDist; best = { x, y }; }
+      if (minDist > 16) break;
+    }
+    return best;
+  }
+
+  function renderSky() {
+    const stars = loadAllStars();
+    starCountBadge.textContent = '✦ ' + stars.length;
+    skyStarsLayer.innerHTML = '';
+    skyHint.textContent = stars.length ? '' : '오른쪽 위 ⋯ → 공유에서 친구를 초대해 같이 띄워봐 ✨';
+
+    stars.forEach((s, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'sky-star-btn' + (s.key === justLaunchedKey ? ' just-launched' : '');
+      const x = typeof s.x === 'number' ? s.x : (18 + (idx * 23) % 64);
+      const y = typeof s.y === 'number' ? s.y : (20 + (idx * 19) % 60);
+
+      btn.style.left = x + '%';
+      btn.style.top = y + '%';
+      btn.style.setProperty('--delay', ((idx % 5) * 0.45) + 's');
+      btn.setAttribute('aria-label', (s.author || '친구') + '의 별 쪽지 보기');
+
+      btn.appendChild(createRealStarSVG(getColorObj(s.color)));
+      btn.addEventListener('click', () => openModal(s));
+      skyStarsLayer.appendChild(btn);
+    });
+    justLaunchedKey = null;
+  }
+
+  function openSheet() {
+    foldStep = 0;
+    foldStage.classList.remove('active');
+    writeMode.style.display = 'block';
+    sheetTitle.textContent = '같이 띄울 별종이 쓰기';
+    sheetBackdrop.classList.add('open');
+  }
+
+  function closeSheet() {
+    sheetBackdrop.classList.remove('open');
+  }
+
+  document.getElementById('openSheetBtn').addEventListener('click', openSheet);
+  document.getElementById('closeSheetBtn').addEventListener('click', closeSheet);
+  sheetBackdrop.addEventListener('click', e => { if (e.target === sheetBackdrop) closeSheet(); });
+
+  function openModal(star) {
+    activeStarKey = star.key;
+    const c = getColorObj(star.color);
+    noteModal.style.background = c.strip;
+    modalDate.innerHTML = '';
+    if (star.photo) {
+      const img = document.createElement('img');
+      img.className = 'modal-avatar-img';
+      img.src = star.photo;
+      img.alt = '';
+      modalDate.appendChild(img);
+    }
+    const who = star.author ? (' · ' + star.author) : '';
+    const txt = document.createElement('span');
+    txt.textContent = '✦ ' + (star.date || '') + who;
+    modalDate.appendChild(txt);
+    modalBody.textContent = star.text;
+    modalBackdrop.classList.add('open');
+  }
+
+  function closeModal() {
+    modalBackdrop.classList.remove('open');
+    activeStarKey = null;
+  }
+
+  document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+  modalBackdrop.addEventListener('click', e => { if (e.target === modalBackdrop) closeModal(); });
+
+  document.getElementById('modalDeleteBtn').addEventListener('click', () => {
+    if (!activeStarKey) return;
+    localStorage.removeItem(activeStarKey);
+    closeModal();
+    renderSky();
+  });
+
+  document.getElementById('startFoldBtn').addEventListener('click', () => {
+    if (!stripInput.value.trim()) { stripInput.focus(); return; }
+    foldStep = 1;
+    sheetTitle.textContent = '직접 별종이 접기';
+    writeMode.style.display = 'none';
+    foldStage.classList.add('active');
+    renderFoldVisual(foldStep);
+  });
+
+  document.getElementById('cancelFoldBtn').addEventListener('click', () => {
+    foldStage.classList.remove('active');
+    writeMode.style.display = 'block';
+    sheetTitle.textContent = '같이 띄울 별종이 쓰기';
+    foldStep = 0;
+  });
+
+  document.getElementById('foldTapBtn').addEventListener('click', () => {
+    if (foldStep < 3) {
+      foldStep++;
+      renderFoldVisual(foldStep);
+    } else {
+      const text = stripInput.value.trim();
+      const prof = loadProfile();
+      const author = prof ? prof.nick : '친구';
+      const photo = prof && prof.photo ? prof.photo : '';
+      const existing = loadAllStars();
+      const pos = pickRandomPosition(existing);
+      const ts = Date.now();
+      const key = PREFIX + ts;
+      const item = {
+        date: todayStr,
+        author: author,
+        photo: photo,
+        color: selectedColor.id,
+        text: text,
+        ts: ts,
+        x: Math.round(pos.x * 10) / 10,
+        y: Math.round(pos.y * 10) / 10
+      };
+      localStorage.setItem(key, JSON.stringify(item));
+      justLaunchedKey = key;
+
+      stripInput.value = '';
+      closeSheet();
+      renderSky();
+    }
+  });
+
+  renderPalette();
+  renderSky();
+  const savedProf = loadProfile();
+  if (savedProf && savedProf.nick) {
+    showMain(savedProf);
+  } else {
+    showOnboard(null);
+  }
+
+  const TITLE_KEY = 'shared_sky_title';
+  const skyTitleText = document.getElementById('skyTitleText');
+  const titleModalBackdrop = document.getElementById('titleModalBackdrop');
+  const titleEditInput = document.getElementById('titleEditInput');
+
+  function loadSkyTitle() {
+    const saved = localStorage.getItem(TITLE_KEY);
+    if (saved && saved.trim()) skyTitleText.textContent = saved.trim();
+  }
+
+  document.getElementById('editTitleBtn').addEventListener('click', () => {
+    titleEditInput.value = skyTitleText.textContent;
+    titleModalBackdrop.classList.add('open');
+    setTimeout(() => titleEditInput.focus(), 50);
+  });
+
+  document.getElementById('titleCancelBtn').addEventListener('click', () => {
+    titleModalBackdrop.classList.remove('open');
+  });
+  titleModalBackdrop.addEventListener('click', e => {
+    if (e.target === titleModalBackdrop) titleModalBackdrop.classList.remove('open');
+  });
+
+  document.getElementById('titleSaveBtn').addEventListener('click', () => {
+    const v = titleEditInput.value.trim();
+    if (!v) return;
+    localStorage.setItem(TITLE_KEY, v);
+    skyTitleText.textContent = v;
+    titleModalBackdrop.classList.remove('open');
+  });
+
+  loadSkyTitle();
+
+})();
+</script>
+</body>
+</html>
