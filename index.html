@@ -804,6 +804,60 @@ html, body {
   cursor: pointer;
 }
 
+.room-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.room-input-row .nick-input {
+  margin-bottom: 0;
+  flex: 1;
+}
+
+.room-help-btn {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+  font-family: 'Gellyroll', 'Pretendard', sans-serif;
+  font-size: 18px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding-top: 3px;
+}
+
+.room-help-box {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 12px;
+  padding: 9px 12px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #FFFFFF;
+  margin-bottom: 8px;
+  text-align: left;
+}
+
+.room-status-msg {
+  min-height: 18px;
+  font-size: 12.5px;
+  margin: 0 0 10px;
+  text-align: left;
+  padding-left: 4px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.room-status-msg.in-use { color: #FDE68A; }
+.room-status-msg.available { color: #A7F3D0; }
+
 </style>
 </head>
 <body>
@@ -821,7 +875,12 @@ html, body {
       </label>
     </div>
     <input class="nick-input" id="nickInput" type="text" maxlength="12" placeholder="내 닉네임 입력 (예: 홍길동)" style="margin-bottom:8px;">
-    <input class="nick-input" id="roomInput" type="text" maxlength="24" placeholder="방 코드 (비워두면 기본 방)">
+    <div class="room-input-row">
+      <input class="nick-input" id="roomInput" type="text" maxlength="24" placeholder="방 코드 (비워두면 기본 방)">
+      <button class="room-help-btn" id="roomHelpBtn" type="button" aria-label="방코드 설명">*</button>
+    </div>
+    <div class="room-help-box hidden" id="roomHelpBox">방코드는 특정 단어나 숫자도 됩니다. 방코드는 비밀번호 역할도 합니다.</div>
+    <p class="room-status-msg" id="roomStatusMsg"></p>
     <button class="primary-btn" id="enterSkyBtn" type="button">밤하늘로 들어가기</button>
   </div>
 </div>
@@ -1009,6 +1068,48 @@ html, body {
   const nickInput = document.getElementById('nickInput');
   const roomInput = document.getElementById('roomInput');
   const editProfileBtn = document.getElementById('editProfileBtn');
+  const roomHelpBtn = document.getElementById('roomHelpBtn');
+  const roomHelpBox = document.getElementById('roomHelpBox');
+  const roomStatusMsg = document.getElementById('roomStatusMsg');
+
+  roomHelpBtn.addEventListener('click', () => {
+    roomHelpBox.classList.toggle('hidden');
+  });
+
+  let roomCheckTimer = null;
+  async function checkRoomUsage(code) {
+    const clean = (code || '').trim();
+    if (!clean) {
+      roomStatusMsg.textContent = '';
+      roomStatusMsg.className = 'room-status-msg';
+      return;
+    }
+    roomStatusMsg.textContent = '방코드 확인 중...';
+    roomStatusMsg.className = 'room-status-msg';
+    try {
+      const res = await fetch(
+        SB_URL + '/rest/v1/stars?room=eq.' + encodeURIComponent(clean) + '&select=id&limit=1',
+        { headers: sbHeaders() }
+      );
+      if (!res.ok) { roomStatusMsg.textContent = ''; return; }
+      const rows = await res.json();
+      if (roomInput.value.trim() !== clean) return;
+      if (rows && rows.length > 0) {
+        roomStatusMsg.textContent = '이미 사용 중인 방코드입니다. (같은 방으로 입장됩니다)';
+        roomStatusMsg.className = 'room-status-msg in-use';
+      } else {
+        roomStatusMsg.textContent = '사용 가능한 새 방코드입니다.';
+        roomStatusMsg.className = 'room-status-msg available';
+      }
+    } catch (e) {
+      roomStatusMsg.textContent = '';
+    }
+  }
+
+  roomInput.addEventListener('input', () => {
+    clearTimeout(roomCheckTimer);
+    roomCheckTimer = setTimeout(() => checkRoomUsage(roomInput.value), 350);
+  });
   const shareRoomBtn = document.getElementById('shareRoomBtn');
 
   const sheetBackdrop = document.getElementById('sheetBackdrop');
@@ -1090,6 +1191,7 @@ html, body {
       nickInput.value = prefill.nick || '';
     }
     roomInput.value = (currentRoom === 'main') ? '' : currentRoom;
+    checkRoomUsage(roomInput.value);
     onboardScreen.classList.remove('hidden');
     mainScreen.classList.add('hidden');
   }
