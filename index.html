@@ -726,7 +726,8 @@ html, body {
         <input id="photoFileInput" type="file" accept="image/*" style="display:none;">
       </label>
     </div>
-    <input class="nick-input" id="nickInput" type="text" maxlength="12" placeholder="내 닉네임 입력 (예: 영주)">
+    <input class="nick-input" id="nickInput" type="text" maxlength="12" placeholder="내 닉네임 입력 (예: 영주)" style="margin-bottom:8px;">
+    <input class="nick-input" id="roomInput" type="text" maxlength="24" placeholder="방 코드 (비워두면 기본 방)">
     <button class="primary-btn" id="enterSkyBtn" type="button">밤하늘로 들어가기</button>
   </div>
 </div>
@@ -735,6 +736,7 @@ html, body {
   <header class="floating-top">
     <button class="sky-title-btn" id="editTitleBtn" type="button"><h1 class="sky-title" id="skyTitleText">5tar with M3 (우리의 종이별 일기)</h1><span class="title-edit-hint">✎</span></button>
     <div class="top-right-pills">
+      <button class="profile-pill-btn" id="shareRoomBtn" type="button">링크 복사</button>
       <button class="profile-pill-btn" id="editProfileBtn" type="button">프로필</button>
       <div class="count-pill" id="starCountBadge">✦ 0</div>
     </div>
@@ -807,19 +809,10 @@ html, body {
 
 <script>
 (function() {
-  const PREFIX = 'shared_star_';
-  const FONT_KEY = 'shared_star_font';
-  const PROFILE_KEY = 'shared_my_profile';
-
-  const FONTS = [
-    { id: 'gellyroll',  label: '젤리롤체', css: "'Gellyroll', 'Pretendard', sans-serif" },
-    { id: 'gaegu',      label: '손글씨',   css: "'Gaegu', 'Pretendard', sans-serif" },
-    { id: 'nanumpen',   label: '펜글씨',   css: "'Nanum Pen', 'Pretendard', sans-serif" },
-    { id: 'jua',        label: '동글체',   css: "'Gellyroll', 'Pretendard', sans-serif" },
-    { id: 'pretendard', label: '깔끔고딕', css: "'Pretendard', sans-serif" },
-    { id: 'hahmlet',    label: '책명조',   css: "'Hahmlet', serif" },
-    { id: 'galmuri',    label: '픽셀체',   css: "'Galmuri11', 'Pretendard', sans-serif" }
-  ];
+  const SB_URL = 'https://iwugnlvbnpvaurwpkldp.supabase.co';
+  const SB_KEY = 'sb_publishable_H4kVY17lyqMY77hlw0xCqg_oBpD1wwI';
+  const PROFILE_KEY = '5tarwithMe_profile_v1';
+  const DEFAULT_TITLE = '5tar with M3 (우리의 종이별 일기)';
 
   const COLORS = [
     { id: 'sky',      name: '하늘',     bg: '#E0F2FE', glow: '#7DD3FC', strip: 'linear-gradient(135deg, #D8EEFF, #B5DEFF)' },
@@ -857,18 +850,26 @@ html, body {
   const now = new Date();
   const todayStr = now.getFullYear() + '.' + String(now.getMonth()+1).padStart(2,'0') + '.' + String(now.getDate()).padStart(2,'0') + ' (' + WEEKDAYS[now.getDay()] + ')';
 
+  const urlParams = new URLSearchParams(window.location.search);
+  let currentRoom = (urlParams.get('room') || 'main').trim() || 'main';
+
   let selectedColor = COLORS[2];
   let selectedPhoto = '';
   let foldStep = 0;
-  let activeStarKey = null;
-  let justLaunchedKey = null;
+  let activeStarDbId = null;
+  let justLaunchedTs = null;
+  let remoteStars = [];
+  let titleRowId = null;
+  let lastRenderSig = '';
 
   const onboardScreen = document.getElementById('onboardScreen');
   const mainScreen = document.getElementById('mainScreen');
   const photoPreview = document.getElementById('photoPreview');
   const photoFileInput = document.getElementById('photoFileInput');
   const nickInput = document.getElementById('nickInput');
+  const roomInput = document.getElementById('roomInput');
   const editProfileBtn = document.getElementById('editProfileBtn');
+  const shareRoomBtn = document.getElementById('shareRoomBtn');
 
   const sheetBackdrop = document.getElementById('sheetBackdrop');
   const sheetTitle = document.getElementById('sheetTitle');
@@ -889,8 +890,24 @@ html, body {
   const modalDate = document.getElementById('modalDate');
   const modalBody = document.getElementById('modalBody');
 
+  const skyTitleText = document.getElementById('skyTitleText');
+  const titleModalBackdrop = document.getElementById('titleModalBackdrop');
+  const titleEditInput = document.getElementById('titleEditInput');
+
+  function sbHeaders(extra) {
+    return Object.assign({
+      'apikey': SB_KEY,
+      'Authorization': 'Bearer ' + SB_KEY,
+      'Content-Type': 'application/json'
+    }, extra || {});
+  }
+
   function loadProfile() {
-    try { return JSON.parse(sessionStorage.getItem(PROFILE_KEY)); } catch (e) { return null; }
+    try { return JSON.parse(localStorage.getItem(PROFILE_KEY)); } catch (e) { return null; }
+  }
+
+  function saveProfile(prof) {
+    try { localStorage.setItem(PROFILE_KEY, JSON.stringify(prof)); } catch (e) {}
   }
 
   photoFileInput.addEventListener('change', e => {
@@ -899,102 +916,149 @@ html, body {
     const objUrl = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
-      const size = 96;
-      const canvas = document.createElement('canvas');
-      canvas.width = size; canvas.height = size;
-      const ctx = canvas.getContext('2d');
-      const minSide = Math.min(img.width, img.height);
-      const sx = (img.width - minSide) / 2;
-      const sy = (img.height - minSide) / 2;
-      ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-      URL.revokeObjectURL(objUrl);
-      selectedPhoto = canvas.toDataURL('image/jpeg', 0.72);
-      photoPreview.src = selectedPhoto;
-      photoPreview.classList.add('show');
+      try {
+        const size = 96;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+        selectedPhoto = canvas.toDataURL('image/jpeg', 0.72);
+        photoPreview.src = selectedPhoto;
+        photoPreview.classList.add('has-photo');
+      } finally {
+        URL.revokeObjectURL(objUrl);
+      }
     };
     img.onerror = () => URL.revokeObjectURL(objUrl);
     img.src = objUrl;
   });
 
-  function showMain(profile) {
-    editProfileBtn.innerHTML = '';
-    if (profile.photo) {
-      const img = document.createElement('img');
-      img.className = 'mini-avatar-img';
-      img.src = profile.photo;
-      img.alt = '';
-      editProfileBtn.appendChild(img);
-    }
-
-    const nm = document.createElement('span');
-    nm.textContent = profile.nick;
-    editProfileBtn.appendChild(nm);
-    onboardScreen.classList.add('hidden');
-    mainScreen.classList.remove('hidden');
-  }
-
-  function showOnboard(profile) {
-    if (profile) {
-      selectedPhoto = profile.photo || '';
-      nickInput.value = profile.nick || '';
+  function showOnboard(prefill) {
+    if (prefill) {
+      selectedPhoto = prefill.photo || '';
       if (selectedPhoto) {
         photoPreview.src = selectedPhoto;
-        photoPreview.classList.add('show');
+        photoPreview.classList.add('has-photo');
       } else {
-        photoPreview.classList.remove('show');
+        photoPreview.removeAttribute('src');
+        photoPreview.classList.remove('has-photo');
       }
+      nickInput.value = prefill.nick || '';
     }
-    mainScreen.classList.add('hidden');
+    roomInput.value = (currentRoom === 'main') ? '' : currentRoom;
     onboardScreen.classList.remove('hidden');
+    mainScreen.classList.add('hidden');
+  }
+
+  function showMain(profile) {
+    onboardScreen.classList.add('hidden');
+    mainScreen.classList.remove('hidden');
+    editProfileBtn.innerHTML = '';
+    if (profile.photo) {
+      const av = document.createElement('img');
+      av.className = 'pill-avatar';
+      av.src = profile.photo;
+      av.alt = '';
+      editProfileBtn.appendChild(av);
+    }
+    const sp = document.createElement('span');
+    sp.textContent = profile.nick;
+    editProfileBtn.appendChild(sp);
+  }
+
+  function updateRoomUrl(room) {
+    try {
+      const url = new URL(window.location.href);
+      if (room === 'main') {
+        url.searchParams.delete('room');
+      } else {
+        url.searchParams.set('room', room);
+      }
+      window.history.replaceState({}, '', url.toString());
+    } catch (e) {}
   }
 
   document.getElementById('enterSkyBtn').addEventListener('click', () => {
     const nick = nickInput.value.trim();
     if (!nick) { nickInput.focus(); return; }
+    const nextRoom = (roomInput.value || '').trim() || 'main';
+    const roomChanged = nextRoom !== currentRoom;
+    currentRoom = nextRoom;
+    updateRoomUrl(currentRoom);
+
     const prof = { nick: nick, photo: selectedPhoto };
-    sessionStorage.setItem(PROFILE_KEY, JSON.stringify(prof));
+    saveProfile(prof);
     showMain(prof);
+    if (roomChanged) {
+      remoteStars = [];
+      titleRowId = null;
+      lastRenderSig = '';
+      skyTitleText.textContent = DEFAULT_TITLE;
+      renderSky();
+    }
+    syncFromCloud();
   });
 
-  editProfileBtn.addEventListener('click', () => showOnboard(loadProfile()));
+  editProfileBtn.addEventListener('click', () => {
+    showOnboard(loadProfile());
+  });
 
-  function getColorObj(id) {
-    if (typeof id === 'string' && id.startsWith('custom_')) return makeCustomColor(id.slice(7));
-    return COLORS.find(c => c.id === id) || COLORS[0];
+  shareRoomBtn.addEventListener('click', async () => {
+    const base = window.location.origin + window.location.pathname;
+    const shareUrl = currentRoom === 'main' ? base : (base + '?room=' + encodeURIComponent(currentRoom));
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      shareRoomBtn.textContent = '복사됨!';
+      setTimeout(() => { shareRoomBtn.textContent = '링크 복사'; }, 1800);
+    } catch (e) {
+      window.prompt('친구한테 아래 주소를 복사해 보내줘!', shareUrl);
+    }
+  });
+
+  function getColorObj(colorId) {
+    if (typeof colorId === 'string' && colorId.startsWith('custom_')) {
+      return makeCustomColor(colorId.slice(7));
+    }
+    return COLORS.find(c => c.id === colorId) || COLORS[2];
   }
 
-  let paletteBuilt = false;
-  let swatchBtns = [];
-  let pickerWrapRef = null;
-
-  function updatePaletteUI() {
-    swatchBtns.forEach(({ id, btn }) => {
-      btn.classList.toggle('active', id === selectedColor.id);
-    });
-    if (pickerWrapRef) {
-      const isCustom = selectedColor.id.startsWith('custom_');
-      pickerWrapRef.classList.toggle('active', isCustom);
-      if (isCustom && selectedColor.customHex) {
-        pickerWrapRef.style.background = selectedColor.customHex;
-      }
-    }
+  function updateStripColor() {
     paperStrip.style.background = selectedColor.strip;
   }
 
+  let customColorInputRef = null;
+  function syncPaletteActive() {
+    paletteEl.querySelectorAll('.color-swatch[data-color-id]').forEach(el => {
+      el.classList.toggle('active', el.dataset.colorId === selectedColor.id);
+    });
+    if (customColorInputRef) {
+      const isCustom = !COLORS.some(c => c.id === selectedColor.id);
+      customColorInputRef.parentElement.classList.toggle('active', isCustom);
+    }
+  }
+
   function renderPalette() {
-    if (paletteBuilt) { updatePaletteUI(); return; }
-    paletteBuilt = true;
-    paletteEl.innerHTML = '';
-    swatchBtns = [];
+    if (paletteEl.childElementCount > 0) {
+      syncPaletteActive();
+      return;
+    }
     COLORS.forEach(c => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'color-swatch';
-      btn.style.background = c.strip;
+      btn.className = 'color-swatch' + (selectedColor.id === c.id ? ' active' : '');
+      btn.dataset.colorId = c.id;
+      btn.style.background = c.bg;
       btn.setAttribute('aria-label', c.name);
-      btn.addEventListener('click', () => { selectedColor = c; updatePaletteUI(); });
+      btn.addEventListener('click', () => {
+        selectedColor = c;
+        updateStripColor();
+        syncPaletteActive();
+      });
       paletteEl.appendChild(btn);
-      swatchBtns.push({ id: c.id, btn });
     });
 
     const randBtn = document.createElement('button');
@@ -1010,132 +1074,133 @@ html, body {
     randImg.style.height = '100%';
     randImg.style.objectFit = 'cover';
     randBtn.appendChild(randImg);
+    randBtn.title = '랜덤 색깔';
     randBtn.setAttribute('aria-label', '랜덤 색깔');
-    randBtn.addEventListener('click', () => { selectedColor = makeCustomColor(randomHexColor()); updatePaletteUI(); });
+    randBtn.addEventListener('click', () => {
+      selectedColor = makeCustomColor(randomHexColor());
+      updateStripColor();
+      syncPaletteActive();
+    });
     paletteEl.appendChild(randBtn);
 
-    const pickerWrap = document.createElement('label');
-    pickerWrap.className = 'color-swatch';
-    pickerWrap.style.background = 'rgba(255,255,255,0.22)';
-    pickerWrap.style.fontSize = '15px';
-    pickerWrap.setAttribute('aria-label', '직접 색깔');
+    const customWrap = document.createElement('label');
+    customWrap.className = 'color-swatch';
+    customWrap.style.background = 'rgba(255,255,255,0.22)';
+    customWrap.style.border = '1.5px dashed rgba(255,255,255,0.65)';
+    customWrap.title = '직접 색깔 고르기';
     const spanIcon = document.createElement('span');
-    spanIcon.textContent = '+'; spanIcon.style.fontSize = '18px'; spanIcon.style.fontWeight = '700'; spanIcon.style.color = '#FFFFFF';
-    const inp = document.createElement('input');
-    inp.type = 'color';
-    inp.value = '#F9A8D4';
-    inp.style.position = 'absolute'; inp.style.opacity = '0'; inp.style.width = '100%'; inp.style.height = '100%'; inp.style.cursor = 'pointer';
-    inp.addEventListener('input', e => {
+    spanIcon.textContent = '+';
+    spanIcon.style.fontSize = '18px';
+    spanIcon.style.fontWeight = '700';
+    spanIcon.style.color = '#FFFFFF';
+    customWrap.appendChild(spanIcon);
+    const colorInput = document.createElement('input');
+    colorInput.type = 'color';
+    colorInput.value = selectedColor.customHex || '#A78BFA';
+    colorInput.style.cssText = 'position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;';
+    colorInput.addEventListener('input', e => {
       selectedColor = makeCustomColor(e.target.value);
-      updatePaletteUI();
+      updateStripColor();
+      syncPaletteActive();
     });
-    pickerWrap.appendChild(spanIcon);
-    pickerWrap.appendChild(inp);
-    paletteEl.appendChild(pickerWrap);
-    pickerWrapRef = pickerWrap;
-
-    updatePaletteUI();
+    customColorInputRef = colorInput;
+    customWrap.appendChild(colorInput);
+    paletteEl.appendChild(customWrap);
+    updateStripColor();
   }
 
-  function createRealStarSVG(colorObj) {
+  function createRealStarSVG(c) {
     const svgNS = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(svgNS, 'svg');
-    svg.setAttribute('viewBox', '0 0 48 48');
-    svg.setAttribute('width', '26');
-    svg.setAttribute('height', '26');
-    svg.style.filter = 'drop-shadow(0 0 6px ' + colorObj.glow + ') drop-shadow(0 0 12px rgba(255,255,255,0.88))';
+    svg.setAttribute('viewBox', '0 0 40 40');
+    svg.setAttribute('width', '28');
+    svg.setAttribute('height', '28');
+    svg.style.overflow = 'visible';
 
-    const halo = document.createElementNS(svgNS, 'circle');
-    halo.setAttribute('cx', '24'); halo.setAttribute('cy', '24'); halo.setAttribute('r', '7');
-    halo.setAttribute('fill', colorObj.glow); halo.setAttribute('opacity', '0.45');
-    svg.appendChild(halo);
+    const glow = document.createElementNS(svgNS, 'circle');
+    glow.setAttribute('cx', '20');
+    glow.setAttribute('cy', '20');
+    glow.setAttribute('r', '10');
+    glow.setAttribute('fill', c.glow);
+    glow.setAttribute('opacity', '0.32');
+    svg.appendChild(glow);
 
     const star = document.createElementNS(svgNS, 'path');
-    star.setAttribute('d', 'M24 3 C25.2 16.5, 31.5 22.8, 45 24 C31.5 25.2, 25.2 31.5, 24 45 C22.8 31.5, 16.5 25.2, 3 24 C16.5 22.8, 22.8 16.5, 24 3 Z');
-    star.setAttribute('fill', colorObj.bg);
+    star.setAttribute('d', 'M20 3 C20.8 14 26 19.2 37 20 C26 20.8 20.8 26 20 37 C19.2 26 14 20.8 3 20 C14 19.2 19.2 14 20 3 Z');
+    star.setAttribute('fill', '#FFFFFF');
+    star.setAttribute('stroke', c.glow);
+    star.setAttribute('stroke-width', '1.4');
     svg.appendChild(star);
 
     const core = document.createElementNS(svgNS, 'circle');
-    core.setAttribute('cx', '24'); core.setAttribute('cy', '24'); core.setAttribute('r', '3.2');
-    core.setAttribute('fill', '#FFFFFF');
+    core.setAttribute('cx', '20');
+    core.setAttribute('cy', '20');
+    core.setAttribute('r', '2.5');
+    core.setAttribute('fill', c.bg);
     svg.appendChild(core);
     return svg;
   }
 
   function renderFoldVisual(step) {
-    const c = selectedColor;
-    const baseHex = c.customHex || c.glow || '#7DD3FC';
-    const lightBg = c.bg || '#E0F2FE';
-    foldVisual.innerHTML = '';
-    const svgNS = 'http://www.w3.org/2000/svg';
     document.getElementById('dot1').classList.toggle('done', step >= 1);
     document.getElementById('dot2').classList.toggle('done', step >= 2);
     document.getElementById('dot3').classList.toggle('done', step >= 3);
+    foldVisual.innerHTML = '';
 
-    function el(tag, attrs, parent) {
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const el = (tag, attrs, parent) => {
       const node = document.createElementNS(svgNS, tag);
-      for (const [k, v] of Object.entries(attrs || {})) node.setAttribute(k, v);
+      for (const k in attrs) node.setAttribute(k, attrs[k]);
       if (parent) parent.appendChild(node);
       return node;
-    }
+    };
+
+    const baseHex = selectedColor.glow;
+    const lightBg = selectedColor.bg;
 
     if (step === 1) {
-      foldGuide.textContent = '1단계: 종이 띠를 교차해 오각형 매듭 묶기';
-      foldTapHint.textContent = '여기를 톡 눌러 매듭 묶기 (1/3)';
-      const svg = el('svg', { viewBox: '0 0 280 140', width: '260', height: '130' });
+      foldGuide.textContent = '1단계: 종이 띠를 교차해서 오각형 매듭을 묶어줘!';
+      foldTapHint.textContent = '톡 눌러서 매듭 묶기 (1/3)';
+      const svg = el('svg', { viewBox: '0 0 240 160', width: '230', height: '150' });
       const defs = el('defs', {}, svg);
-      const grad = el('linearGradient', { id: 'pGrad1', x1: '0%', y1: '0%', x2: '100%', y2: '100%' }, defs);
+      const grad = el('linearGradient', { id: 'pGrad1', x1: '0', y1: '0', x2: '1', y2: '1' }, defs);
       el('stop', { offset: '0%', 'stop-color': lightBg }, grad);
       el('stop', { offset: '100%', 'stop-color': baseHex }, grad);
 
-      // Left ribbon tail going into knot
       el('path', {
-        d: 'M 20 88 L 118 50 L 134 76 L 34 114 Z',
-        fill: 'url(#pGrad1)', stroke: 'rgba(15,23,42,0.28)', 'stroke-width': '1.5'
+        d: 'M24,108 L104,46 L124,68 L44,130 Z',
+        fill: 'url(#pGrad1)', stroke: 'rgba(255,255,255,0.65)', 'stroke-width': '1.5'
       }, svg);
-      // Right long tail coming out
       el('path', {
-        d: 'M 142 54 L 260 66 L 256 96 L 138 84 Z',
-        fill: 'url(#pGrad1)', stroke: 'rgba(15,23,42,0.28)', 'stroke-width': '1.5'
-      }, svg);
-      // Center folded pentagon knot with crease shadow
-      el('polygon', {
-        points: '138,24 172,48 160,92 116,92 104,48',
-        fill: lightBg, stroke: baseHex, 'stroke-width': '2.5', 'stroke-linejoin': 'round'
+        d: 'M98,42 L136,42 L182,130 L150,130 Z',
+        fill: lightBg, stroke: baseHex, 'stroke-width': '2'
       }, svg);
       el('polygon', {
-        points: '138,24 172,48 138,60 104,48',
-        fill: baseHex, opacity: '0.32'
+        points: '116,42 142,60 132,90 100,90 90,60',
+        fill: 'url(#pGrad1)', stroke: '#FFFFFF', 'stroke-width': '2'
       }, svg);
-      // Crease lines
-      el('line', { x1: '104', y1: '48', x2: '160', y2: '92', stroke: 'rgba(255,255,255,0.65)', 'stroke-width': '1.5', 'stroke-dasharray': '4 3' }, svg);
-      el('line', { x1: '172', y1: '48', x2: '116', y2: '92', stroke: 'rgba(15,23,42,0.18)', 'stroke-width': '1.5' }, svg);
+      el('path', {
+        d: 'M122,26 Q142,18 148,36',
+        fill: 'none', stroke: '#FFFFFF', 'stroke-width': '2.2', 'stroke-dasharray': '4 3', 'stroke-linecap': 'round'
+      }, svg);
       foldVisual.appendChild(svg);
     } else if (step === 2) {
-      foldGuide.textContent = '2단계: 오각형에 긴 종이 띠 돌돌 감기';
-      foldTapHint.textContent = '여기를 톡 눌러 돌돌 감기 (2/3)';
-      const svg = el('svg', { viewBox: '0 0 280 150', width: '260', height: '140' });
+      foldGuide.textContent = '2단계: 남은 긴 종이 띠를 대각선으로 돌돌 감아줘!';
+      foldTapHint.textContent = '톡 눌러서 단단히 감기 (2/3)';
+      const svg = el('svg', { viewBox: '0 0 240 160', width: '230', height: '150' });
       const defs = el('defs', {}, svg);
-      const grad = el('linearGradient', { id: 'pGrad2', x1: '0%', y1: '0%', x2: '100%', y2: '100%' }, defs);
+      const grad = el('linearGradient', { id: 'pGrad2', x1: '0', y1: '0', x2: '1', y2: '1' }, defs);
       el('stop', { offset: '0%', 'stop-color': lightBg }, grad);
       el('stop', { offset: '100%', 'stop-color': baseHex }, grad);
 
-      // Remaining strip wrapping around
       el('path', {
-        d: 'M 140 62 L 258 34 L 264 66 L 148 94 Z',
-        fill: 'url(#pGrad2)', stroke: 'rgba(15,23,42,0.28)', 'stroke-width': '1.5'
+        d: 'M132,74 L218,30 L226,56 L142,100 Z',
+        fill: lightBg, stroke: baseHex, 'stroke-width': '1.8', opacity: '0.88'
       }, svg);
-      // Curved wrap arrow hint
-      el('path', {
-        d: 'M 218 86 Q 196 122 148 118',
-        fill: 'none', stroke: 'rgba(255,255,255,0.85)', 'stroke-width': '2.5', 'stroke-linecap': 'round', 'stroke-dasharray': '5 4'
-      }, svg);
-      // Thick layered pentagon
       el('polygon', {
         points: '108,24 156,58 138,116 78,116 60,58',
-        fill: 'url(#pGrad2)', stroke: 'rgba(255,255,255,0.7)', 'stroke-width': '2.5', 'stroke-linejoin': 'round'
+        fill: 'url(#pGrad2)', stroke: '#FFFFFF', 'stroke-width': '2.5'
       }, svg);
-      // Diagonal wrap layers on the pentagon
       el('polygon', {
         points: '108,24 156,58 78,116 60,58',
         fill: lightBg, opacity: '0.45'
@@ -1155,38 +1220,20 @@ html, body {
       el('stop', { offset: '45%', 'stop-color': lightBg }, grad);
       el('stop', { offset: '100%', 'stop-color': baseHex }, grad);
 
-      // Puffy 3D origami lucky star (10 points: outer & pinched inner)
       const starPts = '120,14 140,56 186,62 152,92 162,138 120,114 78,138 88,92 54,62 100,56';
       el('polygon', {
         points: starPts,
         fill: 'url(#pGrad3)', stroke: baseHex, 'stroke-width': '2.5', 'stroke-linejoin': 'round'
       }, svg);
-      // 3D ridge lines from center (120, 82) to outer 5 tips
       [[120,14],[186,62],[162,138],[78,138],[54,62]].forEach(([x,y]) => {
         el('line', { x1: '120', y1: '82', x2: String(x), y2: String(y), stroke: 'rgba(255,255,255,0.85)', 'stroke-width': '2' }, svg);
       });
-      // Valley pinch shadow lines to inner 5 vertices
       [[140,56],[152,92],[120,114],[88,92],[100,56]].forEach(([x,y]) => {
         el('line', { x1: '120', y1: '82', x2: String(x), y2: String(y), stroke: 'rgba(15,23,42,0.22)', 'stroke-width': '1.8' }, svg);
         el('circle', { cx: String(x), cy: String(y), r: '4.5', fill: '#FFFFFF', opacity: '0.85' }, svg);
       });
       foldVisual.appendChild(svg);
     }
-  }
-
-  function loadAllStars() {
-    const list = [];
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i);
-      if (k && k.startsWith(PREFIX)) {
-        try {
-          const obj = JSON.parse(localStorage.getItem(k));
-          if (obj && obj.text) list.push({ key: k, ...obj });
-        } catch (e) {}
-      }
-    }
-    list.sort((a, b) => (a.ts || 0) - (b.ts || 0));
-    return list;
   }
 
   function pickRandomPosition(existing) {
@@ -1207,15 +1254,15 @@ html, body {
   }
 
   function renderSky() {
-    const stars = loadAllStars();
+    const stars = remoteStars;
     starCountBadge.textContent = '✦ ' + stars.length;
     skyStarsLayer.innerHTML = '';
-    skyHint.textContent = stars.length ? '' : '오른쪽 위 ⋯ → 공유에서 친구를 초대해 같이 띄워봐 ✨';
+    skyHint.textContent = stars.length ? '' : '오른쪽 위 링크 복사를 눌러 친구를 초대해 봐!';
 
     stars.forEach((s, idx) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'sky-star-btn' + (s.key === justLaunchedKey ? ' just-launched' : '');
+      btn.className = 'sky-star-btn' + (s.ts && s.ts === justLaunchedTs ? ' just-launched' : '');
       const x = typeof s.x === 'number' ? s.x : (18 + (idx * 23) % 64);
       const y = typeof s.y === 'number' ? s.y : (20 + (idx * 19) % 60);
 
@@ -1228,7 +1275,40 @@ html, body {
       btn.addEventListener('click', () => openModal(s));
       skyStarsLayer.appendChild(btn);
     });
-    justLaunchedKey = null;
+    justLaunchedTs = null;
+  }
+
+  async function syncFromCloud() {
+    try {
+      const res = await fetch(
+        SB_URL + '/rest/v1/stars?room=eq.' + encodeURIComponent(currentRoom) + '&select=id,room,payload&order=id.asc',
+        { headers: sbHeaders() }
+      );
+      if (!res.ok) return;
+      const rows = await res.json();
+      const nextStars = [];
+      let nextTitle = DEFAULT_TITLE;
+      let nextTitleRowId = null;
+      rows.forEach(r => {
+        const p = r.payload || {};
+        if (p.kind === 'title' && p.title) {
+          nextTitle = p.title;
+          nextTitleRowId = r.id;
+        } else if (p.text) {
+          nextStars.push(Object.assign({ dbId: r.id }, p));
+        }
+      });
+      titleRowId = nextTitleRowId;
+      if (skyTitleText.textContent !== nextTitle) {
+        skyTitleText.textContent = nextTitle;
+      }
+      const sig = JSON.stringify(nextStars.map(s => s.dbId || s.ts));
+      if (sig !== lastRenderSig) {
+        lastRenderSig = sig;
+        remoteStars = nextStars;
+        renderSky();
+      }
+    } catch (e) {}
   }
 
   function openSheet() {
@@ -1248,7 +1328,7 @@ html, body {
   sheetBackdrop.addEventListener('click', e => { if (e.target === sheetBackdrop) closeSheet(); });
 
   function openModal(star) {
-    activeStarKey = star.key;
+    activeStarDbId = star.dbId || null;
     const c = getColorObj(star.color);
     noteModal.style.background = c.strip;
     modalDate.innerHTML = '';
@@ -1269,17 +1349,25 @@ html, body {
 
   function closeModal() {
     modalBackdrop.classList.remove('open');
-    activeStarKey = null;
+    activeStarDbId = null;
   }
 
   document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
   modalBackdrop.addEventListener('click', e => { if (e.target === modalBackdrop) closeModal(); });
 
-  document.getElementById('modalDeleteBtn').addEventListener('click', () => {
-    if (!activeStarKey) return;
-    localStorage.removeItem(activeStarKey);
+  document.getElementById('modalDeleteBtn').addEventListener('click', async () => {
+    if (!activeStarDbId) return;
+    const targetId = activeStarDbId;
     closeModal();
+    remoteStars = remoteStars.filter(s => s.dbId !== targetId);
+    lastRenderSig = JSON.stringify(remoteStars.map(s => s.dbId || s.ts));
     renderSky();
+    try {
+      await fetch(SB_URL + '/rest/v1/stars?id=eq.' + encodeURIComponent(targetId), {
+        method: 'DELETE',
+        headers: sbHeaders()
+      });
+    } catch (e) {}
   });
 
   document.getElementById('startFoldBtn').addEventListener('click', () => {
@@ -1298,7 +1386,7 @@ html, body {
     foldStep = 0;
   });
 
-  document.getElementById('foldTapBtn').addEventListener('click', () => {
+  document.getElementById('foldTapBtn').addEventListener('click', async () => {
     if (foldStep < 3) {
       foldStep++;
       renderFoldVisual(foldStep);
@@ -1307,10 +1395,8 @@ html, body {
       const prof = loadProfile();
       const author = prof ? prof.nick : '친구';
       const photo = prof && prof.photo ? prof.photo : '';
-      const existing = loadAllStars();
-      const pos = pickRandomPosition(existing);
+      const pos = pickRandomPosition(remoteStars);
       const ts = Date.now();
-      const key = PREFIX + ts;
       const item = {
         date: todayStr,
         author: author,
@@ -1321,33 +1407,28 @@ html, body {
         x: Math.round(pos.x * 10) / 10,
         y: Math.round(pos.y * 10) / 10
       };
-      localStorage.setItem(key, JSON.stringify(item));
-      justLaunchedKey = key;
-
+      justLaunchedTs = ts;
+      remoteStars = remoteStars.concat([item]);
       stripInput.value = '';
       closeSheet();
       renderSky();
+
+      try {
+        const res = await fetch(SB_URL + '/rest/v1/stars', {
+          method: 'POST',
+          headers: sbHeaders({ 'Prefer': 'return=representation' }),
+          body: JSON.stringify({ room: currentRoom, payload: item })
+        });
+        if (res.ok) {
+          const inserted = await res.json();
+          if (inserted && inserted[0]) {
+            item.dbId = inserted[0].id;
+            lastRenderSig = JSON.stringify(remoteStars.map(s => s.dbId || s.ts));
+          }
+        }
+      } catch (e) {}
     }
   });
-
-  renderPalette();
-  renderSky();
-  const savedProf = loadProfile();
-  if (savedProf && savedProf.nick) {
-    showMain(savedProf);
-  } else {
-    showOnboard(null);
-  }
-
-  const TITLE_KEY = 'shared_sky_title';
-  const skyTitleText = document.getElementById('skyTitleText');
-  const titleModalBackdrop = document.getElementById('titleModalBackdrop');
-  const titleEditInput = document.getElementById('titleEditInput');
-
-  function loadSkyTitle() {
-    const saved = localStorage.getItem(TITLE_KEY);
-    if (saved && saved.trim()) skyTitleText.textContent = saved.trim();
-  }
 
   document.getElementById('editTitleBtn').addEventListener('click', () => {
     titleEditInput.value = skyTitleText.textContent;
@@ -1362,15 +1443,48 @@ html, body {
     if (e.target === titleModalBackdrop) titleModalBackdrop.classList.remove('open');
   });
 
-  document.getElementById('titleSaveBtn').addEventListener('click', () => {
+  document.getElementById('titleSaveBtn').addEventListener('click', async () => {
     const v = titleEditInput.value.trim();
     if (!v) return;
-    localStorage.setItem(TITLE_KEY, v);
     skyTitleText.textContent = v;
     titleModalBackdrop.classList.remove('open');
+    try {
+      if (titleRowId) {
+        await fetch(SB_URL + '/rest/v1/stars?id=eq.' + encodeURIComponent(titleRowId), {
+          method: 'PATCH',
+          headers: sbHeaders(),
+          body: JSON.stringify({ payload: { kind: 'title', title: v } })
+        });
+      } else {
+        const res = await fetch(SB_URL + '/rest/v1/stars', {
+          method: 'POST',
+          headers: sbHeaders({ 'Prefer': 'return=representation' }),
+          body: JSON.stringify({ room: currentRoom, payload: { kind: 'title', title: v } })
+        });
+        if (res.ok) {
+          const inserted = await res.json();
+          if (inserted && inserted[0]) titleRowId = inserted[0].id;
+        }
+      }
+    } catch (e) {}
   });
 
-  loadSkyTitle();
+  renderPalette();
+  renderSky();
+  const savedProf = loadProfile();
+  if (savedProf && savedProf.nick) {
+    showMain(savedProf);
+    syncFromCloud();
+  } else {
+    showOnboard(null);
+  }
+
+  setInterval(() => {
+    if (!mainScreen.classList.contains('hidden')) syncFromCloud();
+  }, 3500);
+  window.addEventListener('focus', () => {
+    if (!mainScreen.classList.contains('hidden')) syncFromCloud();
+  });
 
 })();
 </script>
