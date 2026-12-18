@@ -875,11 +875,8 @@ html, body {
       </label>
     </div>
     <input class="nick-input" id="nickInput" type="text" maxlength="12" placeholder="내 닉네임 입력 (예: 홍길동)" style="margin-bottom:8px;">
-    <div class="room-input-row">
-      <input class="nick-input" id="roomInput" type="text" maxlength="24" placeholder="방 코드 (비워두면 기본 방)">
-      <button class="room-help-btn" id="roomHelpBtn" type="button" aria-label="방코드 설명">*</button>
-    </div>
-    <div class="room-help-box hidden" id="roomHelpBox">방코드는 특정 단어나 숫자도 됩니다. 방코드는 비밀번호 역할도 합니다.</div>
+    <input class="nick-input" id="roomInput" type="text" maxlength="24" placeholder="방 코드 (비워두면 기본 방)" style="margin-bottom:8px;">
+    <input class="nick-input" id="roomPwInput" type="password" maxlength="30" placeholder="방 비밀번호 (선택 · 없으면 비워두기)" style="margin-bottom:6px;">
     <p class="room-status-msg" id="roomStatusMsg"></p>
     <button class="primary-btn" id="enterSkyBtn" type="button">밤하늘로 들어가기</button>
   </div>
@@ -1076,14 +1073,26 @@ html, body {
   const photoFileInput = document.getElementById('photoFileInput');
   const nickInput = document.getElementById('nickInput');
   const roomInput = document.getElementById('roomInput');
+  const roomPwInput = document.getElementById('roomPwInput');
   const editProfileBtn = document.getElementById('editProfileBtn');
-  const roomHelpBtn = document.getElementById('roomHelpBtn');
-  const roomHelpBox = document.getElementById('roomHelpBox');
   const roomStatusMsg = document.getElementById('roomStatusMsg');
 
-  roomHelpBtn.addEventListener('click', () => {
-    roomHelpBox.classList.toggle('hidden');
-  });
+  async function fetchRoomInfo(clean) {
+    const res = await fetch(
+      SB_URL + '/rest/v1/stars?room=eq.' + encodeURIComponent(clean) + '&select=id,payload&limit=50',
+      { headers: sbHeaders() }
+    );
+    if (!res.ok) return { exists: false, pw: '' };
+    const rows = await res.json();
+    if (!rows || rows.length === 0) return { exists: false, pw: '' };
+    let pw = '';
+    for (const r of rows) {
+      if (r.payload && r.payload.kind === 'room_meta' && typeof r.payload.pw === 'string') {
+        pw = r.payload.pw;
+      }
+    }
+    return { exists: true, pw: pw };
+  }
 
   let roomCheckTimer = null;
   async function checkRoomUsage(code) {
@@ -1091,23 +1100,26 @@ html, body {
     if (!clean) {
       roomStatusMsg.textContent = '';
       roomStatusMsg.className = 'room-status-msg';
+      roomPwInput.placeholder = '방 비밀번호 (선택 · 없으면 비워두기)';
       return;
     }
     roomStatusMsg.textContent = '방코드 확인 중...';
     roomStatusMsg.className = 'room-status-msg';
     try {
-      const res = await fetch(
-        SB_URL + '/rest/v1/stars?room=eq.' + encodeURIComponent(clean) + '&select=id&limit=1',
-        { headers: sbHeaders() }
-      );
-      if (!res.ok) { roomStatusMsg.textContent = ''; return; }
-      const rows = await res.json();
+      const info = await fetchRoomInfo(clean);
       if (roomInput.value.trim() !== clean) return;
-      if (rows && rows.length > 0) {
-        roomStatusMsg.textContent = '이미 사용 중인 방코드입니다. (같은 방으로 입장됩니다)';
+      if (info.exists) {
+        if (info.pw) {
+          roomStatusMsg.textContent = '이미 사용 중인 방코드입니다. (비밀번호 입력 필요)';
+          roomPwInput.placeholder = '방 비밀번호 입력 (필수)';
+        } else {
+          roomStatusMsg.textContent = '이미 사용 중인 방코드입니다. (비밀번호 없는 방)';
+          roomPwInput.placeholder = '비밀번호 없음 (비워두고 입장)';
+        }
         roomStatusMsg.className = 'room-status-msg in-use';
       } else {
-        roomStatusMsg.textContent = '사용 가능한 새 방코드입니다.';
+        roomStatusMsg.textContent = '사용 가능한 새 방코드입니다. (비밀번호 설정 가능)';
+        roomPwInput.placeholder = '방 비밀번호 설정 (선택 · 없으면 비워두기)';
         roomStatusMsg.className = 'room-status-msg available';
       }
     } catch (e) {
@@ -1200,6 +1212,9 @@ html, body {
       nickInput.value = prefill.nick || '';
     }
     roomInput.value = (currentRoom === 'main') ? '' : currentRoom;
+    try {
+      roomPwInput.value = (currentRoom && currentRoom !== 'main') ? (localStorage.getItem('sky_room_pw_' + currentRoom) || '') : '';
+    } catch (e) { roomPwInput.value = ''; }
     checkRoomUsage(roomInput.value);
     onboardScreen.classList.remove('hidden');
     mainScreen.classList.add('hidden');
@@ -1233,10 +1248,45 @@ html, body {
     } catch (e) {}
   }
 
-  document.getElementById('enterSkyBtn').addEventListener('click', () => {
+  const enterSkyBtn = document.getElementById('enterSkyBtn');
+  enterSkyBtn.addEventListener('click', async () => {
     const nick = nickInput.value.trim();
     if (!nick) { nickInput.focus(); return; }
     const nextRoom = (roomInput.value || '').trim() || 'main';
+    const enteredPw = (roomPwInput.value || '').trim();
+
+    if (nextRoom !== 'main') {
+      enterSkyBtn.disabled = true;
+      enterSkyBtn.textContent = '확인 중...';
+      try {
+        const info = await fetchRoomInfo(nextRoom);
+        if (info.exists) {
+          if (info.pw && enteredPw !== info.pw) {
+            roomStatusMsg.textContent = '방 비밀번호가 맞지 않습니다.';
+            roomStatusMsg.className = 'room-status-msg in-use';
+            roomPwInput.focus();
+            enterSkyBtn.disabled = false;
+            enterSkyBtn.textContent = '밤하늘로 들어가기';
+            return;
+          }
+        } else if (enteredPw) {
+          await fetch(SB_URL + '/rest/v1/stars', {
+            method: 'POST',
+            headers: sbHeaders(),
+            body: JSON.stringify({ room: nextRoom, payload: { kind: 'room_meta', pw: enteredPw } })
+          });
+        }
+        try {
+          if (enteredPw) localStorage.setItem('sky_room_pw_' + nextRoom, enteredPw);
+          else localStorage.removeItem('sky_room_pw_' + nextRoom);
+        } catch (e) {}
+      } catch (e) {
+      } finally {
+        enterSkyBtn.disabled = false;
+        enterSkyBtn.textContent = '밤하늘로 들어가기';
+      }
+    }
+
     const roomChanged = nextRoom !== currentRoom;
     currentRoom = nextRoom;
     updateRoomUrl(currentRoom);
@@ -1781,12 +1831,26 @@ html, body {
   renderPalette();
   renderSky();
   const savedProf = loadProfile();
-  if (savedProf && savedProf.nick) {
-    showMain(savedProf);
-    syncFromCloud();
-  } else {
-    showOnboard(null);
-  }
+  (async function initApp() {
+    if (savedProf && savedProf.nick) {
+      if (currentRoom && currentRoom !== 'main') {
+        try {
+          const info = await fetchRoomInfo(currentRoom);
+          const cachedPw = localStorage.getItem('sky_room_pw_' + currentRoom) || '';
+          if (info.exists && info.pw && cachedPw !== info.pw) {
+            showOnboard(savedProf);
+            roomStatusMsg.textContent = '비밀번호가 설정된 방입니다. 비밀번호를 입력해 주세요.';
+            roomStatusMsg.className = 'room-status-msg in-use';
+            return;
+          }
+        } catch (e) {}
+      }
+      showMain(savedProf);
+      syncFromCloud();
+    } else {
+      showOnboard(null);
+    }
+  })();
 
   setInterval(() => {
     if (!mainScreen.classList.contains('hidden')) syncFromCloud();
