@@ -858,6 +858,156 @@ html, body {
 .room-status-msg.in-use { color: #FDE68A; }
 .room-status-msg.available { color: #A7F3D0; }
 
+
+.note-modal {
+  max-height: 82vh;
+  overflow-y: auto;
+}
+.note-modal.is-dark {
+  color: #F8FAFC;
+}
+.note-modal.is-dark .note-date,
+.note-modal.is-dark .note-close,
+.note-modal.is-dark .note-del-btn {
+  color: rgba(248, 250, 252, 0.85);
+}
+.note-interact {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(15, 23, 42, 0.18);
+}
+.note-modal.is-dark .note-interact {
+  border-top-color: rgba(255, 255, 255, 0.22);
+}
+.like-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.like-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 23, 42, 0.18);
+  background: rgba(255, 255, 255, 0.45);
+  color: #1E293B;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.like-btn.liked {
+  border-color: rgba(239, 68, 68, 0.5);
+  background: rgba(254, 226, 226, 0.85);
+  color: #DC2626;
+}
+.note-modal.is-dark .like-btn {
+  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.14);
+  color: #F8FAFC;
+}
+.note-modal.is-dark .like-btn.liked {
+  border-color: rgba(252, 165, 165, 0.7);
+  background: rgba(239, 68, 68, 0.35);
+  color: #FECACA;
+}
+.like-names {
+  font-size: 11.5px;
+  opacity: 0.72;
+}
+.comments-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+  max-height: 160px;
+  overflow-y: auto;
+}
+.comment-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 9px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.06);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.note-modal.is-dark .comment-item {
+  background: rgba(255, 255, 255, 0.12);
+}
+.comment-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  word-break: break-word;
+}
+.comment-avatar {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.comment-author {
+  font-weight: 700;
+  margin-right: 4px;
+}
+.comment-del {
+  background: none;
+  border: none;
+  color: inherit;
+  opacity: 0.45;
+  cursor: pointer;
+  font-size: 12px;
+  padding: 0 3px;
+  flex-shrink: 0;
+}
+.comment-form {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.comment-input {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(15, 23, 42, 0.18);
+  background: rgba(255, 255, 255, 0.65);
+  color: #0F172A;
+  font-family: inherit;
+  font-size: 12.5px;
+  outline: none;
+}
+.note-modal.is-dark .comment-input {
+  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(15, 23, 42, 0.35);
+  color: #F8FAFC;
+}
+.note-modal.is-dark .comment-input::placeholder {
+  color: rgba(248, 250, 252, 0.6);
+}
+.comment-send-btn {
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: none;
+  background: #4B659B;
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
 </style>
 </head>
 <body>
@@ -947,6 +1097,17 @@ html, body {
       <button class="note-close" id="modalCloseBtn" type="button" aria-label="닫기">✕</button>
     </div>
     <div class="note-body" id="modalBody"></div>
+    <div class="note-interact">
+      <div class="like-row">
+        <button class="like-btn" id="modalLikeBtn" type="button">♡ 공감 0</button>
+        <span class="like-names" id="modalLikeNames"></span>
+      </div>
+      <div class="comments-list" id="modalCommentsList"></div>
+      <div class="comment-form">
+        <input class="comment-input" id="modalCommentInput" type="text" maxlength="120" placeholder="댓글 남기기...">
+        <button class="comment-send-btn" id="modalCommentSendBtn" type="button">등록</button>
+      </div>
+    </div>
     <button class="note-del-btn" id="modalDeleteBtn" type="button">이 별 지우기</button>
   </div>
 </div>
@@ -1659,11 +1820,19 @@ html, body {
       if (skyTitleText.textContent !== nextTitle) {
         skyTitleText.textContent = nextTitle;
       }
-      const sig = JSON.stringify(nextStars.map(s => s.dbId || s.ts));
+      const sig = JSON.stringify(nextStars.map(s => [
+        s.dbId || s.ts,
+        (s.likes || []).length,
+        (s.comments || []).length
+      ]));
       if (sig !== lastRenderSig) {
         lastRenderSig = sig;
         remoteStars = nextStars;
         renderSky();
+        if (activeStarDbId) {
+          const updatedStar = remoteStars.find(s => s.dbId === activeStarDbId);
+          if (updatedStar) renderModalExtras(updatedStar);
+        }
       }
     } catch (e) {}
   }
@@ -1684,10 +1853,155 @@ html, body {
   document.getElementById('closeSheetBtn').addEventListener('click', closeSheet);
   sheetBackdrop.addEventListener('click', e => { if (e.target === sheetBackdrop) closeSheet(); });
 
+  const modalLikeBtn = document.getElementById('modalLikeBtn');
+  const modalLikeNames = document.getElementById('modalLikeNames');
+  const modalCommentsList = document.getElementById('modalCommentsList');
+  const modalCommentInput = document.getElementById('modalCommentInput');
+  const modalCommentSendBtn = document.getElementById('modalCommentSendBtn');
+
+  function renderModalExtras(star) {
+    const prof = loadProfile();
+    const myNick = prof ? prof.nick : '친구';
+    const likes = Array.isArray(star.likes) ? star.likes : [];
+    const likedByMe = likes.includes(myNick);
+    modalLikeBtn.classList.toggle('liked', likedByMe);
+    modalLikeBtn.textContent = (likedByMe ? '♥ 공감 ' : '♡ 공감 ') + likes.length;
+    modalLikeNames.textContent = likes.length ? likes.join(', ') : '';
+
+    const comments = Array.isArray(star.comments) ? star.comments : [];
+    modalCommentsList.innerHTML = '';
+    comments.forEach((cm, idx) => {
+      const item = document.createElement('div');
+      item.className = 'comment-item';
+      const main = document.createElement('div');
+      main.className = 'comment-main';
+      if (cm.photo) {
+        const av = document.createElement('img');
+        av.className = 'comment-avatar';
+        av.src = cm.photo;
+        av.alt = '';
+        main.appendChild(av);
+      }
+      const textWrap = document.createElement('div');
+      const authorEl = document.createElement('span');
+      authorEl.className = 'comment-author';
+      authorEl.textContent = cm.author || '친구';
+      const bodyEl = document.createElement('span');
+      bodyEl.textContent = cm.text || '';
+      textWrap.appendChild(authorEl);
+      textWrap.appendChild(bodyEl);
+      main.appendChild(textWrap);
+      item.appendChild(main);
+      if (cm.author === myNick) {
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'comment-del';
+        del.textContent = '✕';
+        del.title = '댓글 삭제';
+        del.addEventListener('click', () => deleteComment(star.dbId, cm.ts, idx));
+        item.appendChild(del);
+      }
+      modalCommentsList.appendChild(item);
+    });
+  }
+
+  async function patchStarPayload(dbId, updater) {
+    if (!dbId) return;
+    try {
+      const res = await fetch(
+        SB_URL + '/rest/v1/stars?id=eq.' + encodeURIComponent(dbId) + '&select=payload',
+        { headers: sbHeaders() }
+      );
+      if (!res.ok) return;
+      const rows = await res.json();
+      if (!rows || !rows[0]) return;
+      const nextPayload = updater(Object.assign({}, rows[0].payload || {}));
+      await fetch(SB_URL + '/rest/v1/stars?id=eq.' + encodeURIComponent(dbId), {
+        method: 'PATCH',
+        headers: sbHeaders(),
+        body: JSON.stringify({ payload: nextPayload })
+      });
+      const idx = remoteStars.findIndex(s => s.dbId === dbId);
+      if (idx !== -1) {
+        remoteStars[idx] = Object.assign({ dbId: dbId }, nextPayload);
+        lastRenderSig = JSON.stringify(remoteStars.map(s => [
+          s.dbId || s.ts,
+          (s.likes || []).length,
+          (s.comments || []).length
+        ]));
+        if (activeStarDbId === dbId) renderModalExtras(remoteStars[idx]);
+      }
+    } catch (e) {}
+  }
+
+  modalLikeBtn.addEventListener('click', () => {
+    if (!activeStarDbId) return;
+    const prof = loadProfile();
+    const myNick = prof ? prof.nick : '친구';
+    const star = remoteStars.find(s => s.dbId === activeStarDbId);
+    if (star) {
+      const curLikes = Array.isArray(star.likes) ? star.likes.slice() : [];
+      const pos = curLikes.indexOf(myNick);
+      if (pos >= 0) curLikes.splice(pos, 1);
+      else curLikes.push(myNick);
+      star.likes = curLikes;
+      renderModalExtras(star);
+    }
+    patchStarPayload(activeStarDbId, p => {
+      const likes = Array.isArray(p.likes) ? p.likes.slice() : [];
+      const pos = likes.indexOf(myNick);
+      if (pos >= 0) likes.splice(pos, 1);
+      else likes.push(myNick);
+      p.likes = likes;
+      return p;
+    });
+  });
+
+  async function submitComment() {
+    if (!activeStarDbId) return;
+    const txt = modalCommentInput.value.trim();
+    if (!txt) { modalCommentInput.focus(); return; }
+    const prof = loadProfile();
+    const myNick = prof ? prof.nick : '친구';
+    const myPhoto = (prof && prof.photo) ? prof.photo : '';
+    const newCm = { author: myNick, photo: myPhoto, text: txt, ts: Date.now() };
+    modalCommentInput.value = '';
+    const star = remoteStars.find(s => s.dbId === activeStarDbId);
+    if (star) {
+      star.comments = (Array.isArray(star.comments) ? star.comments : []).concat([newCm]);
+      renderModalExtras(star);
+    }
+    await patchStarPayload(activeStarDbId, p => {
+      const comments = Array.isArray(p.comments) ? p.comments.slice() : [];
+      comments.push(newCm);
+      p.comments = comments;
+      return p;
+    });
+  }
+
+  async function deleteComment(dbId, ts, fallbackIdx) {
+    const star = remoteStars.find(s => s.dbId === dbId);
+    if (star && Array.isArray(star.comments)) {
+      star.comments = star.comments.filter((c, i) => ts ? c.ts !== ts : i !== fallbackIdx);
+      renderModalExtras(star);
+    }
+    await patchStarPayload(dbId, p => {
+      const comments = Array.isArray(p.comments) ? p.comments : [];
+      p.comments = comments.filter((c, i) => ts ? c.ts !== ts : i !== fallbackIdx);
+      return p;
+    });
+  }
+
+  modalCommentSendBtn.addEventListener('click', submitComment);
+  modalCommentInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); submitComment(); }
+  });
+
   function openModal(star) {
     activeStarDbId = star.dbId || null;
     const c = getColorObj(star.color);
     noteModal.style.background = c.strip;
+    noteModal.classList.toggle('is-dark', !!c.dark);
     modalDate.innerHTML = '';
     if (star.photo) {
       const img = document.createElement('img');
@@ -1702,6 +2016,8 @@ html, body {
     modalDate.appendChild(txt);
     modalBody.style.whiteSpace = 'pre-wrap';
     modalBody.textContent = star.text;
+    modalCommentInput.value = '';
+    renderModalExtras(star);
     modalBackdrop.classList.add('open');
   }
 
