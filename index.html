@@ -1050,7 +1050,16 @@ html, body {
   const todayStr = now.getFullYear() + '.' + String(now.getMonth()+1).padStart(2,'0') + '.' + String(now.getDate()).padStart(2,'0') + ' (' + WEEKDAYS[now.getDay()] + ')';
 
   const urlParams = new URLSearchParams(window.location.search);
-  let currentRoom = (urlParams.get('room') || 'main').trim() || 'main';
+  const LAST_ROOM_KEY = 'sky_last_room_v1';
+  const urlRoom = (urlParams.get('room') || '').trim();
+  let currentRoom = urlRoom || (function() { try { return localStorage.getItem(LAST_ROOM_KEY) || 'main'; } catch(e) { return 'main'; } })() || 'main';
+  if (!urlRoom && currentRoom && currentRoom !== 'main') {
+    try {
+      const u = new URL(window.location.href);
+      u.searchParams.set('room', currentRoom);
+      window.history.replaceState({}, '', u.toString());
+    } catch (e) {}
+  }
 
   let selectedColor = COLORS[0];
   let selectedPhoto = '';
@@ -1231,6 +1240,7 @@ html, body {
     const roomChanged = nextRoom !== currentRoom;
     currentRoom = nextRoom;
     updateRoomUrl(currentRoom);
+    try { localStorage.setItem(LAST_ROOM_KEY, currentRoom); } catch (e) {}
 
     const prof = { nick: nick, photo: selectedPhoto };
     saveProfile(prof);
