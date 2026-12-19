@@ -122,11 +122,16 @@ html, body {
 }
 
 /*
-  Each sector's astrophotography layer bleeds 16% of a panel into its neighbours on both sides.
-  The layer stays fully opaque for the first ~76% of its width and then fades 1 → 0 across the shared
-  32% overlap. Because the next sector sits on a lower stacking layer and is fully opaque underneath,
-  the two skies cross-fade directly into each other (next image shows through as this one fades)
-  with no dark gap or base-colour band at any seam — 1 ↔ 2 ↔ 3 ↔ 4 ↔ 1 reads as one continuous sky.
+  One continuous Milky Way panorama: every sector shows the same night-sky.png.
+  Each sector's layer bleeds 16% of a panel into its neighbours on both sides. The layer stays fully
+  opaque for the first ~76% of its width and then fades 1 → 0 across the shared 32% overlap. Because
+  the next sector sits on a lower stacking layer and is fully opaque underneath, adjacent sectors
+  cross-fade directly with no dark gap or base-colour band at any seam.
+  Odd sectors show the photo as-is and even sectors mirror it (scaleX(-1)): a mirrored panel's visual
+  left edge samples exactly the same source column as the previous panel's visual right edge, so
+  1 ↔ 2 ↔ 3 ↔ 4 ↔ 1 reads as one huge continuous starry sky instead of a repeating tile.
+  For mirrored panels the mask gradient is reversed locally so that, once mirrored, it still fades
+  out toward the visual right edge exactly like the normal panels.
 */
 .sky-band-bg {
   position: absolute;
@@ -134,26 +139,23 @@ html, body {
   bottom: 0;
   left: -16%;
   right: -16%;
+  background-image: url("night-sky.png");
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 75.8%, rgba(0, 0, 0, 0) 100%);
-  mask-image: linear-gradient(90deg, #000 0%, #000 75.8%, rgba(0, 0, 0, 0) 100%);
+  -webkit-mask-image: linear-gradient(var(--sky-mask-angle, 90deg), #000 0%, #000 75.8%, rgba(0, 0, 0, 0) 100%);
+  mask-image: linear-gradient(var(--sky-mask-angle, 90deg), #000 0%, #000 75.8%, rgba(0, 0, 0, 0) 100%);
 }
-/* Panel 1 — real Milky Way night-sky.png */
-.sky-band-palette-milky .sky-band-bg { background-image: url("night-sky.png"); }
-/* Panel 2 — violet & rose astrophotography nebula */
-.sky-band-palette-nebula .sky-band-bg { background-image: url("sky-nebula.webp"); }
-/* Panel 3 — teal & emerald deep-space aurora nebula */
-.sky-band-palette-aurora .sky-band-bg { background-image: url("sky-aurora.webp"); }
-/* Panel 4 — golden star clouds with a photorealistic ringed Saturn */
-.sky-band-palette-dawn .sky-band-bg { background-image: url("sky-dawn-saturn.webp"); }
-
-/* Portrait phones crop the photo to the panel centre — nudge the dawn panel so Saturn sits in view */
-@media (max-width: 640px) {
-  .sky-band-palette-dawn .sky-band-bg { background-position: 71% center; }
+.sky-band-bg.is-flipped {
+  transform: scaleX(-1);
+  --sky-mask-angle: 270deg;
 }
+/* 섹터별 아주 은은한 색감 변동: 같은 은하수 사진에 살짝씩 다른 밤하늘 분위기를 준다 */
+.sky-band-palette-milky .sky-band-bg { filter: none; }
+.sky-band-palette-nebula .sky-band-bg { filter: hue-rotate(16deg) saturate(1.08); }
+.sky-band-palette-aurora .sky-band-bg { filter: hue-rotate(-14deg) brightness(1.04); }
+.sky-band-palette-dawn .sky-band-bg { filter: hue-rotate(8deg) contrast(1.05); }
 
 /* Onboarding Profile Screen */
 .onboard-wrap {
@@ -2453,8 +2455,7 @@ html, body {
   background: linear-gradient(90deg, rgba(188, 212, 255, 0) 0%, rgba(196, 218, 255, 0.14) 36%, rgba(222, 237, 255, 0.58) 76%, rgba(250, 252, 255, 0.96) 100%);
   opacity: 0;
   transform: translate(var(--x, 0px), var(--y, 0px)) rotate(var(--rot, 150deg)) translateX(0px);
-  animation: meteorFall var(--cycle, 11s) linear infinite;
-  animation-delay: var(--delay, 0s);
+  animation: meteorFall var(--dur, 1.5s) linear var(--delay, 0s) forwards;
   will-change: transform, opacity;
   filter: drop-shadow(0 0 3px rgba(190, 215, 255, 0.55));
 }
@@ -2472,9 +2473,8 @@ html, body {
 }
 @keyframes meteorFall {
   0% { opacity: 0; transform: translate(var(--x, 0px), var(--y, 0px)) rotate(var(--rot, 150deg)) translateX(0px); }
-  1.2% { opacity: 0.9; }
-  9.0% { opacity: 0.84; }
-  14% { opacity: 0; transform: translate(var(--x, 0px), var(--y, 0px)) rotate(var(--rot, 150deg)) translateX(var(--travel, 480px)); }
+  7% { opacity: 0.9; }
+  62% { opacity: 0.84; }
   100% { opacity: 0; transform: translate(var(--x, 0px), var(--y, 0px)) rotate(var(--rot, 150deg)) translateX(var(--travel, 480px)); }
 }
 
@@ -2888,8 +2888,8 @@ html, body {
     <div class="credits-list">
       <div class="credits-row">
         <span class="credits-label">밤하늘 배경 사진</span>
-        <span>AI 생성 우주 밤하늘 일러스트 4종 (Pickle AI)</span>
-        <span class="credits-sub">은하수 · 보라 성운 · 청록 오로라 · 금빛 토성 우주 — 천체사진 스타일 4종 파노라마</span>
+        <span>AI 생성 은하수 밤하늘 일러스트 (Pickle AI)</span>
+        <span class="credits-sub">하나로 길게 이어지는 은하수 밤하늘 파노라마</span>
       </div>
       <div class="credits-row">
         <span class="credits-label">사용 폰트</span>
@@ -3927,6 +3927,10 @@ html, body {
       const bgLayer = document.createElement('div');
       bgLayer.className = 'sky-band-bg';
       bgLayer.setAttribute('aria-hidden', 'true');
+      // 짝수 섹터는 좌우 반전(scaleX(-1))해서 이웃 섹터 경계에서 같은 원본 픽셀 열이 만나게 한다 (홀수 섹터는 정방향).
+      const flipped = (b % 2 === 0);
+      bgLayer.classList.toggle('is-flipped', flipped);
+      bgLayer.dataset.flip = flipped ? 'mirror' : 'normal';
       panelEl.appendChild(bgLayer);
 
       const amb = document.createElement('div');
@@ -3943,87 +3947,126 @@ html, body {
     });
   }
 
-  // ── 파노라마 별똥별(유성) 레이어 ──
-  // 섹터 경계에서 잘리지 않도록 #skyScrollContent 전체 폭을 덮는 한 레이어에 모든 별똥별을 둔다.
-  // 360° 루프를 위해 같은 궤적을 실제 구간(+P)과 앞/뒤 복제 버퍼(±W) 위치에 복제한다.
-  // 약 10~12초 주기의 한 사이클 안에서 별똥별 3개가 0.45초 간격으로 연달아 떨어지는
-  // 연쇄 유성(meteor cascade)을 섹터마다 2개(섹터 안쪽 1개 + 이웃 섹터 경계를 가로지르는 1개) 배치한다.
-  const METEOR_CASCADE_PATTERNS = {
-    inner: [
-      { xf: 0.82, yf: 0.09, rot: 150, distK: 0.60, lenK: 0.34, delay: 0.8, cycle: 10.8 },
-      { xf: 0.85, yf: 0.17, rot: 147, distK: 0.56, lenK: 0.31, delay: 4.3, cycle: 12.0 },
-      { xf: 0.84, yf: 0.06, rot: 153, distK: 0.62, lenK: 0.30, delay: 7.6, cycle: 11.4 },
-      { xf: 0.82, yf: 0.12, rot: 149, distK: 0.58, lenK: 0.35, delay: 2.6, cycle: 11.8 }
-    ],
-    crossing: [
-      { xf: 0.60, yf: 0.05, rot: 151, distK: 0.95, lenK: 0.35, delay: 1.8, cycle: 11.6 },
-      { xf: 0.63, yf: 0.14, rot: 148, distK: 0.92, lenK: 0.32, delay: 6.0, cycle: 12.0 },
-      { xf: 0.57, yf: 0.08, rot: 153, distK: 0.98, lenK: 0.30, delay: 9.1, cycle: 10.4 },
-      { xf: 0.61, yf: 0.11, rot: 147, distK: 0.90, lenK: 0.34, delay: 3.5, cycle: 11.9 }
-    ]
-  };
-  // 연쇄 유성 3개의 간격(초)과 살짝씩 다른 출발 위치·길이·각도
-  const METEOR_CASCADE_STEPS = [
-    { gap: 0.00, backK: 0.000, lenMul: 1.00, distMul: 1.00, rotAdd: 0.0, thick: 2.0 },
-    { gap: 0.45, backK: 0.085, lenMul: 0.84, distMul: 0.92, rotAdd: 2.5, thick: 1.8 },
-    { gap: 0.90, backK: 0.170, lenMul: 0.93, distMul: 1.05, rotAdd: -2.0, thick: 1.7 }
-  ];
-  let currentMeteorKey = '';
+  // ── 파노라마 별똥별(유성) 랜덤 발사 ──
+  // 섹터 경계에서 잘리지 않도록 #skyScrollContent 전체 폭을 덮는 한 레이어(.sky-panorama-meteors)에
+  // JS 타이머로 30~45초 간격마다 유성을 쏜다(페이지를 열면 약 1.8~2.5초 뒤 첫 별똥별이 한 번 지나간다).
+  // 대부분 1개(단독)가 조용히 지나가고, 가끔 2~3개가 0.4~0.7초 간격으로 연달아 떨어지며
+  // 위치·각도·길이·비행시간도 매번 랜덤으로 바뀐다.
+  // 360° 루프를 위해 같은 궤적을 실제 구간(+P)과 앞/뒤 복제 버퍼(±W) 위치에 함께 만든다.
+  let meteorBurstSeq = 0;
+  let meteorScheduleTimer = null;
+  const meteorReducedMq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  function meteorRand(a, b) { return a + Math.random() * (b - a); }
 
-  function renderPanoramaMeteors(layout) {
+  function launchSkyMeteorBurst(opts) {
+    opts = opts || {};
     const layer = skyPanoramaMeteorsEl;
-    if (!layer || !skyScrollContent) return;
-    const geo = getSkyLoopGeometry(layout || computeSkyLayout(remoteStars));
-    const P = geo.P, N = geo.N, W = geo.W, contentW = geo.contentW;
+    if (!layer || !skyScrollContent) return [];
+    if (meteorReducedMq && meteorReducedMq.matches && !opts.force) return [];
+    const geo = getSkyLoopGeometry(computeSkyLayout(remoteStars));
+    const P = geo.P, W = geo.W, contentW = geo.contentW;
     const H = skyScrollContent.clientHeight || window.innerHeight || 1;
-    const key = [N, Math.round(P), Math.round(H)].join('|');
-    if (currentMeteorKey === key && layer.childElementCount > 0) return;
-    currentMeteorKey = key;
-    layer.innerHTML = '';
-    const frag = document.createDocumentFragment();
-    for (let p = 0; p < N; p++) {
-      ['inner', 'crossing'].forEach(kind => {
-        const pat = METEOR_CASCADE_PATTERNS[kind][p % 4];
-        for (let j = 0; j < METEOR_CASCADE_STEPS.length; j++) {
-          const st = METEOR_CASCADE_STEPS[j];
-          const rot = pat.rot + st.rotAdd;
-          const rad = rot * Math.PI / 180;
-          const dirX = Math.cos(rad), dirY = Math.sin(rad);
-          const len = clampNum(pat.lenK * P * st.lenMul, 84, 420);
-          const travel = clampNum(pat.distK * P * st.distMul, 180, 1700);
-          // x는 360° 원형 좌표(W)로 둔다. 궤적이 섹터 경계를 넘어갈 수 있고,
-          // 뒤따라오는 별똥별은 진행 반대 방향(오른쪽 위)으로 살짝 물러나 출발한다.
-          const xRaw = (p + pat.xf) * P - dirX * st.backK * P;
-          const y = clampNum(pat.yf * H - dirY * st.backK * P, 8, H - 8);
-          const xCirc = ((xRaw % W) + W) % W;
-          const delay = pat.delay + st.gap;
-          // 실제 구간(+P)과 앞/뒤 복제 버퍼(±W)에 같은 궤적을 복제해 4→1 루프 경계도 자연스럽게 잇는다.
-          [-1, 0, 1].forEach(k => {
-            const cx = P + xCirc + k * W;
-            const x2 = cx + (travel + len) * dirX;
-            const lo = Math.min(cx, x2), hi = Math.max(cx, x2);
-            if (hi < -4 || lo > contentW + 4) return;
-            const el = document.createElement('span');
-            el.className = 'sky-meteor';
-            el.dataset.sector = String(p + 1);
-            el.dataset.pattern = kind;
-            el.dataset.step = String(j);
-            el.dataset.copy = k < 0 ? 'wrap-left' : k > 0 ? 'wrap-right' : 'main';
-            el.style.setProperty('--x', cx.toFixed(1) + 'px');
-            el.style.setProperty('--y', y.toFixed(1) + 'px');
-            el.style.setProperty('--rot', rot.toFixed(2) + 'deg');
-            el.style.setProperty('--len', len.toFixed(1) + 'px');
-            el.style.setProperty('--travel', travel.toFixed(1) + 'px');
-            el.style.setProperty('--thick', st.thick + 'px');
-            el.style.setProperty('--cycle', pat.cycle.toFixed(2) + 's');
-            el.style.setProperty('--delay', delay.toFixed(2) + 's');
-            frag.appendChild(el);
-          });
-        }
-      });
+    // 개수: 단독 1개 60%, 2개 25%, 3개 15%
+    let count = opts.count;
+    if (count == null) {
+      const r = Math.random();
+      count = r < 0.60 ? 1 : r < 0.85 ? 2 : 3;
     }
-    layer.appendChild(frag);
+    count = clampNum(Math.floor(count), 1, 4);
+    // 시작 위치: 대부분 지금 보고 있는 하늘 근처에, 가끔은 360° 파노라마 어딘가에 랜덤으로 띄운다.
+    let baseCircX, baseY;
+    if (opts.anchor) {
+      baseCircX = opts.anchor.circularX;
+      baseY = opts.anchor.y;
+    } else {
+      const sl = (skyScrollArea && skyScrollArea.scrollLeft) || P;
+      const viewCenterCirc = (((sl + P / 2 - P) % W) + W) % W;
+      const nearView = Math.random() < 0.62;
+      baseCircX = nearView ? viewCenterCirc + meteorRand(-0.30, 0.55) * P : Math.random() * W;
+      baseY = meteorRand(0.05, 0.30) * H;
+    }
+    const baseRot = opts.rot != null ? opts.rot : meteorRand(144, 156);
+    const baseLen = clampNum((opts.len != null ? opts.len : meteorRand(0.27, 0.37) * P), 88, 420);
+    const baseTravel = clampNum((opts.travel != null ? opts.travel : meteorRand(0.55, 1.02) * P), 190, 1700);
+    const baseDur = clampNum(meteorRand(0.95, 1.3) * (baseTravel / (0.72 * P)) + 0.42, 1.05, 2.6);
+    const baseThick = meteorRand(1.7, 2.15);
+    const burstId = ++meteorBurstSeq;
+    const els = [];
+    let delay = 0;
+    let maxEnd = 0;
+    for (let i = 0; i < count; i++) {
+      if (i > 0) delay += (opts.gap != null ? opts.gap : meteorRand(0.42, 0.68));
+      const rot = clampNum(baseRot + (i === 0 ? 0 : meteorRand(-2.6, 2.6)), 136, 162);
+      const rad = rot * Math.PI / 180;
+      const dirX = Math.cos(rad), dirY = Math.sin(rad);
+      // 뒤따라오는 별똥별은 진행 반대 방향(오른쪽 위)으로 살짝 물러나 출발한다.
+      const backPx = i === 0 ? 0 : (i * meteorRand(0.07, 0.11) + (i > 1 ? meteorRand(0, 0.03) : 0)) * P;
+      const circX = baseCircX - dirX * backPx;
+      const y = clampNum(baseY - dirY * backPx, 8, H - 8);
+      const len = clampNum(i === 0 ? baseLen : baseLen * meteorRand(0.82, 1.08), 84, 430);
+      const travel = clampNum(i === 0 ? baseTravel : baseTravel * meteorRand(0.88, 1.1), 180, 1750);
+      const dur = i === 0 ? baseDur : clampNum(baseDur * meteorRand(0.86, 1.1), 0.95, 2.7);
+      const thick = i === 0 ? baseThick : clampNum(baseThick * meteorRand(0.88, 1.04), 1.5, 2.3);
+      const xCirc = ((circX % W) + W) % W;
+      [-1, 0, 1].forEach(k => {
+        const cx = P + xCirc + k * W;
+        const x2 = cx + (travel + len) * dirX;
+        const lo = Math.min(cx, x2), hi = Math.max(cx, x2);
+        if (hi < -4 || lo > contentW + 4) return;
+        const el = document.createElement('span');
+        el.className = 'sky-meteor';
+        el.dataset.burst = String(burstId);
+        el.dataset.index = String(i);
+        el.dataset.count = String(count);
+        el.dataset.copy = k < 0 ? 'wrap-left' : k > 0 ? 'wrap-right' : 'main';
+        el.style.setProperty('--x', cx.toFixed(1) + 'px');
+        el.style.setProperty('--y', y.toFixed(1) + 'px');
+        el.style.setProperty('--rot', rot.toFixed(2) + 'deg');
+        el.style.setProperty('--len', len.toFixed(1) + 'px');
+        el.style.setProperty('--travel', travel.toFixed(1) + 'px');
+        el.style.setProperty('--thick', thick.toFixed(2) + 'px');
+        el.style.setProperty('--dur', dur.toFixed(2) + 's');
+        el.style.setProperty('--delay', delay.toFixed(2) + 's');
+        layer.appendChild(el);
+        els.push(el);
+      });
+      maxEnd = Math.max(maxEnd, delay + dur);
+    }
+    const burstEls = els;
+    setTimeout(() => { burstEls.forEach(el => el.remove()); }, Math.round((maxEnd + 0.35) * 1000));
+    return els;
   }
+
+  function scheduleNextMeteorBurst(first) {
+    clearTimeout(meteorScheduleTimer);
+    meteorScheduleTimer = null;
+    if (meteorReducedMq && meteorReducedMq.matches) return;
+    const waitMs = first ? meteorRand(1800, 2500) : meteorRand(30000, 45000);
+    meteorScheduleTimer = setTimeout(() => {
+      launchSkyMeteorBurst();
+      scheduleNextMeteorBurst(false);
+    }, waitMs);
+  }
+
+  if (meteorReducedMq) {
+    const onMeteorMotionChange = () => {
+      if (meteorReducedMq.matches) {
+        clearTimeout(meteorScheduleTimer);
+        meteorScheduleTimer = null;
+        if (skyPanoramaMeteorsEl) skyPanoramaMeteorsEl.innerHTML = '';
+      } else {
+        scheduleNextMeteorBurst(true);
+      }
+    };
+    if (meteorReducedMq.addEventListener) meteorReducedMq.addEventListener('change', onMeteorMotionChange);
+    else if (meteorReducedMq.addListener) meteorReducedMq.addListener(onMeteorMotionChange);
+  }
+  // 검증·디버그용 훅 (테스트에서 결정적인 위치·개수로 유성을 쏠 수 있게)
+  window.__skyMeteors = {
+    launch: launchSkyMeteorBurst,
+    schedule: scheduleNextMeteorBurst,
+    stop: () => { clearTimeout(meteorScheduleTimer); meteorScheduleTimer = null; }
+  };
 
   function isStarLinesOn() {
     try { return localStorage.getItem(STAR_LINES_KEY) !== '0'; } catch (e) { return true; }
@@ -5464,7 +5507,6 @@ html, body {
     }
     renderSkyBands(layout.panels);
     renderPanoramaConstellations(layout);
-    renderPanoramaMeteors(layout);
     const N = layout.panels;
     const W = N * P;
     const slots = N + 2;
@@ -6732,6 +6774,7 @@ html, body {
   syncSkyPanelWidth();
   renderPalette();
   renderSky();
+  scheduleNextMeteorBurst(true);
   updateDeletedBadge();
   try {
     ['sky_title', 'shared_sky_title'].forEach(k => {
