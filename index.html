@@ -5364,6 +5364,7 @@ html, body {
     roomPwCurrentShown = false;
     setRoomPwEditVisible(false);
     renderRoomManage();
+    lastMembersRosterSig = membersRosterSig();
     roomManageBackdrop.classList.add('open');
   }
 
@@ -5506,10 +5507,23 @@ html, body {
     badge.classList.toggle('hidden', n === 0);
   }
 
+  let lastMembersRosterSig = '';
+  function membersRosterSig() {
+    const members = roomMeta.members && typeof roomMeta.members === 'object' ? roomMeta.members : {};
+    return JSON.stringify(Object.keys(members).sort().map(k => [k, (members[k] || {}).nickname || '', ((members[k] || {}).photo || '').length]));
+  }
   function onMembersChanged() {
     updateFriendsOnlineBadge();
     if (friendsBackdrop && friendsBackdrop.classList.contains('open')) renderFriendsModal();
-    if (roomManageBackdrop.classList.contains('open')) renderRoomManage();
+    // 매 동기화(lastSeen 갱신)마다 방 관리 목록을 다시 그리면 버튼이 흘러가므로,
+    // 참여자 명단(아이디·닉네임·사진)이 실제로 바뀌었을 때만 다시 그린다.
+    if (roomManageBackdrop.classList.contains('open')) {
+      const rosterSig = membersRosterSig();
+      if (rosterSig !== lastMembersRosterSig) {
+        lastMembersRosterSig = rosterSig;
+        renderRoomManage();
+      }
+    }
   }
 
   document.getElementById('friendsBtn').addEventListener('click', () => {
