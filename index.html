@@ -39,6 +39,8 @@
   --accent: #93C5FD;
   --accent-btn: #4B659B;
   --title-accent: rgba(255, 255, 255, 0.55);
+  --sky-base: #080b1a;
+  --sky-panel-w: 100vw;
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -59,7 +61,145 @@ html, body {
 .sky-fullscreen {
   position: fixed;
   inset: 0;
+  z-index: 2;
+  pointer-events: none;
   background: radial-gradient(circle at 50% 45%, transparent 40%, rgba(5, 8, 22, 0.35) 100%);
+}
+
+/* ── Horizontally scrolling panorama night sky (4 base panels, extends with stars) ── */
+.sky-scroll-area {
+  position: fixed;
+  inset: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+  background: var(--sky-base);
+}
+.sky-scroll-area.is-dragging {
+  cursor: grabbing;
+}
+.sky-scroll-area.is-dragging .sky-star-btn {
+  transition: none;
+}
+.sky-scroll-area::-webkit-scrollbar { display: none; }
+
+.sky-scroll-content {
+  position: relative;
+  height: 100%;
+  min-height: 100%;
+  width: calc(var(--sky-panels, 6) * var(--sky-panel-w, 100vw));
+  background: var(--sky-base);
+}
+
+.sky-bands {
+  position: absolute;
+  inset: 0;
+}
+
+.sky-panorama-constellations {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.sky-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  overflow: hidden;
+}
+
+/* Left/right edge fades to the shared base colour so panel seams are invisible */
+.sky-band::before,
+.sky-band::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 22%;
+  z-index: 2;
+  pointer-events: none;
+}
+.sky-band::before {
+  left: 0;
+  background: linear-gradient(90deg, var(--sky-base) 0%, rgba(8, 11, 26, 0.72) 32%, rgba(8, 11, 26, 0) 100%);
+}
+.sky-band::after {
+  right: 0;
+  background: linear-gradient(270deg, var(--sky-base) 0%, rgba(8, 11, 26, 0.72) 32%, rgba(8, 11, 26, 0) 100%);
+}
+
+/* Panel 1 — Milky Way (existing night-sky.png), right edge fades out */
+.sky-band-palette-milky {
+  background: var(--sky-base) url("night-sky.png") center / cover no-repeat;
+}
+
+/* Panel 2 — soft violet & pink nebula */
+.sky-band-palette-nebula {
+  background:
+    radial-gradient(ellipse 88% 56% at 24% 36%, rgba(147, 88, 232, 0.46) 0%, rgba(147, 88, 232, 0.18) 38%, rgba(8, 11, 26, 0) 72%),
+    radial-gradient(ellipse 80% 50% at 78% 52%, rgba(244, 114, 182, 0.34) 0%, rgba(244, 114, 182, 0.12) 40%, rgba(8, 11, 26, 0) 72%),
+    radial-gradient(ellipse 70% 42% at 52% 70%, rgba(99, 102, 241, 0.30) 0%, rgba(99, 102, 241, 0.10) 45%, rgba(8, 11, 26, 0) 75%),
+    radial-gradient(ellipse 58% 34% at 42% 14%, rgba(192, 132, 252, 0.20) 0%, rgba(8, 11, 26, 0) 70%),
+    var(--sky-base);
+}
+
+/* Panel 3 — teal & emerald aurora in deep space */
+.sky-band-palette-aurora {
+  background:
+    linear-gradient(118deg, rgba(8, 11, 26, 0) 16%, rgba(45, 212, 191, 0.20) 32%, rgba(52, 211, 153, 0.28) 43%, rgba(45, 212, 191, 0.08) 52%, rgba(8, 11, 26, 0) 66%),
+    linear-gradient(64deg, rgba(8, 11, 26, 0) 38%, rgba(110, 231, 183, 0.12) 50%, rgba(8, 11, 26, 0) 62%),
+    radial-gradient(ellipse 85% 55% at 32% 32%, rgba(20, 184, 166, 0.32) 0%, rgba(20, 184, 166, 0.12) 42%, rgba(8, 11, 26, 0) 74%),
+    radial-gradient(ellipse 75% 48% at 74% 58%, rgba(56, 189, 248, 0.24) 0%, rgba(56, 189, 248, 0.08) 42%, rgba(8, 11, 26, 0) 74%),
+    radial-gradient(ellipse 60% 40% at 15% 72%, rgba(16, 185, 129, 0.20) 0%, rgba(8, 11, 26, 0) 70%),
+    var(--sky-base);
+}
+
+/* Panel 4 — warm golden & sunset star-cloud dawn */
+.sky-band-palette-dawn {
+  background:
+    radial-gradient(ellipse 88% 58% at 68% 40%, rgba(251, 191, 36, 0.34) 0%, rgba(251, 191, 36, 0.14) 40%, rgba(8, 11, 26, 0) 74%),
+    radial-gradient(ellipse 78% 52% at 24% 62%, rgba(251, 113, 133, 0.26) 0%, rgba(251, 113, 133, 0.10) 42%, rgba(8, 11, 26, 0) 74%),
+    radial-gradient(ellipse 70% 45% at 50% 82%, rgba(253, 186, 116, 0.22) 0%, rgba(253, 186, 116, 0.08) 45%, rgba(8, 11, 26, 0) 76%),
+    radial-gradient(ellipse 55% 35% at 36% 18%, rgba(255, 220, 150, 0.16) 0%, rgba(8, 11, 26, 0) 70%),
+    var(--sky-base);
+}
+
+/* Saturn illustration floating in the dawn universe (decorative, never blocks stars) */
+.sky-saturn {
+  position: absolute;
+  right: 8%;
+  top: 23%;
+  width: clamp(96px, 34%, 190px);
+  aspect-ratio: 240 / 200;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.74;
+  filter: drop-shadow(0 0 18px rgba(255, 205, 130, 0.32));
+  animation: saturnFloat 9s ease-in-out infinite;
+}
+.sky-saturn svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+@keyframes saturnFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sky-saturn { animation: none; }
 }
 
 /* Onboarding Profile Screen */
@@ -436,12 +576,10 @@ html, body {
 }
 
 .sky-stars-layer {
-  position: fixed;
-  top: calc(56px + env(safe-area-inset-top));
-  left: 12px;
-  right: 12px;
-  bottom: calc(88px + env(safe-area-inset-bottom));
+  position: absolute;
+  inset: 0;
   z-index: 5;
+  pointer-events: none;
 }
 
 .sky-star-btn {
@@ -451,6 +589,7 @@ html, body {
   padding: 0;
   border: none;
   background: transparent;
+  pointer-events: auto;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -867,6 +1006,14 @@ html, body {
   font-size: 12px;
   color: rgba(255, 255, 255, 0.65);
   margin-bottom: 2px;
+}
+.credits-sub {
+  display: block;
+  margin-top: 3px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: rgba(226, 232, 255, 0.72);
+  word-break: keep-all;
 }
 
 .notice-list {
@@ -2266,7 +2413,7 @@ html, body {
 
 /* ── Ambient night sky: constellations, twinkling dust, shooting stars ── */
 .sky-ambient {
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: 1;
   overflow: hidden;
@@ -2383,11 +2530,8 @@ html, body {
 
 /* ── 우리가 접은 종이별 별자리 선 ── */
 .user-constellation-layer {
-  position: fixed;
-  top: calc(56px + env(safe-area-inset-top));
-  left: 12px;
-  right: 12px;
-  bottom: calc(88px + env(safe-area-inset-bottom));
+  position: absolute;
+  inset: 0;
   z-index: 4;
   pointer-events: none;
   overflow: visible;
@@ -2431,7 +2575,19 @@ html, body {
 <div class="sky-fullscreen"></div>
 
 <!-- Ambient night sky background: constellations, twinkling dust, shooting stars (non-interactive) -->
-<div class="sky-ambient" aria-hidden="true">
+<div class="sky-scroll-area" id="skyScrollArea">
+  <div class="sky-scroll-content" id="skyScrollContent" data-sky-panels="4">
+    <div class="sky-bands" id="skyBands"></div>
+    <svg class="sky-panorama-constellations" id="skyPanoramaConstellations" aria-hidden="true" focusable="false"></svg>
+    <div class="user-constellation-layer" id="userConstellationLayer" aria-hidden="true">
+      <svg class="user-constellation-svg" id="userConstellationSvg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"></svg>
+    </div>
+    <div class="sky-stars-layer" id="skyStarsLayer"></div>
+  </div>
+</div>
+
+<!-- Template for per-panel ambient constellations (cloned into each panel by JS) -->
+<template id="skyConstellationTemplate">
   <svg class="sky-constellations" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
     <g class="constellation-sky">
       <g class="constellation constellation-big-dipper" transform="translate(80 110)">
@@ -2541,13 +2697,7 @@ html, body {
       </g>
     </g>
   </svg>
-  <div class="sky-twinkles" id="skyTwinkles"></div>
-  <div class="sky-shooting-stars">
-    <span class="sky-shooting-star shooting-a"></span>
-    <span class="sky-shooting-star shooting-b"></span>
-    <span class="sky-shooting-star shooting-c"></span>
-  </div>
-</div>
+</template>
 
 <div class="onboard-wrap" id="onboardScreen">
   <div class="onboard-card">
@@ -2602,11 +2752,6 @@ html, body {
       </div>
     </div>
   </header>
-
-  <div class="user-constellation-layer" id="userConstellationLayer" aria-hidden="true">
-    <svg class="user-constellation-svg" id="userConstellationSvg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"></svg>
-  </div>
-  <div class="sky-stars-layer" id="skyStarsLayer"></div>
 
   <div class="floating-bottom">
     <span class="empty-hint" id="skyHint"></span>
@@ -2782,7 +2927,8 @@ html, body {
     <div class="credits-list">
       <div class="credits-row">
         <span class="credits-label">밤하늘 배경 사진</span>
-        <span>AI 생성 은하수 밤하늘 일러스트 (Pickle AI)</span>
+        <span>AI 생성 은하수 밤하늘 일러스트 (Pickle AI, night-sky.png)</span>
+        <span class="credits-sub">보라 성운 · 청록 오로라 · 금빛 새벽 우주 레이어 : 5tarwithMe CSS/SVG 디자인</span>
       </div>
       <div class="credits-row">
         <span class="credits-label">사용 폰트</span>
@@ -3590,7 +3736,312 @@ html, body {
   const userConstellationSvg = document.getElementById('userConstellationSvg');
   const starLinesToggleBtn = document.getElementById('starLinesToggleBtn');
   const starLinesToggleState = document.getElementById('starLinesToggleState');
+  const skyScrollArea = document.getElementById('skyScrollArea');
+  const skyScrollContent = document.getElementById('skyScrollContent');
+  const skyBandsEl = document.getElementById('skyBands');
+  const skyConstellationTemplate = document.getElementById('skyConstellationTemplate');
   const SVG_NS = 'http://www.w3.org/2000/svg';
+  const STARS_PER_PANEL = 20;
+  const BASE_SKY_PANELS = 4;
+
+  function finiteNum(v, fb) { return (typeof v === 'number' && isFinite(v)) ? v : fb; }
+  function clampNum(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+  function wrapDx(dx, W) {
+    if (!W) return dx;
+    let d = ((dx % W) + W) % W;
+    if (d > W / 2) d -= W;
+    return d;
+  }
+
+  function syncSkyPanelWidth() {
+    if (!skyScrollArea || !skyScrollContent) return;
+    const w = skyScrollArea.clientWidth || window.innerWidth || 1;
+    skyScrollContent.style.setProperty('--sky-panel-w', w + 'px');
+  }
+
+  // 신규 별은 skyPanel(0-based 섹터 번호)을 쓰고, skyPanel이 없는 기존 별은 1번(은하수) 섹터에 그대로 자리한다.
+  function getStarPanelIndex(s) {
+    const p = finiteNum(s && s.skyPanel, NaN);
+    if (isFinite(p) && p >= 0) return Math.min(200, Math.floor(p));
+    return 0;
+  }
+
+  function computeSkyLayout(stars) {
+    const list = stars || [];
+    let maxPanel = BASE_SKY_PANELS - 1;
+    let aliveCount = 0;
+    list.forEach(s => {
+      if (s && s.deletedAt) return;
+      aliveCount++;
+      maxPanel = Math.max(maxPanel, getStarPanelIndex(s));
+    });
+    const panels = Math.max(BASE_SKY_PANELS, Math.ceil(aliveCount / STARS_PER_PANEL), maxPanel + 1);
+    const items = [];
+    const positions = new Map();
+    list.forEach((s, idx) => {
+      const panel = getStarPanelIndex(s);
+      const localX = clampNum(finiteNum(s.x, 18 + (idx * 23) % 64), 4, 96);
+      const localY = clampNum(finiteNum(s.y, 20 + (idx * 19) % 60), 10, 86);
+      const pos = { panel, localX, localY, y: localY, panels };
+      positions.set(s, pos);
+      items.push({ star: s, panel, localX, localY, y: localY, panels });
+    });
+    return { panels, items, positions };
+  }
+
+  // 360° 루프: [N번 복제][1][2]…[N][1번 복제] 구조 (섹터 N개 + 앞뒤 복제 버퍼 2개)
+  function getSkyLoopGeometry(layout) {
+    const P = (skyScrollArea && skyScrollArea.clientWidth) || window.innerWidth || 1;
+    const N = (layout && layout.panels) || currentSkyPanels || BASE_SKY_PANELS;
+    const W = N * P;
+    const slots = N + 2;
+    const contentW = slots * P;
+    return { P, N, W, slots, contentW };
+  }
+
+  let currentSkyPanels = 0;
+  let currentSkyNarrow = null;
+
+  function paletteForPanel(n) {
+    if (n === 1) return 'milky';
+    return ['nebula', 'aurora', 'dawn'][(n - 2) % 3];
+  }
+
+  function saturnSvgMarkup(uid) {
+    const bodyId = 'satBody' + uid, ringId = 'satRing' + uid, glowId = 'satGlow' + uid, clipId = 'satClip' + uid, frontId = 'satFront' + uid;
+    return `<svg viewBox="0 0 240 200" aria-hidden="true" focusable="false">
+      <defs>
+        <radialGradient id="${glowId}" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#FFD79A" stop-opacity="0.34"/>
+          <stop offset="55%" stop-color="#FFB86B" stop-opacity="0.12"/>
+          <stop offset="100%" stop-color="#FFB86B" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="${bodyId}" cx="36%" cy="30%" r="78%">
+          <stop offset="0%" stop-color="#FFF2D2"/>
+          <stop offset="34%" stop-color="#F6D08E"/>
+          <stop offset="68%" stop-color="#D3975B"/>
+          <stop offset="100%" stop-color="#7E5348"/>
+        </radialGradient>
+        <linearGradient id="${ringId}" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#FFE2A8" stop-opacity="0.25"/>
+          <stop offset="28%" stop-color="#FFEBC2" stop-opacity="0.9"/>
+          <stop offset="55%" stop-color="#F5C87F" stop-opacity="0.85"/>
+          <stop offset="80%" stop-color="#E7A96A" stop-opacity="0.55"/>
+          <stop offset="100%" stop-color="#FFE2A8" stop-opacity="0.2"/>
+        </linearGradient>
+        <clipPath id="${clipId}"><circle cx="120" cy="100" r="46"/></clipPath>
+        <clipPath id="${frontId}"><rect x="-20" y="100" width="280" height="120"/></clipPath>
+      </defs>
+      <circle cx="120" cy="100" r="92" fill="url(#${glowId})"/>
+      <g transform="rotate(-18 120 100)">
+        <ellipse cx="120" cy="100" rx="104" ry="30" fill="none" stroke="url(#${ringId})" stroke-width="2" opacity="0.38"/>
+        <ellipse cx="120" cy="100" rx="95" ry="25" fill="none" stroke="url(#${ringId})" stroke-width="9" opacity="0.78"/>
+        <circle cx="120" cy="100" r="46" fill="url(#${bodyId})"/>
+        <g clip-path="url(#${clipId})">
+          <path d="M70 84 Q120 74 170 84" fill="none" stroke="#FFF6DC" stroke-width="5" opacity="0.28"/>
+          <path d="M72 102 Q120 94 168 102" fill="none" stroke="#8A5A44" stroke-width="4" opacity="0.18"/>
+          <path d="M78 120 Q120 114 162 120" fill="none" stroke="#FFE9BE" stroke-width="4" opacity="0.20"/>
+        </g>
+        <g clip-path="url(#${frontId})">
+          <ellipse cx="120" cy="100" r="95" ry="25" fill="none" stroke="url(#${ringId})" stroke-width="9" opacity="0.9"/>
+        </g>
+        <path d="M93 79 Q108 64 129 64" fill="none" stroke="#FFF7E4" stroke-width="4" stroke-linecap="round" opacity="0.35"/>
+      </g>
+    </svg>`;
+  }
+
+  const SKY_CONSTELLATION_META = [
+    { cls: 'constellation-big-dipper', w: 262, h: 152, mnx: 58, mny: 28 },
+    { cls: 'constellation-cassiopeia', w: 228, h: 58, mnx: 0, mny: 12 },
+    { cls: 'constellation-lyra', w: 48, h: 74, mnx: 48, mny: 8 },
+    { cls: 'constellation-cygnus', w: 240, h: 298, mnx: 28, mny: 12 },
+    { cls: 'constellation-little-dipper', w: 144, h: 74, mnx: 20, mny: 14 },
+    { cls: 'constellation-orion', w: 138, h: 260, mnx: 48, mny: 2 }
+  ];
+  let skyConstellationMarkup = null;
+  function getConstellationMarkup() {
+    if (skyConstellationMarkup) return skyConstellationMarkup;
+    const map = {};
+    if (skyConstellationTemplate && skyConstellationTemplate.content) {
+      SKY_CONSTELLATION_META.forEach(m => {
+        const g = skyConstellationTemplate.content.querySelector('.' + m.cls);
+        map[m.cls] = g ? g.innerHTML : '';
+      });
+    }
+    skyConstellationMarkup = map;
+    return map;
+  }
+
+  // 배경 별자리 레이어: 1..N 섹터 전체 폭에 별자리를 펼치고, 섹터 경계(4→1 루프 경계 포함)를 넘는
+  // 다리 별자리를 둔 뒤, 앞/뒤 복제 버퍼에 같은 레이어를 겹쳐 360° 어디를 넘겨도 끊김 없이 이어지게 한다.
+  function renderPanoramaConstellations(layout) {
+    const svg = document.getElementById('skyPanoramaConstellations');
+    if (!svg || !skyScrollContent) return;
+    const geo = getSkyLoopGeometry(layout || computeSkyLayout(remoteStars));
+    const P = geo.P, N = geo.N, W = geo.W, contentW = geo.contentW;
+    const h = skyScrollContent.clientHeight || window.innerHeight || 1;
+    svg.setAttribute('viewBox', `0 0 ${contentW.toFixed(1)} ${h.toFixed(1)}`);
+    svg.setAttribute('preserveAspectRatio', 'none');
+    svg.innerHTML = '';
+    const markup = getConstellationMarkup();
+    const baseLayer = document.createElementNS(SVG_NS, 'g');
+    for (let p = 0; p < N; p++) {
+      for (let j = 0; j < 2; j++) {
+        const meta = SKY_CONSTELLATION_META[(p * 2 + j) % SKY_CONSTELLATION_META.length];
+        const inner = markup[meta.cls];
+        if (!inner) continue;
+        const g = document.createElementNS(SVG_NS, 'g');
+        g.setAttribute('class', 'constellation panorama-constellation ' + meta.cls);
+        g.innerHTML = inner;
+        const maxW = 0.38 * P;
+        const maxH = (j === 0 ? 0.30 : 0.32) * h;
+        const s = Math.max(0.4, Math.min(maxW / meta.w, maxH / meta.h));
+        const x = p * P + (j === 0 ? 0.10 : 0.52) * P;
+        const y = (j === 0 ? 0.12 : 0.54) * h;
+        const flip = ((p % 2 === 1) !== (j === 1 && p % 3 === 0));
+        if (flip) {
+          const tx = x + meta.w * s + meta.mnx * s;
+          const ty = y - meta.mny * s;
+          g.setAttribute('transform', `translate(${tx.toFixed(1)} ${ty.toFixed(1)}) scale(${(-s).toFixed(4)} ${s.toFixed(4)})`);
+        } else {
+          const tx = x - meta.mnx * s;
+          const ty = y - meta.mny * s;
+          g.setAttribute('transform', `translate(${tx.toFixed(1)} ${ty.toFixed(1)}) scale(${s.toFixed(4)})`);
+        }
+        baseLayer.appendChild(g);
+      }
+    }
+    // 섹터 경계를 넘어 이어지는 다리 별자리 (마지막 경계 k=N-1 은 W ≡ 0 → 4→1 루프 경계)
+    for (let k = 0; k < N; k++) {
+      const bx = (k + 1) * P;
+      const by = (0.45 + (k % 2) * 0.025) * h;
+      const g = document.createElementNS(SVG_NS, 'g');
+      g.setAttribute('class', 'constellation panorama-bridge-constellation');
+      const pts = [
+        [-0.09 * P, -0.014 * h],
+        [-0.028 * P, 0.012 * h],
+        [0.028 * P, -0.006 * h],
+        [0.09 * P, 0.016 * h]
+      ];
+      const poly = document.createElementNS(SVG_NS, 'polyline');
+      poly.setAttribute('class', 'const-line');
+      poly.setAttribute('points', pts.map(pt => `${(bx + pt[0]).toFixed(1)},${(by + pt[1]).toFixed(1)}`).join(' '));
+      g.appendChild(poly);
+      pts.forEach((pt, i) => {
+        const halo = document.createElementNS(SVG_NS, 'circle');
+        halo.setAttribute('class', 'const-halo');
+        halo.setAttribute('cx', (bx + pt[0]).toFixed(1));
+        halo.setAttribute('cy', (by + pt[1]).toFixed(1));
+        halo.setAttribute('r', i % 2 ? '4.4' : '5.6');
+        g.appendChild(halo);
+        const star = document.createElementNS(SVG_NS, 'circle');
+        star.setAttribute('class', 'const-star' + (i % 2 ? ' bright' : ''));
+        star.setAttribute('cx', (bx + pt[0]).toFixed(1));
+        star.setAttribute('cy', (by + pt[1]).toFixed(1));
+        star.setAttribute('r', i % 2 ? '1.5' : '1.9');
+        star.style.setProperty('--d', (-((k * 1.3 + i * 0.7) % 7)).toFixed(2) + 's');
+        star.style.setProperty('--dur', (5.2 + ((k + i) % 4) * 0.6).toFixed(2) + 's');
+        g.appendChild(star);
+      });
+      baseLayer.appendChild(g);
+    }
+    // 실제 섹터 영역(+P)과 앞/뒤 복제 버퍼 영역에 같은 배경 별자리 레이어를 겹친다.
+    [P, P - W, P + W].forEach(off => {
+      const copy = baseLayer.cloneNode(true);
+      copy.setAttribute('transform', `translate(${off.toFixed(1)} 0)`);
+      svg.appendChild(copy);
+    });
+  }
+
+  function buildBandTwinkles(layer, band, count, palette) {
+    let seed = (20261219 + (band - 1) * 7919) >>> 0;
+    const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    const warmChance = palette === 'dawn' ? 0.58 : palette === 'aurora' ? 0.18 : palette === 'nebula' ? 0.34 : 0.32;
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < count; i++) {
+      const dot = document.createElement('span');
+      dot.className = 'sky-twinkle' + (rand() < warmChance ? ' warm' : '');
+      const size = (1 + Math.floor(rand() * 4) * 0.5).toFixed(1);
+      dot.style.setProperty('--x', (rand() * 100).toFixed(2) + '%');
+      dot.style.setProperty('--y', (rand() * 100).toFixed(2) + '%');
+      dot.style.setProperty('--s', size + 'px');
+      dot.style.setProperty('--dur', (2.8 + rand() * 4.4).toFixed(2) + 's');
+      dot.style.setProperty('--delay', (-rand() * 7).toFixed(2) + 's');
+      dot.style.setProperty('--min', (0.08 + rand() * 0.16).toFixed(2));
+      dot.style.setProperty('--max', (0.55 + rand() * 0.4).toFixed(2));
+      frag.appendChild(dot);
+    }
+    layer.appendChild(frag);
+  }
+
+  function renderSkyBands(panelCount) {
+    if (!skyBandsEl || !skyScrollContent) return;
+    const n = Math.max(BASE_SKY_PANELS, panelCount || BASE_SKY_PANELS);
+    const slotCount = n + 2;
+    skyScrollContent.style.setProperty('--sky-panels', String(slotCount));
+    skyScrollContent.setAttribute('data-sky-panels', String(n));
+    skyScrollContent.setAttribute('data-sky-slots', String(slotCount));
+    const narrow = window.innerWidth < 640;
+    if (currentSkyPanels === n && currentSkyNarrow === narrow && skyBandsEl.childElementCount === slotCount) return;
+    currentSkyPanels = n;
+    currentSkyNarrow = narrow;
+    skyBandsEl.innerHTML = '';
+    const shootCfg = [
+      ['shooting-a', 74, 6, 1.4],
+      ['shooting-b', 98, 20, -9.6],
+      ['shooting-c', 56, 14, 7.2]
+    ];
+    // slot 0: clone of sector N | slots 1..N: sectors 1..N | slot N+1: clone of sector 1
+    const slots = [{ sector: n, copy: 'before' }];
+    for (let b = 1; b <= n; b++) slots.push({ sector: b, copy: 'main' });
+    slots.push({ sector: 1, copy: 'after' });
+    slots.forEach((slot, slotIdx) => {
+      const b = slot.sector;
+      const palette = paletteForPanel(b);
+      const panelEl = document.createElement('div');
+      panelEl.className = 'sky-band sky-band-palette-' + palette;
+      panelEl.dataset.band = String(b);
+      panelEl.dataset.palette = palette;
+      panelEl.dataset.slot = String(slotIdx);
+      panelEl.dataset.copy = slot.copy;
+      panelEl.style.left = (slotIdx / slotCount * 100).toFixed(4) + '%';
+      panelEl.style.width = (100 / slotCount).toFixed(4) + '%';
+
+      const amb = document.createElement('div');
+      amb.className = 'sky-band-ambient sky-ambient';
+      amb.dataset.band = String(b);
+      amb.setAttribute('aria-hidden', 'true');
+
+      const tw = document.createElement('div');
+      tw.className = 'sky-twinkles';
+      buildBandTwinkles(tw, b, narrow ? 46 : 76, palette);
+      amb.appendChild(tw);
+
+      const shoot = document.createElement('div');
+      shoot.className = 'sky-shooting-stars';
+      shootCfg.forEach(cfg => {
+        const sp = document.createElement('span');
+        sp.className = 'sky-shooting-star ' + cfg[0];
+        const sx = ((cfg[1] + (b - 1) * 13) % 86) + 8;
+        const sy = ((cfg[2] + (b - 1) * 9) % 46) + 4;
+        sp.style.setProperty('--sx', sx + '%');
+        sp.style.setProperty('--sy', sy + '%');
+        sp.style.setProperty('--delay', (cfg[3] + (b - 1) * 3.7).toFixed(2) + 's');
+        shoot.appendChild(sp);
+      });
+      amb.appendChild(shoot);
+      panelEl.appendChild(amb);
+      if (palette === 'dawn') {
+        const saturn = document.createElement('div');
+        saturn.className = 'sky-saturn';
+        saturn.setAttribute('aria-hidden', 'true');
+        saturn.innerHTML = saturnSvgMarkup(slotIdx);
+        panelEl.appendChild(saturn);
+      }
+      skyBandsEl.appendChild(panelEl);
+    });
+  }
 
   function isStarLinesOn() {
     try { return localStorage.getItem(STAR_LINES_KEY) !== '0'; } catch (e) { return true; }
@@ -3604,19 +4055,16 @@ html, body {
   }
 
   // 가까운 종이별끼리 3~5개씩 묶어 별자리처럼 잇는 선 목록을 만든다 (별 하나당 선은 최대 2개).
-  function buildUserConstellationLines(stars, w, h) {
-    const pts = (stars || [])
-      .map((s, idx) => ({
-        alive: !s.deletedAt,
-        x: typeof s.x === 'number' ? s.x : (18 + (idx * 23) % 64),
-        y: typeof s.y === 'number' ? s.y : (20 + (idx * 19) % 60)
-      }))
-      .filter(p => p.alive && isFinite(p.x) && isFinite(p.y))
-      .map(p => ({ x: p.x, y: p.y, px: p.x / 100 * w, py: p.y / 100 * h }));
+  // 가로 360° 루프이므로 섹터 N ↔ 1 경계를 넘는 별도 원형 거리로 이어준다.
+  function buildUserConstellationLines(stars, P, h, W) {
+    const layout = computeSkyLayout((stars || []).filter(s => s && !s.deletedAt));
+    const pts = layout.items
+      .filter(it => isFinite(it.panel) && isFinite(it.localX) && isFinite(it.localY))
+      .map(it => ({ x: (it.panel + it.localX / 100) * P, y: it.localY / 100 * h }));
     const n = pts.length;
     if (n < 2) return [];
-    const dist = (a, b) => Math.hypot(a.px - b.px, a.py - b.py);
-    const maxLink = Math.max(150, Math.min(w, h) * 0.55);
+    const dist = (a, b) => Math.hypot(wrapDx(b.x - a.x, W), b.y - a.y);
+    const maxLink = Math.max(150, Math.min(P, h) * 0.55);
     const MAX_GROUP = 5;
     const remaining = new Set();
     for (let i = 0; i < n; i++) remaining.add(i);
@@ -3661,36 +4109,124 @@ html, body {
       }
       for (let k = 1; k < path.length; k++) {
         const a = pts[path[k - 1]], b = pts[path[k]];
-        if (dist(a, b) <= maxLink) lines.push({ x1: a.x, y1: a.y, x2: b.x, y2: b.y });
+        if (dist(a, b) <= maxLink) {
+          const dx = wrapDx(b.x - a.x, W);
+          lines.push({ x1: a.x, y1: a.y, x2: a.x + dx, y2: b.y });
+        }
       }
     }
     return lines;
   }
 
   function renderUserConstellations() {
-    if (!userConstellationSvg) return;
-    const w = skyStarsLayer.clientWidth || 1;
-    const h = skyStarsLayer.clientHeight || 1;
-    const lines = buildUserConstellationLines(remoteStars, w, h);
+    if (!userConstellationSvg || !skyScrollContent) return;
+    const layout = computeSkyLayout((remoteStars || []).filter(s => s && !s.deletedAt));
+    const { P, W, contentW } = getSkyLoopGeometry(layout);
+    const h = skyScrollContent.clientHeight || window.innerHeight || 1;
+    const lines = buildUserConstellationLines(remoteStars, P, h, W);
     userConstellationSvg.innerHTML = '';
     const frag = document.createDocumentFragment();
-    lines.forEach(l => {
-      const el = document.createElementNS(SVG_NS, 'line');
-      el.setAttribute('class', 'user-const-line');
-      el.setAttribute('x1', l.x1.toFixed(2));
-      el.setAttribute('y1', l.y1.toFixed(2));
-      el.setAttribute('x2', l.x2.toFixed(2));
-      el.setAttribute('y2', l.y2.toFixed(2));
-      frag.appendChild(el);
+    // 실제 섹터 영역(+P)과 앞/뒤 복제 버퍼 영역에 같은 선을 그려 4→1 경계에서도 끊기지 않게 한다.
+    const offsets = [P, P - W, P + W];
+    offsets.forEach(off => {
+      lines.forEach(l => {
+        const x1 = l.x1 + off, x2 = l.x2 + off;
+        const minx = Math.min(x1, x2), maxx = Math.max(x1, x2);
+        if (minx < -0.01 || maxx > contentW + 0.01) return;
+        const el = document.createElementNS(SVG_NS, 'line');
+        el.setAttribute('class', 'user-const-line');
+        el.setAttribute('x1', (x1 / contentW * 100).toFixed(3));
+        el.setAttribute('y1', (l.y1 / h * 100).toFixed(3));
+        el.setAttribute('x2', (x2 / contentW * 100).toFixed(3));
+        el.setAttribute('y2', (l.y2 / h * 100).toFixed(3));
+        frag.appendChild(el);
+      });
     });
     userConstellationSvg.appendChild(frag);
+  }
+
+  // 360° 무한 루프: 복제 버퍼 영역에 들어가면 같은 위치의 실제 섹터로 순간 이동시킨다.
+  let skyScrollInitialized = false;
+  function ensureSkyScrollStart() {
+    if (!skyScrollArea) return;
+    if (!skyScrollInitialized) {
+      const P = skyScrollArea.clientWidth || window.innerWidth || 1;
+      skyScrollArea.scrollLeft = P; // 1번(은하수) 섹터부터 시작
+      skyScrollInitialized = true;
+    }
+  }
+  function handleSkyWrap() {
+    if (!skyScrollArea) return;
+    const P = skyScrollArea.clientWidth || window.innerWidth || 1;
+    const N = currentSkyPanels || BASE_SKY_PANELS;
+    if (N < 1 || !P) return;
+    const W = N * P;
+    const sl = skyScrollArea.scrollLeft;
+    if (sl < P * 0.5) skyScrollArea.scrollLeft = sl + W;
+    else if (sl > (N + 0.5) * P) skyScrollArea.scrollLeft = sl - W;
+  }
+  if (skyScrollArea) skyScrollArea.addEventListener('scroll', handleSkyWrap, { passive: true });
+
+  // 마우스로 잡고 옆으로 끌어도 부드럽게 넘어가게 (터치 스와이프는 네이티브 스크롤 사용)
+  let skyDrag = null;
+  let skyDragMoved = false;
+  let skySuppressClick = false;
+  if (skyScrollArea) {
+    skyScrollArea.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      if (skyScrollArea.scrollWidth <= skyScrollArea.clientWidth) return;
+      skyDrag = { id: e.pointerId, startX: e.clientX, startScroll: skyScrollArea.scrollLeft };
+      skyDragMoved = false;
+    });
+    window.addEventListener('pointermove', e => {
+      if (!skyDrag || e.pointerId !== skyDrag.id) return;
+      const dx = e.clientX - skyDrag.startX;
+      if (!skyDragMoved && Math.abs(dx) < 5) return;
+      skyDragMoved = true;
+      skyScrollArea.classList.add('is-dragging');
+      skyScrollArea.scrollLeft = skyDrag.startScroll - dx;
+    });
+    const endSkyDrag = e => {
+      if (!skyDrag) return;
+      if (e && e.pointerId !== undefined && e.pointerId !== skyDrag.id) return;
+      if (skyDragMoved) {
+        skySuppressClick = true;
+        setTimeout(() => { skySuppressClick = false; }, 80);
+      }
+      skyDrag = null;
+      skyDragMoved = false;
+      skyScrollArea.classList.remove('is-dragging');
+    };
+    window.addEventListener('pointerup', endSkyDrag);
+    window.addEventListener('pointercancel', endSkyDrag);
+    document.addEventListener('click', e => {
+      if (skySuppressClick && skyStarsLayer && skyStarsLayer.contains(e.target)) {
+        e.preventDefault();
+        e.stopPropagation();
+        skySuppressClick = false;
+      }
+    }, true);
   }
 
   let starLinesResizeTimer = null;
   window.addEventListener('resize', () => {
     clearTimeout(starLinesResizeTimer);
-    starLinesResizeTimer = setTimeout(renderUserConstellations, 120);
+    starLinesResizeTimer = setTimeout(() => {
+      syncSkyPanelWidth();
+      renderSky();
+      handleSkyWrap();
+    }, 120);
   });
+
+  // PC 마우스 휠(세로 스크롤)도 가로 파노라마 이동으로 자연스럽게 이어지게 한다.
+  if (skyScrollArea) {
+    skyScrollArea.addEventListener('wheel', e => {
+      if (skyScrollArea.scrollWidth <= skyScrollArea.clientWidth) return;
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      e.preventDefault();
+      skyScrollArea.scrollLeft += e.deltaY;
+    }, { passive: false });
+  }
 
   if (starLinesToggleBtn) {
     starLinesToggleBtn.addEventListener('click', () => {
@@ -4893,47 +5429,118 @@ html, body {
     foldVisual.appendChild(svg);
   }
 
+  // 지금 보고 있는 가로 화면 범위 안(현재 각도 주변)에서 기존 별과 겹치지 않는 자리를 찾는다.
   function pickRandomPosition(existing) {
-    let best = { x: 15 + Math.random() * 70, y: 15 + Math.random() * 68 };
-    let bestDist = -1;
-    for (let attempt = 0; attempt < 25; attempt++) {
-      const x = 8 + Math.random() * 84;
-      const y = 8 + Math.random() * 76;
-      let minDist = 999;
-      existing.forEach(s => {
-        const d = Math.hypot((s.x || 50) - x, (s.y || 50) - y);
+    const layout = computeSkyLayout(existing || []);
+    const N = layout.panels;
+    const area = skyScrollArea;
+    const P = (area && area.clientWidth) || window.innerWidth || 390;
+    const vh = (area && area.clientHeight) || window.innerHeight || 844;
+    const W = N * P;
+    const scrollLeft = area ? area.scrollLeft : P;
+    const pad = Math.max(30, Math.min(52, P * 0.085));
+    const minX = scrollLeft + pad;
+    const maxX = scrollLeft + P - pad;
+    const minY = clampNum(74 / vh * 100, 12, 20);
+    const maxY = clampNum((vh - 112) / vh * 100, 76, 84);
+    const existingPts = layout.items
+      .filter(it => !it.star.deletedAt)
+      .map(it => ({ x: (it.panel + it.localX / 100) * P, y: it.localY / 100 * vh }));
+    const minGap = clampNum(P * 0.14, 46, 68);
+    const toCanon = contentPx => (((contentPx - P) % W) + W) % W;
+    let best = null, bestDist = -1;
+    for (let attempt = 0; attempt < 60; attempt++) {
+      const contentPx = minX + Math.random() * Math.max(1, maxX - minX);
+      const yPct = minY + Math.random() * Math.max(1, maxY - minY);
+      const py = yPct / 100 * vh;
+      const canon = toCanon(contentPx);
+      let minDist = Infinity;
+      for (const pt of existingPts) {
+        const d = Math.hypot(wrapDx(canon - pt.x, W), py - pt.y);
         if (d < minDist) minDist = d;
-      });
-      if (minDist > bestDist) { bestDist = minDist; best = { x, y }; }
-      if (minDist > 16) break;
+      }
+      if (minDist === Infinity) minDist = 9999;
+      if (minDist > bestDist) { bestDist = minDist; best = { canon, yPct }; }
+      if (minDist >= minGap) break;
     }
-    return best;
+    if (!best) best = { canon: toCanon((minX + maxX) / 2), yPct: (minY + maxY) / 2 };
+    const panel = clampNum(Math.floor(best.canon / P), 0, N - 1);
+    const localX = clampNum((best.canon - panel * P) / P * 100, 5, 95);
+    return { x: localX, y: best.yPct, skyPanel: panel };
   }
 
   function renderSky() {
     const stars = remoteStars;
     starCountBadge.textContent = '✦ ' + stars.length;
+    const layout = computeSkyLayout(stars);
+    const prevN = currentSkyPanels;
+    const P = (skyScrollArea && skyScrollArea.clientWidth) || window.innerWidth || 1;
+    let prevCanonicalCenter = null;
+    if (skyScrollInitialized && skyScrollArea && prevN && prevN !== layout.panels) {
+      const oldW = prevN * P;
+      prevCanonicalCenter = (((skyScrollArea.scrollLeft + P / 2 - P) % oldW) + oldW) % oldW;
+    }
+    renderSkyBands(layout.panels);
+    renderPanoramaConstellations(layout);
+    const N = layout.panels;
+    const W = N * P;
+    const slots = N + 2;
+    const contentW = slots * P;
+    const curScroll = skyScrollArea ? skyScrollArea.scrollLeft : P;
     skyStarsLayer.innerHTML = '';
     skyHint.textContent = stars.length ? '' : '오른쪽 위 메뉴에서 링크 공유를 눌러 친구를 초대해 봐!';
 
-    stars.forEach((s, idx) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'sky-star-btn' + (s.ts && s.ts === justLaunchedTs ? ' just-launched' : '');
-      const x = typeof s.x === 'number' ? s.x : (18 + (idx * 23) % 64);
-      const y = typeof s.y === 'number' ? s.y : (20 + (idx * 19) % 60);
+    let launchedBtn = null;
+    let launchedCenterPx = null;
+    layout.items.forEach((it, idx) => {
+      const s = it.star;
+      if (s.deletedAt) return;
+      const isLaunched = !!(s.ts && s.ts === justLaunchedTs);
+      const canonX = (it.panel + it.localX / 100) * P;
+      if (isLaunched) launchedCenterPx = P + canonX;
+      const copies = [{ tag: 'main', px: P + canonX }];
+      if (it.panel === N - 1) copies.push({ tag: 'wrap-left', px: P + canonX - W });
+      if (it.panel === 0) copies.push({ tag: 'wrap-right', px: P + canonX + W });
+      copies.forEach(cp => {
+        if (cp.px < -P || cp.px > contentW + P) return;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'sky-star-btn' + (isLaunched ? ' just-launched' : '');
+        btn.style.left = (cp.px / contentW * 100).toFixed(4) + '%';
+        btn.style.top = it.localY.toFixed(3) + '%';
+        btn.dataset.band = String(it.panel + 1);
+        btn.dataset.copy = cp.tag;
+        btn.style.setProperty('--delay', ((idx % 5) * 0.45) + 's');
+        btn.setAttribute('aria-label', (s.author || '친구') + '의 별 쪽지 보기');
 
-      btn.style.left = x + '%';
-      btn.style.top = y + '%';
-      btn.style.setProperty('--delay', ((idx % 5) * 0.45) + 's');
-      btn.setAttribute('aria-label', (s.author || '친구') + '의 별 쪽지 보기');
-
-      btn.appendChild(createRealStarSVG(getColorObj(s.color), getStarScale(s)));
-      btn.addEventListener('click', () => openModal(s));
-      skyStarsLayer.appendChild(btn);
+        btn.appendChild(createRealStarSVG(getColorObj(s.color), getStarScale(s)));
+        btn.addEventListener('click', () => openModal(s));
+        skyStarsLayer.appendChild(btn);
+        if (isLaunched && (!launchedBtn || (cp.px >= curScroll && cp.px <= curScroll + P))) launchedBtn = btn;
+      });
     });
     justLaunchedTs = null;
     renderUserConstellations();
+    if (!skyScrollInitialized) {
+      ensureSkyScrollStart();
+    } else if (prevCanonicalCenter !== null && skyScrollArea) {
+      const maxScroll = Math.max(0, contentW - P);
+      skyScrollArea.scrollLeft = clampNum(P + prevCanonicalCenter - P / 2, 0, maxScroll);
+    }
+    // 새 별이 놓인 자리로 배경과 함께 스윽 이동해 방금 넣은 별이 화면 가운데에 오게 한다.
+    if (launchedCenterPx !== null && skyScrollArea) {
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        const area = skyScrollArea;
+        const maxScroll = Math.max(0, contentW - P);
+        const target = clampNum(launchedCenterPx - P / 2, 0, maxScroll);
+        try {
+          const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          area.scrollTo({ left: target, top: 0, behavior: reduce ? 'auto' : 'smooth' });
+        } catch (e) {
+          area.scrollLeft = target;
+        }
+      }));
+    }
   }
 
   let purgeBusy = false;
@@ -5665,6 +6272,7 @@ html, body {
           y: Math.round(pos.y * 10) / 10,
           size: size
         };
+        if (typeof pos.skyPanel === 'number') item.skyPanel = pos.skyPanel;
         if (imageUrl) item.image = imageUrl;
         justLaunchedTs = ts;
         remoteStars = remoteStars.concat([item]);
@@ -6138,6 +6746,7 @@ html, body {
     else if (roomManageBackdrop.classList.contains('open')) closeRoomManage();
   });
 
+  syncSkyPanelWidth();
   renderPalette();
   renderSky();
   updateDeletedBadge();
@@ -6176,33 +6785,6 @@ html, body {
     if (!mainScreen.classList.contains('hidden')) syncFromCloud();
   });
 
-})();
-</script>
-
-<!-- Ambient night sky dust: deterministic twinkling background stars (1–2.5px) -->
-<script>
-(function buildAmbientSky() {
-  const layer = document.getElementById('skyTwinkles');
-  if (!layer) return;
-  let seed = 20261219;
-  const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
-  const narrow = window.innerWidth < 640;
-  const count = narrow ? 46 : 76;
-  const frag = document.createDocumentFragment();
-  for (let i = 0; i < count; i++) {
-    const dot = document.createElement('span');
-    dot.className = 'sky-twinkle' + (rand() < 0.32 ? ' warm' : '');
-    const size = (1 + Math.floor(rand() * 4) * 0.5).toFixed(1);
-    dot.style.setProperty('--x', (rand() * 100).toFixed(2) + '%');
-    dot.style.setProperty('--y', (rand() * 100).toFixed(2) + '%');
-    dot.style.setProperty('--s', size + 'px');
-    dot.style.setProperty('--dur', (2.8 + rand() * 4.4).toFixed(2) + 's');
-    dot.style.setProperty('--delay', (-rand() * 7).toFixed(2) + 's');
-    dot.style.setProperty('--min', (0.08 + rand() * 0.16).toFixed(2));
-    dot.style.setProperty('--max', (0.55 + rand() * 0.4).toFixed(2));
-    frag.appendChild(dot);
-  }
-  layer.appendChild(frag);
 })();
 </script>
 </body>
