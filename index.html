@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>우리의 종이별 일기</title>
 <meta name="description" content="친구와 같이 밤하늘에 종이별을 접어 띄워보세요">
 <meta property="og:type" content="website">
@@ -393,7 +396,7 @@ html, body {
   left: 50%;
   transform: translate(-50%, -6px);
   padding: 8px 16px;
-  border-radius: 999px;
+  border-radius: 18px;
   background: var(--glass);
   border: 1px solid var(--glass-border);
   backdrop-filter: blur(14px);
@@ -401,7 +404,11 @@ html, body {
   color: #FFFFFF;
   font-family: 'Gellyroll', 'Pretendard', sans-serif;
   font-size: 12.5px;
-  white-space: nowrap;
+  line-height: 1.4;
+  max-width: calc(100vw - 28px);
+  white-space: normal;
+  text-align: center;
+  word-break: keep-all;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s ease, transform 0.2s ease;
@@ -1184,12 +1191,185 @@ html, body {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
 
 .room-input-row .nick-input {
   margin-bottom: 0;
   flex: 1;
+  min-width: 0;
+}
+
+.room-random-btn {
+  flex-shrink: 0;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
+  font-family: 'Gellyroll', 'Pretendard', sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.room-random-btn:active { transform: scale(0.96); background: rgba(255, 255, 255, 0.2); }
+
+/* 버그 제보 · 아이디어 모달 */
+.feedback-modal {
+  max-width: 360px;
+}
+.fb-kind-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.fb-kind-chip {
+  flex: 1;
+  min-height: 42px;
+  border-radius: 13px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.08);
+  color: #FFFFFF;
+  font-family: 'Gellyroll', 'Pretendard', sans-serif;
+  font-size: 14px;
+  cursor: pointer;
+}
+.fb-kind-chip.active {
+  background: var(--accent-btn);
+  border-color: rgba(255, 255, 255, 0.85);
+}
+.fb-textarea {
+  min-height: 118px;
+  max-height: 40vh;
+  resize: vertical;
+  line-height: 1.5;
+  font-size: 14.5px;
+  margin-bottom: 6px;
+}
+.fb-textarea::placeholder { color: rgba(255, 255, 255, 0.45); }
+.fb-hint {
+  min-height: 16px;
+  margin: 0 2px 10px;
+  font-size: 11.5px;
+  color: var(--text-sub);
+}
+.fb-hint.error { color: #FCA5A5; }
+
+/* 밤하늘에 있는 친구 모달 */
+.friends-modal {
+  max-width: 360px;
+  max-height: 84vh;
+  overflow-y: auto;
+}
+.friends-desc {
+  margin: -4px 0 12px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--text-sub);
+}
+.friends-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.friend-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.friend-row.is-online {
+  border-color: rgba(74, 222, 128, 0.45);
+  background: rgba(74, 222, 128, 0.10);
+}
+.friend-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.18);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+.friend-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.friend-name-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.friend-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: #FFFFFF;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.friend-sub {
+  font-size: 10.5px;
+  color: var(--text-sub);
+}
+.online-pill {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(34, 197, 94, 0.18);
+  border: 1px solid rgba(74, 222, 128, 0.55);
+  color: #BBF7D0;
+  font-size: 10.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.online-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4ADE80;
+  box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7);
+  animation: onlinePulse 1.6s ease-out infinite;
+}
+@keyframes onlinePulse {
+  0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7); opacity: 1; }
+  70% { box-shadow: 0 0 0 6px rgba(74, 222, 128, 0); opacity: 0.85; }
+  100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .online-dot { animation: none; }
+}
+.friends-empty {
+  padding: 20px 10px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.07);
+  font-size: 12.5px;
+  text-align: center;
+  color: var(--text-sub);
+  line-height: 1.5;
+}
+.menu-count-badge.online-badge {
+  background: rgba(34, 197, 94, 0.25);
+  border-color: rgba(74, 222, 128, 0.6);
+  color: #BBF7D0;
 }
 
 .room-help-btn {
@@ -2073,10 +2253,13 @@ html, body {
       </label>
     </div>
     <input class="nick-input" id="nickInput" type="text" maxlength="12" placeholder="내 닉네임 입력 (예: 홍길동)" style="margin-bottom:8px;">
-    <input class="nick-input" id="roomInput" type="text" maxlength="24" placeholder="방 코드 (비워두면 기본 방)" style="margin-bottom:8px;">
-    <input class="nick-input" id="roomPwInput" type="password" maxlength="30" placeholder="방 비밀번호 (선택 · 없으면 비워두기)" style="margin-bottom:6px;">
+    <div class="room-input-row">
+      <input class="nick-input" id="roomInput" type="text" maxlength="24" placeholder="밤하늘 코드 (예: 우리의 별밭, 1234 · 비워두면 모두의 밤하늘)">
+      <button class="room-random-btn" id="roomRandomBtn" type="button">랜덤</button>
+    </div>
+    <input class="nick-input" id="roomPwInput" type="password" maxlength="30" placeholder="비밀번호 (선택 · 없으면 비워두기)" style="margin-bottom:6px;">
     <p class="room-status-msg" id="roomStatusMsg"></p>
-    <button class="primary-btn" id="enterSkyBtn" type="button">밤하늘로 들어가기</button>
+    <button class="primary-btn" id="enterSkyBtn" type="button">우리의 밤하늘 생성하기</button>
   </div>
 </div>
 
@@ -2101,6 +2284,8 @@ html, body {
         <button class="top-menu-item" id="noticeBtn" type="button" role="menuitem"><span class="menu-item-icon" aria-hidden="true">◈</span><span>공지</span></button>
         <button class="top-menu-item" id="guideBtn" type="button" role="menuitem"><span class="menu-item-icon" aria-hidden="true">?</span><span>사용 방법</span></button>
         <button class="top-menu-item" id="deletedStarsBtn" type="button" role="menuitem"><span class="menu-item-icon" aria-hidden="true">✩</span><span>소멸 직전 별</span><span class="menu-count-badge hidden" id="deletedStarsBadge">0</span></button>
+        <button class="top-menu-item" id="friendsBtn" type="button" role="menuitem"><span class="menu-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.3"/><path d="M2.8 19.5c0-3.1 2.8-5.3 6.2-5.3s6.2 2.2 6.2 5.3"/><circle cx="17.4" cy="9.2" r="2.5"/><path d="M15.6 14.5c2.9.1 5.2 1.9 5.2 4.6"/></svg></span><span>밤하늘에 있는 친구</span><span class="menu-count-badge online-badge hidden" id="friendsOnlineBadge">0</span></button>
+        <button class="top-menu-item" id="feedbackBtn" type="button" role="menuitem"><span class="menu-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H9.2L4.5 20.5v-3H4A1.5 1.5 0 0 1 2.5 16V7A1.5 1.5 0 0 1 4 5.5z"/><line x1="7" y1="10" x2="17" y2="10"/><line x1="7" y1="13.5" x2="13.5" y2="13.5"/></svg></span><span>버그 제보 · 아이디어</span></button>
         <div class="top-menu-divider" role="separator"></div>
         <button class="top-menu-item hidden" id="roomManageBtn" type="button" role="menuitem"><span class="menu-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.9 19.3a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.7 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9.1a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.08a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.56 1.03z"/></svg></span><span>방 관리</span></button>
         <button class="top-menu-item" id="shareRoomBtn" type="button" role="menuitem"><span class="menu-item-icon" aria-hidden="true">↗</span><span>링크 공유</span></button>
@@ -2238,7 +2423,7 @@ html, body {
     </div>
     <div class="rm-section">
       <div class="rm-label">지울 권한 부여</div>
-      <p class="rm-desc">권한을 받은 친구는 이 방의 모든 종이별과 댓글을 지울 수 있어요.</p>
+      <p class="rm-desc">권한을 받은 친구는 이 방의 모든 종이별과 댓글을 지울 수 있어요. 종이별이나 댓글을 남긴 친구의 버튼을 누르면 바로 적용돼요.</p>
       <div class="rm-members" id="roomMembersList"></div>
     </div>
     <button class="title-cancel-btn" id="roomManageDoneBtn" type="button" style="width:100%;">닫기</button>
@@ -2557,7 +2742,7 @@ html, body {
           </svg>
         </section>
         <section class="guide-card" aria-label="5번 카드: 별 펼침 화면">
-          <svg class="guide-svg" viewBox="0 0 300 350" role="img" aria-label="별 펼침 화면 안내: 별을 누르면 펼쳐지며 공감, 댓글, 이 별 지우기를 할 수 있고 이 별 지우기를 누르면 소멸 직전 별로 이동함">
+          <svg class="guide-svg" viewBox="0 0 300 350" role="img" aria-label="별 펼침 화면 안내: 별을 누르면 펼쳐지며 공감, 댓글, 이 별 지우기를 할 수 있고 이 별 지우기를 누르면 소멸 직전 별로 이동함. 방장은 메뉴에서 방 관리로 친구에게 지울 권한을 줄 수 있음">
             <defs>
               <linearGradient id="guideNote5" x1="0" y1="0" x2="0.4" y2="1">
                 <stop offset="0%" stop-color="#FFFFFF"/>
@@ -2623,9 +2808,10 @@ html, body {
             <line x1="150" y1="264" x2="150" y2="252" stroke="rgba(255,255,255,0.85)" stroke-width="1.6" stroke-linecap="round"/>
             <circle cx="150" cy="251" r="2.6" fill="#FFFFFF" stroke="rgba(30,27,58,0.45)" stroke-width="0.8"/>
             <text x="150" y="282" font-size="14" fill="#FECACA" text-anchor="middle">이 별 지우기</text>
-            <text x="150" y="302" font-size="9.5" fill="rgba(226,232,255,0.9)" text-anchor="middle">내가 접은 별 · 방장 · 권한 있는 친구만</text>
-            <text x="150" y="318" font-size="9.5" fill="rgba(226,232,255,0.9)" text-anchor="middle">누르면 바로 사라지지 않고</text>
-            <text x="150" y="334" font-size="9.5" fill="#FCE8B4" text-anchor="middle">다음 장의 '소멸 직전 별'로 이동 →</text>
+            <text x="150" y="300" font-size="9.5" fill="rgba(226,232,255,0.9)" text-anchor="middle">내가 접은 별 · 방장 · 권한 있는 친구만</text>
+            <text x="150" y="315" font-size="9.5" fill="rgba(226,232,255,0.9)" text-anchor="middle">누르면 바로 사라지지 않고</text>
+            <text x="150" y="330" font-size="9.5" fill="#FCE8B4" text-anchor="middle">다음 장의 '소멸 직전 별'로 이동 →</text>
+            <text x="150" y="345" font-size="8.4" fill="#93C5FD" text-anchor="middle">방장은 ≡ → 방 관리에서 친구에게 권한을 줄 수 있어요</text>
           </svg>
         </section>
         <section class="guide-card" aria-label="6번 카드: 소멸 직전 별">
@@ -2674,6 +2860,37 @@ html, body {
     <div class="guide-nav">
       <button class="guide-nav-btn" id="guidePrevBtn" type="button" disabled>이전</button>
       <button class="guide-nav-btn primary" id="guideNextBtn" type="button">다음</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="friendsModalBackdrop">
+  <div class="title-modal friends-modal" role="dialog" aria-modal="true" aria-labelledby="friendsModalTitle">
+    <div class="rm-head">
+      <h3 id="friendsModalTitle">밤하늘에 있는 친구</h3>
+      <button class="sheet-close" id="friendsModalCloseBtn" type="button" aria-label="닫기">✕</button>
+    </div>
+    <p class="friends-desc">이 밤하늘에 들어온 친구들이에요. 1분 안에 들어온 친구는 <b>지금 접속 중</b>으로 표시돼요.</p>
+    <div class="friends-list" id="friendsList"></div>
+    <button class="title-save-btn" id="friendsModalDoneBtn" type="button" style="width:100%;">닫기</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="feedbackModalBackdrop">
+  <div class="title-modal feedback-modal" role="dialog" aria-modal="true" aria-labelledby="feedbackTitle">
+    <div class="rm-head">
+      <h3 id="feedbackTitle">버그 제보 · 아이디어</h3>
+      <button class="sheet-close" id="feedbackCloseBtn" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="fb-kind-row" id="feedbackKindRow" role="radiogroup" aria-label="구분">
+      <button class="fb-kind-chip active" id="feedbackKindBug" type="button" data-kind="bug" role="radio" aria-checked="true">버그 제보</button>
+      <button class="fb-kind-chip" id="feedbackKindIdea" type="button" data-kind="idea" role="radio" aria-checked="false">아이디어 제안</button>
+    </div>
+    <textarea class="title-input fb-textarea" id="feedbackMessage" maxlength="2000" rows="5" placeholder="어떤 점이 불편했는지, 어떤 아이디어가 있는지 적어 주세요."></textarea>
+    <p class="fb-hint" id="feedbackHint"></p>
+    <div class="title-btn-row">
+      <button class="title-cancel-btn" id="feedbackCancelBtn" type="button">취소</button>
+      <button class="title-save-btn" id="feedbackSendBtn" type="button">보내기</button>
     </div>
   </div>
 </div>
@@ -2851,6 +3068,7 @@ html, body {
   let selectedColor = COLORS[0];
   let selectedPhoto = '';
   let attachedStarPhoto = '';
+  let attachedStarBlob = null;
   let foldStep = 0;
   let activeStarDbId = null;
   let justLaunchedTs = null;
@@ -2858,7 +3076,7 @@ html, body {
   let remoteDeleted = [];
   let titleRowId = null;
   let lastRenderSig = '';
-  let roomMeta = { id: null, ownerId: '', managers: [], pw: '' };
+  let roomMeta = { id: null, ownerId: '', managers: [], pw: '', hasPw: false, members: {} };
   let ownerClaimBusy = false;
   let lastOwnerClaimAt = 0;
 
@@ -2880,20 +3098,9 @@ html, body {
   const roomStatusMsg = document.getElementById('roomStatusMsg');
 
   async function fetchRoomInfo(clean) {
-    const res = await fetch(
-      SB_URL + '/rest/v1/stars?room=eq.' + encodeURIComponent(clean) + '&select=id,payload&limit=50',
-      { headers: sbHeaders() }
-    );
-    if (!res.ok) return { exists: false, pw: '' };
-    const rows = await res.json();
-    if (!rows || rows.length === 0) return { exists: false, pw: '' };
-    let pw = '';
-    for (const r of rows) {
-      if (r.payload && r.payload.kind === 'room_meta' && typeof r.payload.pw === 'string') {
-        pw = r.payload.pw;
-      }
-    }
-    return { exists: true, pw: pw };
+    const res = await sbRpc('check_room_status', { p_room: clean });
+    if (!res.ok || !res.data) return { exists: false, hasPw: false };
+    return { exists: !!res.data.exists, hasPw: !!res.data.has_password };
   }
 
   let roomCheckTimer = null;
@@ -2902,32 +3109,56 @@ html, body {
     if (!clean) {
       roomStatusMsg.textContent = '';
       roomStatusMsg.className = 'room-status-msg';
-      roomPwInput.placeholder = '방 비밀번호 (선택 · 없으면 비워두기)';
+      roomPwInput.placeholder = '비밀번호 (선택 · 없으면 비워두기)';
       return;
     }
-    roomStatusMsg.textContent = '방코드 확인 중...';
+    roomStatusMsg.textContent = '밤하늘 코드 확인 중...';
     roomStatusMsg.className = 'room-status-msg';
     try {
       const info = await fetchRoomInfo(clean);
       if (roomInput.value.trim() !== clean) return;
       if (info.exists) {
-        if (info.pw) {
-          roomStatusMsg.textContent = '이미 사용 중인 방코드입니다. (비밀번호 입력 필요)';
-          roomPwInput.placeholder = '방 비밀번호 입력 (필수)';
+        if (info.hasPw) {
+          roomStatusMsg.textContent = '이미 사용 중인 밤하늘 코드입니다. (비밀번호 입력 필요)';
+          roomPwInput.placeholder = '비밀번호 입력 (필수)';
         } else {
-          roomStatusMsg.textContent = '이미 사용 중인 방코드입니다. (비밀번호 없는 방)';
+          roomStatusMsg.textContent = '이미 사용 중인 밤하늘 코드입니다. (비밀번호 없는 밤하늘)';
           roomPwInput.placeholder = '비밀번호 없음 (비워두고 입장)';
         }
         roomStatusMsg.className = 'room-status-msg in-use';
       } else {
-        roomStatusMsg.textContent = '사용 가능한 새 방코드입니다. (비밀번호 설정 가능)';
-        roomPwInput.placeholder = '방 비밀번호 설정 (선택 · 없으면 비워두기)';
+        roomStatusMsg.textContent = '사용 가능한 새 밤하늘 코드입니다. (비밀번호 설정 가능)';
+        roomPwInput.placeholder = '비밀번호 설정 (선택 · 없으면 비워두기)';
         roomStatusMsg.className = 'room-status-msg available';
       }
     } catch (e) {
       roomStatusMsg.textContent = '';
     }
   }
+
+  const ROOM_RANDOM_PREFIXES = ['별빛', '달빛', '은하수', '별밭', '유성', '반짝', '초승달', '밤하늘', '별바다', '구름별'];
+  function makeRandomRoomCode() {
+    for (let attempt = 0; attempt < 12; attempt++) {
+      const prefix = ROOM_RANDOM_PREFIXES[Math.floor(Math.random() * ROOM_RANDOM_PREFIXES.length)];
+      const num = String(1000 + Math.floor(Math.random() * 9000));
+      const code = prefix + '-' + num;
+      if (!roomInput.value || roomInput.value.trim() !== code) return code;
+    }
+    return '별빛-' + String(1000 + Math.floor(Math.random() * 9000));
+  }
+  document.getElementById('roomRandomBtn').addEventListener('click', async () => {
+    let code = makeRandomRoomCode();
+    roomInput.value = code;
+    clearTimeout(roomCheckTimer);
+    await checkRoomUsage(code);
+    // 혹시 이미 사용 중이면 새 코드로 한 번 더 시도
+    if (roomStatusMsg.classList.contains('in-use')) {
+      code = makeRandomRoomCode();
+      roomInput.value = code;
+      clearTimeout(roomCheckTimer);
+      await checkRoomUsage(code);
+    }
+  });
 
   roomInput.addEventListener('input', () => {
     clearTimeout(roomCheckTimer);
@@ -2972,6 +3203,42 @@ html, body {
       'Authorization': 'Bearer ' + SB_KEY,
       'Content-Type': 'application/json'
     }, extra || {});
+  }
+
+  async function sbRpc(name, args) {
+    try {
+      const res = await fetch(SB_URL + '/rest/v1/rpc/' + name, {
+        method: 'POST',
+        headers: sbHeaders(),
+        body: JSON.stringify(args || {})
+      });
+      let data = null;
+      try { data = await res.json(); } catch (e) { data = null; }
+      return { ok: res.ok, status: res.status, data: data };
+    } catch (e) {
+      return { ok: false, status: 0, data: null, networkError: true };
+    }
+  }
+
+  function getRoomPw(room) {
+    try { return localStorage.getItem('sky_room_pw_' + (room || currentRoom)) || ''; } catch (e) { return ''; }
+  }
+
+  function setRoomPwCache(room, pw) {
+    try {
+      if (pw) localStorage.setItem('sky_room_pw_' + room, pw);
+      else localStorage.removeItem('sky_room_pw_' + room);
+    } catch (e) {}
+  }
+
+  function getProfileNick() {
+    const prof = loadProfile();
+    return (prof && prof.nick) ? prof.nick : '';
+  }
+
+  function getProfilePhoto() {
+    const prof = loadProfile();
+    return (prof && prof.photo) ? prof.photo : '';
   }
 
   function loadProfile() {
@@ -3044,7 +3311,12 @@ html, body {
   }
 
   function isRoomManager() {
-    return Array.isArray(roomMeta.managers) && roomMeta.managers.indexOf(getClientId()) !== -1;
+    if (!Array.isArray(roomMeta.managers)) return false;
+    if (roomMeta.managers.indexOf(getClientId()) !== -1) return true;
+    // 구버전 호환: authorId가 없던 친구에게는 닉네임 키('nick:닉네임')로 권한을 줄 수 있다
+    const prof = loadProfile();
+    const nick = prof && prof.nick ? prof.nick.trim() : '';
+    return !!nick && roomMeta.managers.indexOf('nick:' + nick) !== -1;
   }
 
   function isOwnerAuthor(authorId) {
@@ -3192,6 +3464,7 @@ html, body {
     } catch (e) {}
   }
 
+  const ENTER_BTN_TEXT = '우리의 밤하늘 생성하기';
   const enterSkyBtn = document.getElementById('enterSkyBtn');
   enterSkyBtn.addEventListener('click', async () => {
     const nick = nickInput.value.trim();
@@ -3205,30 +3478,39 @@ html, body {
       try {
         const info = await fetchRoomInfo(nextRoom);
         if (info.exists) {
-          if (info.pw && enteredPw !== info.pw) {
-            roomStatusMsg.textContent = '방 비밀번호가 맞지 않습니다.';
-            roomStatusMsg.className = 'room-status-msg in-use';
-            roomPwInput.focus();
-            enterSkyBtn.disabled = false;
-            enterSkyBtn.textContent = '밤하늘로 들어가기';
-            return;
+          if (info.hasPw) {
+            const chk = await sbRpc('get_room_data', {
+              p_room: nextRoom,
+              p_pw: enteredPw,
+              p_client_id: getClientId(),
+              p_nickname: nick,
+              p_photo: selectedPhoto || ''
+            });
+            if (!chk.ok || !chk.data || chk.data.ok === false) {
+              roomStatusMsg.textContent = '비밀번호가 맞지 않습니다.';
+              roomStatusMsg.className = 'room-status-msg in-use';
+              roomPwInput.focus();
+              enterSkyBtn.disabled = false;
+              enterSkyBtn.textContent = ENTER_BTN_TEXT;
+              return;
+            }
           }
         } else if (enteredPw) {
-          await fetch(SB_URL + '/rest/v1/stars', {
-            method: 'POST',
-            headers: sbHeaders(),
-            body: JSON.stringify({ room: nextRoom, payload: { kind: 'room_meta', pw: enteredPw, ownerId: getClientId(), managers: [] } })
+          await sbRpc('upsert_room_meta', {
+            p_room: nextRoom,
+            p_pw: enteredPw,
+            p_client_id: getClientId(),
+            p_payload: { kind: 'room_meta', pw: enteredPw, ownerId: getClientId(), managers: [] }
           });
         }
-        try {
-          if (enteredPw) localStorage.setItem('sky_room_pw_' + nextRoom, enteredPw);
-          else localStorage.removeItem('sky_room_pw_' + nextRoom);
-        } catch (e) {}
+        setRoomPwCache(nextRoom, enteredPw);
       } catch (e) {
       } finally {
         enterSkyBtn.disabled = false;
-        enterSkyBtn.textContent = '밤하늘로 들어가기';
+        enterSkyBtn.textContent = ENTER_BTN_TEXT;
       }
+    } else {
+      setRoomPwCache('main', enteredPw);
     }
 
     const roomChanged = nextRoom !== currentRoom;
@@ -3244,7 +3526,8 @@ html, body {
       remoteDeleted = [];
       titleRowId = null;
       lastRenderSig = '';
-      roomMeta = { id: null, ownerId: '', managers: [], pw: '' };
+      roomMeta = { id: null, ownerId: '', managers: [], pw: '', hasPw: false, members: {} };
+      lastMembersSig = '';
       lastOwnerClaimAt = 0;
       updateRoomMetaUI();
       updateDeletedBadge();
@@ -3265,12 +3548,12 @@ html, body {
     const nick = (prof && prof.nick) ? prof.nick : '친구';
     const base = window.location.origin + window.location.pathname;
     const shareUrl = currentRoom === 'main' ? base : (base + '?room=' + encodeURIComponent(currentRoom));
-    let pw = roomMeta.id ? (roomMeta.pw || '') : '';
-    if (!roomMeta.id && currentRoom !== 'main') {
+    let pw = roomMeta.pw || getRoomPw();
+    if (!pw && currentRoom !== 'main') {
       try { pw = localStorage.getItem('sky_room_pw_' + currentRoom) || ''; } catch (e) { pw = ''; }
     }
     const lines = [nick + '님과 같이 종이별 접자 ✨', shareUrl];
-    if (pw) lines.push('방 비밀번호: ' + pw);
+    if (pw) lines.push('밤하늘 비밀번호: ' + pw);
     const shareText = lines.join('\n');
     let copied = false;
     try {
@@ -3323,8 +3606,38 @@ html, body {
 
   function clearAttachedPhoto() {
     attachedStarPhoto = '';
+    attachedStarBlob = null;
     attachInput.value = '';
     showAttachedPhoto();
+  }
+
+  function dataUrlToBlob(dataUrl) {
+    try {
+      const parts = String(dataUrl).split(',');
+      const mimeMatch = parts[0].match(/data:([^;]+);base64/);
+      const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+      const bin = atob(parts[1] || '');
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return new Blob([arr], { type: mime });
+    } catch (e) { return null; }
+  }
+
+  async function uploadStarPhoto(blob) {
+    if (!blob) return '';
+    const path = 'stars/' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10) + '.jpg';
+    const res = await fetch(SB_URL + '/storage/v1/object/star-photos/' + path, {
+      method: 'POST',
+      headers: {
+        'apikey': SB_KEY,
+        'Authorization': 'Bearer ' + SB_KEY,
+        'Content-Type': 'image/jpeg',
+        'cache-control': '3600'
+      },
+      body: blob
+    });
+    if (!res.ok) throw new Error('upload failed ' + res.status);
+    return SB_URL + '/storage/v1/object/public/star-photos/' + path;
   }
 
   attachBtn.addEventListener('click', () => attachInput.click());
@@ -3354,6 +3667,10 @@ html, body {
         ctx.fillRect(0, 0, w, h);
         ctx.drawImage(img, 0, 0, w, h);
         attachedStarPhoto = canvas.toDataURL('image/jpeg', 0.78);
+        attachedStarBlob = null;
+        try {
+          canvas.toBlob(blob => { if (blob) attachedStarBlob = blob; }, 'image/jpeg', 0.78);
+        } catch (e) {}
         showAttachedPhoto();
       } finally {
         URL.revokeObjectURL(objUrl);
@@ -4097,32 +4414,84 @@ html, body {
     justLaunchedTs = null;
   }
 
-  async function purgeExpiredStars(ids) {
-    for (const id of ids) {
-      if (!id || purgeInFlight.has(id)) continue;
-      purgeInFlight.add(id);
-      try {
-        await fetch(SB_URL + '/rest/v1/stars?id=eq.' + encodeURIComponent(id), {
-          method: 'DELETE',
-          headers: sbHeaders()
-        });
-      } catch (e) {}
-      finally { purgeInFlight.delete(id); }
+  let purgeBusy = false;
+  async function purgeExpiredStars() {
+    if (purgeBusy) return;
+    purgeBusy = true;
+    try {
+      await sbRpc('purge_expired_stars', { p_room: currentRoom, p_pw: getRoomPw() });
+    } catch (e) {}
+    finally { purgeBusy = false; }
+  }
+
+  let roomPwChanging = false;
+  let presenceSyncBusy = false;
+  let legacyClaimBusy = false;
+  let lastMembersSig = '';
+
+  function handleInvalidRoomPw() {
+    const prof = loadProfile();
+    if (prof && prof.nick) {
+      showOnboard(prof);
+      roomStatusMsg.textContent = '비밀번호가 설정된 밤하늘입니다. 비밀번호를 입력해 주세요.';
+      roomStatusMsg.className = 'room-status-msg in-use';
     }
   }
 
-  async function syncFromCloud() {
+  async function tryClaimLegacyStars() {
+    const nick = getProfileNick();
+    if (!nick || legacyClaimBusy) return;
+    legacyClaimBusy = true;
     try {
-      const res = await fetch(
-        SB_URL + '/rest/v1/stars?room=eq.' + encodeURIComponent(currentRoom) + '&select=id,room,payload&order=id.asc',
-        { headers: sbHeaders() }
-      );
-      if (!res.ok) return;
-      const rows = await res.json();
+      await sbRpc('claim_legacy_stars', {
+        p_room: currentRoom,
+        p_pw: getRoomPw(),
+        p_client_id: getClientId(),
+        p_nickname: nick
+      });
+    } catch (e) {}
+    finally { legacyClaimBusy = false; }
+  }
+
+  function hasLegacyOfMine(stars, deleted, nick) {
+    if (!nick) return false;
+    const all = (stars || []).concat(deleted || []);
+    for (const s of all) {
+      if (!s.authorId && (s.author || '').trim() === nick) return true;
+      const cms = Array.isArray(s.comments) ? s.comments : [];
+      for (const cm of cms) {
+        if (!cm.authorId && (cm.author || '').trim() === nick) return true;
+      }
+    }
+    return false;
+  }
+
+  async function syncFromCloud() {
+    if (roomPwChanging) return;
+    try {
+      const reqPw = getRoomPw();
+      const res = await sbRpc('get_room_data', {
+        p_room: currentRoom,
+        p_pw: reqPw,
+        p_client_id: getClientId(),
+        p_nickname: getProfileNick(),
+        p_photo: getProfilePhoto()
+      });
+      if (!res.ok) {
+        if (res.data && res.data.message === 'invalid_password' && getRoomPw() === reqPw) handleInvalidRoomPw();
+        return;
+      }
+      if (!res.data) return;
+      if (res.data.ok === false) {
+        if (res.data.error === 'invalid_password' && getRoomPw() === reqPw) handleInvalidRoomPw();
+        return;
+      }
+      const data = res.data;
+      const rows = data.stars || [];
       const nextStars = [];
       const nextDeleted = [];
       const nowMs = Date.now();
-      const expiredToPurge = [];
+      let hasExpired = false;
       let nextTitle = DEFAULT_TITLE;
       let nextTitleRowId = null;
       rows.forEach(r => {
@@ -4135,7 +4504,7 @@ html, body {
           if (p.deletedAt) {
             const delMs = parseDeletedAtMs(item);
             if (!isNaN(delMs) && nowMs - delMs >= DELETED_TTL_MS) {
-              if (r.id && !purgeInFlight.has(r.id)) expiredToPurge.push(r.id);
+              hasExpired = true;
               return;
             }
             nextDeleted.push(item);
@@ -4144,32 +4513,41 @@ html, body {
           }
         }
       });
-      if (expiredToPurge.length) purgeExpiredStars(expiredToPurge);
+      if (hasExpired) purgeExpiredStars();
       titleRowId = nextTitleRowId;
 
-      const metaRows = rows.filter(r => r.payload && r.payload.kind === 'room_meta');
-      const nextMeta = { id: null, ownerId: '', managers: [], pw: '' };
-      if (metaRows.length) {
-        const withOwner = metaRows.filter(r => r.payload.ownerId);
-        let chosen;
-        if (withOwner.length) {
-          withOwner.sort((a, b) => String(a.payload.ownerId).localeCompare(String(b.payload.ownerId)) || (a.id - b.id));
-          chosen = withOwner[0];
-        } else {
-          chosen = metaRows[metaRows.length - 1];
-        }
-        const mp = chosen.payload || {};
-        nextMeta.id = chosen.id;
-        nextMeta.ownerId = typeof mp.ownerId === 'string' ? mp.ownerId : '';
-        nextMeta.managers = Array.isArray(mp.managers) ? mp.managers.filter(x => typeof x === 'string') : [];
-        nextMeta.pw = typeof mp.pw === 'string' ? mp.pw : '';
+      const meta = data.room_meta;
+      const nextMeta = { id: null, ownerId: '', managers: [], pw: '', hasPw: false, members: {} };
+      if (meta && meta.id) {
+        nextMeta.id = meta.id;
+        nextMeta.ownerId = typeof meta.ownerId === 'string' ? meta.ownerId : '';
+        nextMeta.managers = Array.isArray(meta.managers) ? meta.managers.filter(x => typeof x === 'string') : [];
+        nextMeta.pw = typeof meta.pw === 'string' ? meta.pw : '';
+        nextMeta.hasPw = !!meta.hasPassword;
+        nextMeta.members = (meta.members && typeof meta.members === 'object') ? meta.members : {};
       }
-      if (JSON.stringify(nextMeta) !== JSON.stringify(roomMeta)) {
+      // 방장이 아니면 pw는 서버에서 마스킹되어 빈 문자열로 온다 → 방 관리용 값은 방장일 때만 유지
+      if (nextMeta.ownerId !== getClientId()) nextMeta.pw = '';
+      else if (!nextMeta.pw) nextMeta.pw = getRoomPw();
+      const metaCompare = { id: nextMeta.id, ownerId: nextMeta.ownerId, managers: nextMeta.managers, pw: nextMeta.pw, hasPw: nextMeta.hasPw };
+      const prevCompare = { id: roomMeta.id, ownerId: roomMeta.ownerId, managers: roomMeta.managers, pw: roomMeta.pw, hasPw: roomMeta.hasPw };
+      const membersSig = JSON.stringify(nextMeta.members);
+      const metaChanged = JSON.stringify(metaCompare) !== JSON.stringify(prevCompare);
+      if (metaChanged || membersSig !== lastMembersSig) {
+        const membersChanged = membersSig !== lastMembersSig;
+        lastMembersSig = membersSig;
         roomMeta = nextMeta;
-        updateRoomMetaUI();
+        if (metaChanged) updateRoomMetaUI();
+        if (membersChanged) onMembersChanged();
       }
-      if (!roomMeta.ownerId && !ownerClaimBusy && Date.now() - lastOwnerClaimAt > 12000) {
+      if (!roomMeta.ownerId && !ownerClaimBusy && Date.now() - lastOwnerClaimAt > 6000) {
         ensureRoomOwner();
+      }
+
+      // 구버전 별/댓글(authorId 없음)에 내 authorId 붙이기
+      const myNick = getProfileNick();
+      if (hasLegacyOfMine(nextStars, nextDeleted, myNick)) {
+        tryClaimLegacyStars();
       }
 
       if (skyTitleText.textContent !== nextTitle) {
@@ -4207,43 +4585,13 @@ html, body {
     lastOwnerClaimAt = Date.now();
     try {
       const myId = getClientId();
-      const res = await fetch(
-        SB_URL + '/rest/v1/stars?room=eq.' + encodeURIComponent(currentRoom) + '&select=id,payload&order=id.asc',
-        { headers: sbHeaders() }
-      );
-      if (res.ok) {
-        const rows = (await res.json()) || [];
-        const metas = rows.filter(r => r.payload && r.payload.kind === 'room_meta');
-        const withOwner = metas.filter(r => r.payload.ownerId);
-        if (withOwner.length) {
-          ownerClaimBusy = false;
-          lastOwnerClaimAt = 0;
-          syncFromCloud();
-          return;
-        }
-        const chosen = metas.length ? metas[metas.length - 1] : null;
-        if (chosen) {
-          const p = chosen.payload || {};
-          const nextP = Object.assign({}, p, {
-            kind: 'room_meta',
-            ownerId: myId,
-            managers: Array.isArray(p.managers) ? p.managers : [],
-            pw: typeof p.pw === 'string' ? p.pw : ''
-          });
-          const patchUrl = SB_URL + '/rest/v1/stars?id=eq.' + encodeURIComponent(chosen.id) + '&payload->>ownerId=is.null';
-          await fetch(patchUrl, {
-            method: 'PATCH',
-            headers: sbHeaders({ 'Prefer': 'return=representation' }),
-            body: JSON.stringify({ payload: nextP })
-          });
-        } else {
-          const nextP = { kind: 'room_meta', pw: '', ownerId: myId, managers: [] };
-          await fetch(SB_URL + '/rest/v1/stars', {
-            method: 'POST',
-            headers: sbHeaders(),
-            body: JSON.stringify({ room: currentRoom, payload: nextP })
-          });
-        }
+      const res = await sbRpc('upsert_room_meta', {
+        p_room: currentRoom,
+        p_pw: getRoomPw(),
+        p_client_id: myId,
+        p_payload: { kind: 'room_meta', pw: getRoomPw(), ownerId: myId, managers: [] }
+      });
+      if (res.ok && res.data && res.data.ownerId === myId) {
         lastOwnerClaimAt = 0;
       }
     } catch (e) {}
@@ -4259,32 +4607,31 @@ html, body {
       managers: (roomMeta.managers || []).slice()
     };
     const nextP = Object.assign(base, patch);
+    const changingPw = Object.prototype.hasOwnProperty.call(patch, 'pw');
     let ok = false;
+    if (changingPw) roomPwChanging = true;
     try {
-      if (roomMeta.id) {
-        const res = await fetch(SB_URL + '/rest/v1/stars?id=eq.' + encodeURIComponent(roomMeta.id), {
-          method: 'PATCH',
-          headers: sbHeaders(),
-          body: JSON.stringify({ payload: nextP })
-        });
-        ok = res.ok;
-      } else {
-        const res = await fetch(SB_URL + '/rest/v1/stars', {
-          method: 'POST',
-          headers: sbHeaders({ 'Prefer': 'return=representation' }),
-          body: JSON.stringify({ room: currentRoom, payload: nextP })
-        });
-        if (res.ok) {
-          const ins = await res.json();
-          if (ins && ins[0]) roomMeta.id = ins[0].id;
-          ok = true;
-        }
+      const res = await sbRpc('upsert_room_meta', {
+        p_room: currentRoom,
+        p_pw: getRoomPw(),
+        p_client_id: getClientId(),
+        p_payload: nextP
+      });
+      ok = res.ok && !!res.data && res.data.ownerId === getClientId();
+      if (ok) {
+        roomMeta = {
+          id: res.data.id,
+          ownerId: res.data.ownerId || '',
+          managers: Array.isArray(res.data.managers) ? res.data.managers.filter(x => typeof x === 'string') : nextP.managers.slice(),
+          pw: typeof res.data.pw === 'string' ? res.data.pw : nextP.pw,
+          hasPw: !!res.data.hasPassword,
+          members: roomMeta.members || {}
+        };
+        if (changingPw) setRoomPwCache(currentRoom, roomMeta.pw);
+        updateRoomMetaUI();
       }
     } catch (e) { ok = false; }
-    if (ok) {
-      roomMeta = { id: roomMeta.id, ownerId: nextP.ownerId, managers: nextP.managers.slice(), pw: nextP.pw };
-      updateRoomMetaUI();
-    }
+    finally { if (changingPw) roomPwChanging = false; }
     return ok;
   }
 
@@ -4379,52 +4726,49 @@ html, body {
     });
   }
 
-  async function patchStarPayload(dbId, updater) {
-    if (!dbId) return;
-    try {
-      const res = await fetch(
-        SB_URL + '/rest/v1/stars?id=eq.' + encodeURIComponent(dbId) + '&select=payload',
-        { headers: sbHeaders() }
-      );
-      if (!res.ok) return;
-      const rows = await res.json();
-      if (!rows || !rows[0]) return;
-      const nextPayload = updater(Object.assign({}, rows[0].payload || {}));
-      await fetch(SB_URL + '/rest/v1/stars?id=eq.' + encodeURIComponent(dbId), {
-        method: 'PATCH',
-        headers: sbHeaders(),
-        body: JSON.stringify({ payload: nextPayload })
-      });
-      const idx = remoteStars.findIndex(s => s.dbId === dbId);
-      if (idx !== -1) {
-        remoteStars[idx] = Object.assign({ dbId: dbId }, nextPayload);
-        lastRenderSig = computeSkySig(remoteStars, remoteDeleted);
-        if (activeStarDbId === dbId) renderModalExtras(remoteStars[idx]);
-      }
-    } catch (e) {}
+  // 서버 patch_star는 JSON merge(부분 패치) 방식: 바꿀 키만 보내면 기존 payload에 합쳐진다.
+  function applyStarPayloadLocal(dbId, payload) {
+    const idx = remoteStars.findIndex(s => s.dbId === dbId);
+    if (idx !== -1) {
+      remoteStars[idx] = Object.assign({ dbId: dbId }, payload);
+      lastRenderSig = computeSkySig(remoteStars, remoteDeleted);
+      if (activeStarDbId === dbId) renderModalExtras(remoteStars[idx]);
+    }
   }
 
-  modalLikeBtn.addEventListener('click', () => {
+  async function patchStar(dbId, patch) {
+    if (!dbId) return null;
+    const res = await sbRpc('patch_star', {
+      p_id: dbId,
+      p_room: currentRoom,
+      p_pw: getRoomPw(),
+      p_client_id: getClientId(),
+      p_payload: patch,
+      p_nickname: getProfileNick() || null
+    });
+    if (!res.ok || !res.data || res.data.ok === false) return null;
+    return res.data.payload || null;
+  }
+
+  modalLikeBtn.addEventListener('click', async () => {
     if (!activeStarDbId) return;
     const prof = loadProfile();
     const myNick = prof ? prof.nick : '친구';
     const star = remoteStars.find(s => s.dbId === activeStarDbId);
-    if (star) {
-      const curLikes = Array.isArray(star.likes) ? star.likes.slice() : [];
-      const pos = curLikes.indexOf(myNick);
-      if (pos >= 0) curLikes.splice(pos, 1);
-      else curLikes.push(myNick);
-      star.likes = curLikes;
+    if (!star) return;
+    const curLikes = Array.isArray(star.likes) ? star.likes.slice() : [];
+    const pos = curLikes.indexOf(myNick);
+    if (pos >= 0) curLikes.splice(pos, 1);
+    else curLikes.push(myNick);
+    star.likes = curLikes;
+    renderModalExtras(star);
+    const p = await patchStar(activeStarDbId, { likes: curLikes });
+    if (p) applyStarPayloadLocal(activeStarDbId, p);
+    else {
+      star.likes = pos >= 0 ? (Array.isArray(star.likes) ? star.likes.concat([myNick]) : [myNick]) : curLikes.filter(n => n !== myNick);
       renderModalExtras(star);
+      showToast('공감을 저장하지 못했어요. 다시 시도해 주세요.');
     }
-    patchStarPayload(activeStarDbId, p => {
-      const likes = Array.isArray(p.likes) ? p.likes.slice() : [];
-      const pos = likes.indexOf(myNick);
-      if (pos >= 0) likes.splice(pos, 1);
-      else likes.push(myNick);
-      p.likes = likes;
-      return p;
-    });
   });
 
   async function submitComment() {
@@ -4437,31 +4781,37 @@ html, body {
     const newCm = { author: myNick, authorId: getClientId(), photo: myPhoto, text: txt, ts: Date.now() };
     modalCommentInput.value = '';
     const star = remoteStars.find(s => s.dbId === activeStarDbId);
+    const prevComments = star && Array.isArray(star.comments) ? star.comments.slice() : [];
+    const nextComments = prevComments.concat([newCm]);
     if (star) {
-      star.comments = (Array.isArray(star.comments) ? star.comments : []).concat([newCm]);
+      star.comments = nextComments;
       renderModalExtras(star);
     }
-    await patchStarPayload(activeStarDbId, p => {
-      const comments = Array.isArray(p.comments) ? p.comments.slice() : [];
-      comments.push(newCm);
-      p.comments = comments;
-      return p;
-    });
+    const p = await patchStar(activeStarDbId, { comments: nextComments });
+    if (p) applyStarPayloadLocal(activeStarDbId, p);
+    else {
+      if (star) { star.comments = prevComments; renderModalExtras(star); }
+      modalCommentInput.value = txt;
+      showToast('댓글을 저장하지 못했어요. 다시 시도해 주세요.');
+    }
   }
 
   async function deleteComment(dbId, ts, fallbackIdx) {
     const star = remoteStars.find(s => s.dbId === dbId);
-    if (star && Array.isArray(star.comments)) {
-      const target = star.comments.find((c, i) => ts ? c.ts === ts : i === fallbackIdx);
-      if (!canDeleteComment(target)) return;
-      star.comments = star.comments.filter((c, i) => ts ? c.ts !== ts : i !== fallbackIdx);
+    if (!star || !Array.isArray(star.comments)) return;
+    const target = star.comments.find((c, i) => ts ? c.ts === ts : i === fallbackIdx);
+    if (!canDeleteComment(target)) return;
+    const prevComments = star.comments.slice();
+    const nextComments = star.comments.filter((c, i) => ts ? c.ts !== ts : i !== fallbackIdx);
+    star.comments = nextComments;
+    renderModalExtras(star);
+    const p = await patchStar(dbId, { comments: nextComments });
+    if (p) applyStarPayloadLocal(dbId, p);
+    else {
+      star.comments = prevComments;
       renderModalExtras(star);
+      showToast('댓글을 지우지 못했어요. 다시 시도해 주세요.');
     }
-    await patchStarPayload(dbId, p => {
-      const comments = Array.isArray(p.comments) ? p.comments : [];
-      p.comments = comments.filter((c, i) => ts ? c.ts !== ts : i !== fallbackIdx);
-      return p;
-    });
   }
 
   modalCommentSendBtn.addEventListener('click', submitComment);
@@ -4542,30 +4892,17 @@ html, body {
   }
 
   async function patchDeletedFlag(dbId, shouldDelete) {
-    try {
-      const getRes = await fetch(
-        SB_URL + '/rest/v1/stars?id=eq.' + encodeURIComponent(dbId) + '&select=payload',
-        { headers: sbHeaders() }
-      );
-      if (!getRes.ok) return null;
-      const rows = await getRes.json();
-      if (!rows || !rows[0]) return null;
-      const nextP = Object.assign({}, rows[0].payload || {});
-      if (shouldDelete) {
-        nextP.deletedAt = new Date().toISOString();
-        nextP.deletedBy = getClientId();
-      } else {
-        delete nextP.deletedAt;
-        delete nextP.deletedBy;
-      }
-      const res = await fetch(SB_URL + '/rest/v1/stars?id=eq.' + encodeURIComponent(dbId), {
-        method: 'PATCH',
-        headers: sbHeaders(),
-        body: JSON.stringify({ payload: nextP })
-      });
-      if (!res.ok) return null;
-      return nextP;
-    } catch (e) { return null; }
+    const patch = shouldDelete
+      ? { deletedAt: new Date().toISOString(), deletedBy: getClientId() }
+      : { deletedAt: null, deletedBy: null };
+    const p = await patchStar(dbId, patch);
+    if (!p) return null;
+    if (shouldDelete) {
+      if (!p.deletedAt) return null;
+    } else if (p.deletedAt) {
+      return null;
+    }
+    return p;
   }
 
   async function softDeleteStar(dbId) {
@@ -4618,11 +4955,14 @@ html, body {
     const star = remoteDeleted.find(s => s.dbId === dbId);
     if (!star || !canDeleteStar(star)) return false;
     try {
-      const res = await fetch(SB_URL + '/rest/v1/stars?id=eq.' + encodeURIComponent(dbId), {
-        method: 'DELETE',
-        headers: sbHeaders()
+      const res = await sbRpc('delete_star_forever', {
+        p_id: dbId,
+        p_room: currentRoom,
+        p_pw: getRoomPw(),
+        p_client_id: getClientId(),
+        p_nickname: getProfileNick() || null
       });
-      if (!res.ok) throw new Error('delete failed');
+      if (!res.ok || !res.data || !res.data.deleted) throw new Error('delete failed');
     } catch (e) {
       showToast('소멸시키지 못했어요. 다시 시도해 주세요.');
       return false;
@@ -4768,48 +5108,69 @@ html, body {
       foldStep++;
       renderFoldVisual(foldStep);
     } else {
-      const text = stripInput.value.trim();
-      const attachImage = attachedStarPhoto;
-      const prof = loadProfile();
-      const author = prof ? prof.nick : '친구';
-      const photo = prof && prof.photo ? prof.photo : '';
-      const pos = pickRandomPosition(remoteStars);
-      const ts = Date.now();
-      const size = Math.round((0.72 + Math.random() * (1.38 - 0.72)) * 100) / 100;
-      const item = {
-        date: todayStr,
-        author: author,
-        authorId: getClientId(),
-        photo: photo,
-        color: selectedColor.id,
-        text: text,
-        ts: ts,
-        x: Math.round(pos.x * 10) / 10,
-        y: Math.round(pos.y * 10) / 10,
-        size: size
-      };
-      if (attachImage) item.image = attachImage;
-      justLaunchedTs = ts;
-      remoteStars = remoteStars.concat([item]);
-      stripInput.value = '';
-      autoResizeStrip();
-      closeSheet();
-      renderSky();
-
+      const tapBtn = document.getElementById('foldTapBtn');
+      if (tapBtn.disabled) return;
+      tapBtn.disabled = true;
       try {
-        const res = await fetch(SB_URL + '/rest/v1/stars', {
-          method: 'POST',
-          headers: sbHeaders({ 'Prefer': 'return=representation' }),
-          body: JSON.stringify({ room: currentRoom, payload: item })
-        });
-        if (res.ok) {
-          const inserted = await res.json();
-          if (inserted && inserted[0]) {
-            item.dbId = inserted[0].id;
-            lastRenderSig = computeSkySig(remoteStars, remoteDeleted);
+        const text = stripInput.value.trim();
+        const prof = loadProfile();
+        const author = prof ? prof.nick : '친구';
+        const photo = prof && prof.photo ? prof.photo : '';
+        const pos = pickRandomPosition(remoteStars);
+        const ts = Date.now();
+        const size = Math.round((0.72 + Math.random() * (1.38 - 0.72)) * 100) / 100;
+
+        // 사진은 리사이즈·압축한 JPEG Blob을 star-photos 버킷에 올리고 공개 URL을 저장한다.
+        let imageUrl = '';
+        if (attachedStarBlob || attachedStarPhoto) {
+          const blob = attachedStarBlob || dataUrlToBlob(attachedStarPhoto);
+          try {
+            imageUrl = await uploadStarPhoto(blob);
+          } catch (e) {
+            imageUrl = attachedStarPhoto;
           }
         }
-      } catch (e) {}
+
+        const item = {
+          date: todayStr,
+          author: author,
+          authorId: getClientId(),
+          photo: photo,
+          color: selectedColor.id,
+          text: text,
+          ts: ts,
+          x: Math.round(pos.x * 10) / 10,
+          y: Math.round(pos.y * 10) / 10,
+          size: size
+        };
+        if (imageUrl) item.image = imageUrl;
+        justLaunchedTs = ts;
+        remoteStars = remoteStars.concat([item]);
+        stripInput.value = '';
+        autoResizeStrip();
+        closeSheet();
+        renderSky();
+
+        let created = null;
+        try {
+          const res = await sbRpc('create_star', { p_room: currentRoom, p_pw: getRoomPw(), p_payload: item });
+          if (res.ok && res.data && res.data.id) created = res.data;
+        } catch (e) {}
+        if (created) {
+          item.dbId = created.id;
+          lastRenderSig = computeSkySig(remoteStars, remoteDeleted);
+        } else {
+          remoteStars = remoteStars.filter(s => s !== item);
+          justLaunchedTs = null;
+          lastRenderSig = computeSkySig(remoteStars, remoteDeleted);
+          renderSky();
+          stripInput.value = text;
+          autoResizeStrip();
+          showToast('종이별을 띄우지 못했어요. 다시 시도해 주세요.');
+        }
+      } finally {
+        tapBtn.disabled = false;
+      }
     }
   });
 
@@ -4833,21 +5194,10 @@ html, body {
     titleModalBackdrop.classList.remove('open');
     try {
       if (titleRowId) {
-        await fetch(SB_URL + '/rest/v1/stars?id=eq.' + encodeURIComponent(titleRowId), {
-          method: 'PATCH',
-          headers: sbHeaders(),
-          body: JSON.stringify({ payload: { kind: 'title', title: v } })
-        });
+        await patchStar(titleRowId, { kind: 'title', title: v });
       } else {
-        const res = await fetch(SB_URL + '/rest/v1/stars', {
-          method: 'POST',
-          headers: sbHeaders({ 'Prefer': 'return=representation' }),
-          body: JSON.stringify({ room: currentRoom, payload: { kind: 'title', title: v } })
-        });
-        if (res.ok) {
-          const inserted = await res.json();
-          if (inserted && inserted[0]) titleRowId = inserted[0].id;
-        }
+        const res = await sbRpc('create_star', { p_room: currentRoom, p_pw: getRoomPw(), p_payload: { kind: 'title', title: v } });
+        if (res.ok && res.data && res.data.id) titleRowId = res.data.id;
       }
     } catch (e) {}
   });
@@ -4884,23 +5234,51 @@ html, body {
   function collectRoomParticipants() {
     const map = new Map();
     const ownerId = roomMeta.ownerId || '';
-    const touch = (authorId, author, kind, photo) => {
-      if (!authorId || authorId === ownerId) return;
-      let entry = map.get(authorId);
+    const touch = (key, author, kind, photo) => {
+      if (!key || key === ownerId) return;
+      let entry = map.get(key);
       if (!entry) {
-        entry = { id: authorId, name: author || '친구', photo: photo || '', stars: 0, comments: 0 };
-        map.set(authorId, entry);
+        entry = { id: key, managerKey: key, name: author || '친구', photo: photo || '', stars: 0, comments: 0, isLegacy: false, sawMe: key === getClientId() };
+        map.set(key, entry);
       }
+      if (key === getClientId()) entry.sawMe = true;
       if (author) entry.name = author;
       if (photo) entry.photo = photo;
       if (kind === 'star') entry.stars++;
-      else entry.comments++;
+      else if (kind === 'comment') entry.comments++;
+    };
+    // 1) 방에 들어온 적 있는 친구 (members 접속 기록)
+    const members = roomMeta.members && typeof roomMeta.members === 'object' ? roomMeta.members : {};
+    Object.keys(members).forEach(cid => {
+      const m = members[cid] || {};
+      touch(cid, m.nickname || '', 'member', m.photo || '');
+    });
+    const memberNicks = new Set(Array.from(map.values()).map(e => (e.name || '').trim()).filter(Boolean));
+
+    // 2) 별/댓글 작성자 (구버전: authorId가 없으면 닉네임 키 'legacy:닉네임'으로)
+    const touchAuthor = (authorId, author, kind, photo) => {
+      if (authorId) { touch(authorId, author, kind, photo); return; }
+      const nick = (author || '').trim();
+      if (!nick) return;
+      touch('legacy:' + nick, author, kind, photo);
     };
     remoteStars.concat(remoteDeleted).forEach(s => {
-      touch(s.authorId, s.author, 'star', s.photo);
-      (Array.isArray(s.comments) ? s.comments : []).forEach(cm => touch(cm.authorId, cm.author, 'comment', cm.photo));
+      touchAuthor(s.authorId, s.author, 'star', s.photo);
+      (Array.isArray(s.comments) ? s.comments : []).forEach(cm => touchAuthor(cm.authorId, cm.author, 'comment', cm.photo));
     });
-    return Array.from(map.values());
+
+    const list = [];
+    map.forEach(e => {
+      if (e.id.indexOf('legacy:') === 0) {
+        // 같은 닉네임의 새 버전 참여 기록이 이미 있으면 legacy 항목은 생략
+        if (memberNicks.has((e.name || '').trim())) return;
+        e.isLegacy = true;
+        e.managerKey = 'nick:' + e.id.slice(7);
+      }
+      list.push(e);
+    });
+    list.sort((a, b) => (b.stars + b.comments) - (a.stars + a.comments));
+    return list;
   }
 
   function renderRoomManage() {
@@ -4946,30 +5324,30 @@ html, body {
       const parts = [];
       if (pt.stars) parts.push('종이별 ' + pt.stars);
       if (pt.comments) parts.push('댓글 ' + pt.comments);
-      sub.textContent = parts.join(' · ');
+      sub.textContent = parts.length ? parts.join(' · ') : (pt.sawMe ? '나' : '밤하늘에 들어온 친구');
       text.appendChild(nm);
       text.appendChild(sub);
       info.appendChild(text);
       row.appendChild(info);
 
-      const on = managers.indexOf(pt.id) !== -1;
+      const on = managers.indexOf(pt.managerKey) !== -1;
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'rm-toggle' + (on ? ' on' : '');
       btn.textContent = on ? '권한 있음' : '권한 없음';
       btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-      btn.addEventListener('click', () => toggleManager(pt.id));
+      btn.addEventListener('click', () => toggleManager(pt.managerKey));
       row.appendChild(btn);
       roomMembersList.appendChild(row);
     });
   }
 
-  async function toggleManager(uid) {
+  async function toggleManager(managerKey) {
     if (!isRoomOwner()) return;
     const list = (roomMeta.managers || []).slice();
-    const i = list.indexOf(uid);
+    const i = list.indexOf(managerKey);
     if (i >= 0) list.splice(i, 1);
-    else list.push(uid);
+    else list.push(managerKey);
     const ok = await saveRoomMeta({ managers: list });
     if (ok) {
       renderRoomManage();
@@ -5014,11 +5392,213 @@ html, body {
     showToast(v ? '방 비밀번호를 바꿨어요!' : '방 비밀번호를 해제했어요!');
   });
 
+  /* 밤하늘에 있는 친구 */
+  const friendsBackdrop = document.getElementById('friendsModalBackdrop');
+  const friendsList = document.getElementById('friendsList');
+  const ONLINE_WINDOW_MS = 60 * 1000;
+
+  function getFriendsList() {
+    const ownerId = roomMeta.ownerId || '';
+    const myId = getClientId();
+    const members = roomMeta.members && typeof roomMeta.members === 'object' ? roomMeta.members : {};
+    const list = Object.keys(members).map(cid => {
+      const m = members[cid] || {};
+      const t = Date.parse(m.lastSeen || '');
+      return {
+        id: cid,
+        nickname: (m.nickname || '친구').trim() || '친구',
+        photo: m.photo || '',
+        lastSeenMs: isNaN(t) ? 0 : t,
+        isOwner: !!ownerId && cid === ownerId,
+        isMe: cid === myId
+      };
+    });
+    list.sort((a, b) => {
+      const now = Date.now();
+      const ao = (now - a.lastSeenMs) <= ONLINE_WINDOW_MS ? 0 : 1;
+      const bo = (now - b.lastSeenMs) <= ONLINE_WINDOW_MS ? 0 : 1;
+      if (ao !== bo) return ao - bo;
+      if (a.isOwner !== b.isOwner) return a.isOwner ? -1 : 1;
+      return b.lastSeenMs - a.lastSeenMs;
+    });
+    return list;
+  }
+
+  function formatLastSeen(ms) {
+    if (!ms) return '언젠가';
+    const diff = Math.max(0, Date.now() - ms);
+    const min = Math.floor(diff / 60000);
+    if (min < 1) return '방금 전';
+    if (min < 60) return min + '분 전';
+    const hr = Math.floor(min / 60);
+    if (hr < 24) return hr + '시간 전';
+    const day = Math.floor(hr / 24);
+    if (day < 30) return day + '일 전';
+    return '오래 전';
+  }
+
+  function renderFriendsModal() {
+    friendsList.innerHTML = '';
+    const list = getFriendsList();
+    if (!list.length) {
+      const empty = document.createElement('div');
+      empty.className = 'friends-empty';
+      empty.textContent = '아직 밤하늘에 들어온 친구 기록이 없어요.';
+      friendsList.appendChild(empty);
+      return;
+    }
+    const now = Date.now();
+    list.forEach(f => {
+      const online = f.lastSeenMs > 0 && (now - f.lastSeenMs) <= ONLINE_WINDOW_MS;
+      const row = document.createElement('div');
+      row.className = 'friend-row' + (online ? ' is-online' : '');
+      row.dataset.friendId = f.id;
+
+      let av;
+      if (f.photo) {
+        av = document.createElement('img');
+        av.className = 'friend-avatar';
+        av.src = f.photo;
+        av.alt = '';
+      } else {
+        av = document.createElement('span');
+        av.className = 'friend-avatar';
+        av.textContent = (f.nickname || '?').trim().charAt(0) || '?';
+      }
+      row.appendChild(av);
+
+      const info = document.createElement('div');
+      info.className = 'friend-info';
+      const nameRow = document.createElement('div');
+      nameRow.className = 'friend-name-row';
+      const nm = document.createElement('span');
+      nm.className = 'friend-name';
+      nm.textContent = f.nickname + (f.isMe ? ' (나)' : '');
+      nameRow.appendChild(nm);
+      if (f.isOwner) nameRow.appendChild(createOwnerBadge());
+      info.appendChild(nameRow);
+      const sub = document.createElement('span');
+      sub.className = 'friend-sub';
+      sub.textContent = online ? '지금 밤하늘에 접속해 있어요' : formatLastSeen(f.lastSeenMs) + ' 들어왔어요';
+      info.appendChild(sub);
+      row.appendChild(info);
+
+      if (online) {
+        const pill = document.createElement('span');
+        pill.className = 'online-pill';
+        const dot = document.createElement('span');
+        dot.className = 'online-dot';
+        dot.setAttribute('aria-hidden', 'true');
+        pill.appendChild(dot);
+        pill.appendChild(document.createTextNode('지금 접속 중'));
+        row.appendChild(pill);
+      }
+      friendsList.appendChild(row);
+    });
+  }
+
+  function updateFriendsOnlineBadge() {
+    const badge = document.getElementById('friendsOnlineBadge');
+    if (!badge) return;
+    const now = Date.now();
+    const n = getFriendsList().filter(f => f.lastSeenMs > 0 && (now - f.lastSeenMs) <= ONLINE_WINDOW_MS).length;
+    badge.textContent = String(n);
+    badge.classList.toggle('hidden', n === 0);
+  }
+
+  function onMembersChanged() {
+    updateFriendsOnlineBadge();
+    if (friendsBackdrop && friendsBackdrop.classList.contains('open')) renderFriendsModal();
+    if (roomManageBackdrop.classList.contains('open')) renderRoomManage();
+  }
+
+  document.getElementById('friendsBtn').addEventListener('click', () => {
+    closeTopMenu();
+    renderFriendsModal();
+    friendsBackdrop.classList.add('open');
+  });
+  document.getElementById('friendsModalCloseBtn').addEventListener('click', () => friendsBackdrop.classList.remove('open'));
+  document.getElementById('friendsModalDoneBtn').addEventListener('click', () => friendsBackdrop.classList.remove('open'));
+  friendsBackdrop.addEventListener('click', e => { if (e.target === friendsBackdrop) friendsBackdrop.classList.remove('open'); });
+  setInterval(() => {
+    if (friendsBackdrop.classList.contains('open')) renderFriendsModal();
+    updateFriendsOnlineBadge();
+  }, 10000);
+
+  /* 버그 제보 · 아이디어 */
+  const feedbackBackdrop = document.getElementById('feedbackModalBackdrop');
+  const feedbackKindRow = document.getElementById('feedbackKindRow');
+  const feedbackMessage = document.getElementById('feedbackMessage');
+  const feedbackHint = document.getElementById('feedbackHint');
+  const feedbackSendBtn = document.getElementById('feedbackSendBtn');
+  let feedbackKind = 'bug';
+
+  function setFeedbackKind(kind) {
+    feedbackKind = kind === 'idea' ? 'idea' : 'bug';
+    feedbackKindRow.querySelectorAll('.fb-kind-chip').forEach(btn => {
+      const active = btn.dataset.kind === feedbackKind;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-checked', active ? 'true' : 'false');
+    });
+  }
+  function setFeedbackHint(msg, isError) {
+    feedbackHint.textContent = msg || '';
+    feedbackHint.classList.toggle('error', !!isError);
+  }
+  function openFeedbackModal() {
+    closeTopMenu();
+    setFeedbackKind('bug');
+    feedbackMessage.value = '';
+    setFeedbackHint('');
+    feedbackBackdrop.classList.add('open');
+    setTimeout(() => feedbackMessage.focus(), 60);
+  }
+  function closeFeedbackModal() {
+    feedbackBackdrop.classList.remove('open');
+  }
+  document.getElementById('feedbackBtn').addEventListener('click', openFeedbackModal);
+  document.getElementById('feedbackCloseBtn').addEventListener('click', closeFeedbackModal);
+  document.getElementById('feedbackCancelBtn').addEventListener('click', closeFeedbackModal);
+  feedbackBackdrop.addEventListener('click', e => { if (e.target === feedbackBackdrop) closeFeedbackModal(); });
+  feedbackKindRow.querySelectorAll('.fb-kind-chip').forEach(btn => {
+    btn.addEventListener('click', () => setFeedbackKind(btn.dataset.kind));
+  });
+  feedbackMessage.addEventListener('input', () => { if (feedbackHint.textContent) setFeedbackHint(''); });
+  async function sendFeedback() {
+    const msg = feedbackMessage.value.trim();
+    if (!msg) { setFeedbackHint('내용을 입력해 주세요.', true); feedbackMessage.focus(); return; }
+    if (feedbackSendBtn.disabled) return;
+    feedbackSendBtn.disabled = true;
+    setFeedbackHint('');
+    let ok = false;
+    try {
+      const res = await fetch(SB_URL + '/rest/v1/feedback', {
+        method: 'POST',
+        headers: sbHeaders({ 'Prefer': 'return=minimal' }),
+        body: JSON.stringify({
+          kind: feedbackKind,
+          message: msg,
+          nickname: getProfileNick() || null,
+          room: currentRoom || null,
+          client_id: getClientId()
+        })
+      });
+      ok = res.ok;
+    } catch (e) { ok = false; }
+    feedbackSendBtn.disabled = false;
+    if (!ok) { setFeedbackHint('전송하지 못했어요. 잠시 후 다시 시도해 주세요.', true); return; }
+    closeFeedbackModal();
+    showToast('소중한 의견 고마워요! 빠르게 확인해 볼게요.');
+  }
+  feedbackSendBtn.addEventListener('click', sendFeedback);
+
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
     if (colorPickerBackdrop.classList.contains('open')) closeColorPicker();
     else if (destroyConfirmBackdrop.classList.contains('open')) closeDestroyConfirm();
     else if (deletedBackdrop.classList.contains('open')) closeDeletedModal();
+    else if (feedbackBackdrop.classList.contains('open')) closeFeedbackModal();
+    else if (friendsBackdrop.classList.contains('open')) friendsBackdrop.classList.remove('open');
     else if (roomManageBackdrop.classList.contains('open')) closeRoomManage();
   });
 
@@ -5034,13 +5614,13 @@ html, body {
   const savedProf = loadProfile();
   (async function initApp() {
     if (savedProf && savedProf.nick) {
-      if (currentRoom && currentRoom !== 'main') {
+      if (currentRoom) {
         try {
           const info = await fetchRoomInfo(currentRoom);
-          const cachedPw = localStorage.getItem('sky_room_pw_' + currentRoom) || '';
-          if (info.exists && info.pw && cachedPw !== info.pw) {
+          const cachedPw = getRoomPw(currentRoom);
+          if (info.exists && info.hasPw && !cachedPw) {
             showOnboard(savedProf);
-            roomStatusMsg.textContent = '비밀번호가 설정된 방입니다. 비밀번호를 입력해 주세요.';
+            roomStatusMsg.textContent = '비밀번호가 설정된 밤하늘입니다. 비밀번호를 입력해 주세요.';
             roomStatusMsg.className = 'room-status-msg in-use';
             return;
           }
