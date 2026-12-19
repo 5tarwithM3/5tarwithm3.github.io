@@ -3949,7 +3949,7 @@ html, body {
 
   // ── 파노라마 별똥별(유성) 랜덤 발사 ──
   // 섹터 경계에서 잘리지 않도록 #skyScrollContent 전체 폭을 덮는 한 레이어(.sky-panorama-meteors)에
-  // JS 타이머로 30~45초 간격마다 유성을 쏜다(페이지를 열면 약 1.8~2.5초 뒤 첫 별똥별이 한 번 지나간다).
+  // JS 타이머로 20~25초 간격마다 유성을 쏜다(페이지를 열면 약 1.8~2.5초 뒤 첫 별똥별이 한 번 지나간다).
   // 대부분 1개(단독)가 조용히 지나가고, 가끔 2~3개가 0.4~0.7초 간격으로 연달아 떨어지며
   // 위치·각도·길이·비행시간도 매번 랜덤으로 바뀐다.
   // 360° 루프를 위해 같은 궤적을 실제 구간(+P)과 앞/뒤 복제 버퍼(±W) 위치에 함께 만든다.
@@ -4041,7 +4041,7 @@ html, body {
     clearTimeout(meteorScheduleTimer);
     meteorScheduleTimer = null;
     if (meteorReducedMq && meteorReducedMq.matches) return;
-    const waitMs = first ? meteorRand(1800, 2500) : meteorRand(30000, 45000);
+    const waitMs = first ? meteorRand(1800, 2500) : meteorRand(20000, 25000);
     meteorScheduleTimer = setTimeout(() => {
       launchSkyMeteorBurst();
       scheduleNextMeteorBurst(false);
