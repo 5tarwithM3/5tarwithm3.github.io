@@ -94,11 +94,14 @@ html, body {
   min-height: 100%;
   width: calc(var(--sky-panels, 6) * var(--sky-panel-w, 100vw));
   background: var(--sky-base);
+  overflow: hidden;
 }
 
 .sky-bands {
   position: absolute;
   inset: 0;
+  z-index: 0;
+  isolation: isolate;
 }
 
 .sky-panorama-constellations {
@@ -116,90 +119,40 @@ html, body {
   position: absolute;
   top: 0;
   bottom: 0;
-  overflow: hidden;
 }
 
-/* Left/right edge fades to the shared base colour so panel seams are invisible */
-.sky-band::before,
-.sky-band::after {
-  content: '';
+/*
+  Each sector's astrophotography layer bleeds 16% of a panel into its neighbours on both sides.
+  The layer stays fully opaque for the first ~76% of its width and then fades 1 → 0 across the shared
+  32% overlap. Because the next sector sits on a lower stacking layer and is fully opaque underneath,
+  the two skies cross-fade directly into each other (next image shows through as this one fades)
+  with no dark gap or base-colour band at any seam — 1 ↔ 2 ↔ 3 ↔ 4 ↔ 1 reads as one continuous sky.
+*/
+.sky-band-bg {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 22%;
-  z-index: 2;
+  left: -16%;
+  right: -16%;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
   pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 75.8%, rgba(0, 0, 0, 0) 100%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 75.8%, rgba(0, 0, 0, 0) 100%);
 }
-.sky-band::before {
-  left: 0;
-  background: linear-gradient(90deg, var(--sky-base) 0%, rgba(8, 11, 26, 0.72) 32%, rgba(8, 11, 26, 0) 100%);
-}
-.sky-band::after {
-  right: 0;
-  background: linear-gradient(270deg, var(--sky-base) 0%, rgba(8, 11, 26, 0.72) 32%, rgba(8, 11, 26, 0) 100%);
-}
+/* Panel 1 — real Milky Way night-sky.png */
+.sky-band-palette-milky .sky-band-bg { background-image: url("night-sky.png"); }
+/* Panel 2 — violet & rose astrophotography nebula */
+.sky-band-palette-nebula .sky-band-bg { background-image: url("sky-nebula.webp"); }
+/* Panel 3 — teal & emerald deep-space aurora nebula */
+.sky-band-palette-aurora .sky-band-bg { background-image: url("sky-aurora.webp"); }
+/* Panel 4 — golden star clouds with a photorealistic ringed Saturn */
+.sky-band-palette-dawn .sky-band-bg { background-image: url("sky-dawn-saturn.webp"); }
 
-/* Panel 1 — Milky Way (existing night-sky.png), right edge fades out */
-.sky-band-palette-milky {
-  background: var(--sky-base) url("night-sky.png") center / cover no-repeat;
-}
-
-/* Panel 2 — soft violet & pink nebula */
-.sky-band-palette-nebula {
-  background:
-    radial-gradient(ellipse 88% 56% at 24% 36%, rgba(147, 88, 232, 0.46) 0%, rgba(147, 88, 232, 0.18) 38%, rgba(8, 11, 26, 0) 72%),
-    radial-gradient(ellipse 80% 50% at 78% 52%, rgba(244, 114, 182, 0.34) 0%, rgba(244, 114, 182, 0.12) 40%, rgba(8, 11, 26, 0) 72%),
-    radial-gradient(ellipse 70% 42% at 52% 70%, rgba(99, 102, 241, 0.30) 0%, rgba(99, 102, 241, 0.10) 45%, rgba(8, 11, 26, 0) 75%),
-    radial-gradient(ellipse 58% 34% at 42% 14%, rgba(192, 132, 252, 0.20) 0%, rgba(8, 11, 26, 0) 70%),
-    var(--sky-base);
-}
-
-/* Panel 3 — teal & emerald aurora in deep space */
-.sky-band-palette-aurora {
-  background:
-    linear-gradient(118deg, rgba(8, 11, 26, 0) 16%, rgba(45, 212, 191, 0.20) 32%, rgba(52, 211, 153, 0.28) 43%, rgba(45, 212, 191, 0.08) 52%, rgba(8, 11, 26, 0) 66%),
-    linear-gradient(64deg, rgba(8, 11, 26, 0) 38%, rgba(110, 231, 183, 0.12) 50%, rgba(8, 11, 26, 0) 62%),
-    radial-gradient(ellipse 85% 55% at 32% 32%, rgba(20, 184, 166, 0.32) 0%, rgba(20, 184, 166, 0.12) 42%, rgba(8, 11, 26, 0) 74%),
-    radial-gradient(ellipse 75% 48% at 74% 58%, rgba(56, 189, 248, 0.24) 0%, rgba(56, 189, 248, 0.08) 42%, rgba(8, 11, 26, 0) 74%),
-    radial-gradient(ellipse 60% 40% at 15% 72%, rgba(16, 185, 129, 0.20) 0%, rgba(8, 11, 26, 0) 70%),
-    var(--sky-base);
-}
-
-/* Panel 4 — warm golden & sunset star-cloud dawn */
-.sky-band-palette-dawn {
-  background:
-    radial-gradient(ellipse 88% 58% at 68% 40%, rgba(251, 191, 36, 0.34) 0%, rgba(251, 191, 36, 0.14) 40%, rgba(8, 11, 26, 0) 74%),
-    radial-gradient(ellipse 78% 52% at 24% 62%, rgba(251, 113, 133, 0.26) 0%, rgba(251, 113, 133, 0.10) 42%, rgba(8, 11, 26, 0) 74%),
-    radial-gradient(ellipse 70% 45% at 50% 82%, rgba(253, 186, 116, 0.22) 0%, rgba(253, 186, 116, 0.08) 45%, rgba(8, 11, 26, 0) 76%),
-    radial-gradient(ellipse 55% 35% at 36% 18%, rgba(255, 220, 150, 0.16) 0%, rgba(8, 11, 26, 0) 70%),
-    var(--sky-base);
-}
-
-/* Saturn illustration floating in the dawn universe (decorative, never blocks stars) */
-.sky-saturn {
-  position: absolute;
-  right: 8%;
-  top: 23%;
-  width: clamp(96px, 34%, 190px);
-  aspect-ratio: 240 / 200;
-  z-index: 1;
-  pointer-events: none;
-  opacity: 0.74;
-  filter: drop-shadow(0 0 18px rgba(255, 205, 130, 0.32));
-  animation: saturnFloat 9s ease-in-out infinite;
-}
-.sky-saturn svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-@keyframes saturnFloat {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .sky-saturn { animation: none; }
+/* Portrait phones crop the photo to the panel centre — nudge the dawn panel so Saturn sits in view */
+@media (max-width: 640px) {
+  .sky-band-palette-dawn .sky-band-bg { background-position: 71% center; }
 }
 
 /* Onboarding Profile Screen */
@@ -2927,8 +2880,8 @@ html, body {
     <div class="credits-list">
       <div class="credits-row">
         <span class="credits-label">밤하늘 배경 사진</span>
-        <span>AI 생성 은하수 밤하늘 일러스트 (Pickle AI, night-sky.png)</span>
-        <span class="credits-sub">보라 성운 · 청록 오로라 · 금빛 새벽 우주 레이어 : 5tarwithMe CSS/SVG 디자인</span>
+        <span>AI 생성 우주 밤하늘 일러스트 4종 (Pickle AI)</span>
+        <span class="credits-sub">은하수 · 보라 성운 · 청록 오로라 · 금빛 토성 우주 — 천체사진 스타일 4종 파노라마</span>
       </div>
       <div class="credits-row">
         <span class="credits-label">사용 폰트</span>
@@ -3808,49 +3761,6 @@ html, body {
     return ['nebula', 'aurora', 'dawn'][(n - 2) % 3];
   }
 
-  function saturnSvgMarkup(uid) {
-    const bodyId = 'satBody' + uid, ringId = 'satRing' + uid, glowId = 'satGlow' + uid, clipId = 'satClip' + uid, frontId = 'satFront' + uid;
-    return `<svg viewBox="0 0 240 200" aria-hidden="true" focusable="false">
-      <defs>
-        <radialGradient id="${glowId}" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="#FFD79A" stop-opacity="0.34"/>
-          <stop offset="55%" stop-color="#FFB86B" stop-opacity="0.12"/>
-          <stop offset="100%" stop-color="#FFB86B" stop-opacity="0"/>
-        </radialGradient>
-        <radialGradient id="${bodyId}" cx="36%" cy="30%" r="78%">
-          <stop offset="0%" stop-color="#FFF2D2"/>
-          <stop offset="34%" stop-color="#F6D08E"/>
-          <stop offset="68%" stop-color="#D3975B"/>
-          <stop offset="100%" stop-color="#7E5348"/>
-        </radialGradient>
-        <linearGradient id="${ringId}" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="#FFE2A8" stop-opacity="0.25"/>
-          <stop offset="28%" stop-color="#FFEBC2" stop-opacity="0.9"/>
-          <stop offset="55%" stop-color="#F5C87F" stop-opacity="0.85"/>
-          <stop offset="80%" stop-color="#E7A96A" stop-opacity="0.55"/>
-          <stop offset="100%" stop-color="#FFE2A8" stop-opacity="0.2"/>
-        </linearGradient>
-        <clipPath id="${clipId}"><circle cx="120" cy="100" r="46"/></clipPath>
-        <clipPath id="${frontId}"><rect x="-20" y="100" width="280" height="120"/></clipPath>
-      </defs>
-      <circle cx="120" cy="100" r="92" fill="url(#${glowId})"/>
-      <g transform="rotate(-18 120 100)">
-        <ellipse cx="120" cy="100" rx="104" ry="30" fill="none" stroke="url(#${ringId})" stroke-width="2" opacity="0.38"/>
-        <ellipse cx="120" cy="100" rx="95" ry="25" fill="none" stroke="url(#${ringId})" stroke-width="9" opacity="0.78"/>
-        <circle cx="120" cy="100" r="46" fill="url(#${bodyId})"/>
-        <g clip-path="url(#${clipId})">
-          <path d="M70 84 Q120 74 170 84" fill="none" stroke="#FFF6DC" stroke-width="5" opacity="0.28"/>
-          <path d="M72 102 Q120 94 168 102" fill="none" stroke="#8A5A44" stroke-width="4" opacity="0.18"/>
-          <path d="M78 120 Q120 114 162 120" fill="none" stroke="#FFE9BE" stroke-width="4" opacity="0.20"/>
-        </g>
-        <g clip-path="url(#${frontId})">
-          <ellipse cx="120" cy="100" r="95" ry="25" fill="none" stroke="url(#${ringId})" stroke-width="9" opacity="0.9"/>
-        </g>
-        <path d="M93 79 Q108 64 129 64" fill="none" stroke="#FFF7E4" stroke-width="4" stroke-linecap="round" opacity="0.35"/>
-      </g>
-    </svg>`;
-  }
-
   const SKY_CONSTELLATION_META = [
     { cls: 'constellation-big-dipper', w: 262, h: 152, mnx: 58, mny: 28 },
     { cls: 'constellation-cassiopeia', w: 228, h: 58, mnx: 0, mny: 12 },
@@ -4007,6 +3917,13 @@ html, body {
       panelEl.dataset.copy = slot.copy;
       panelEl.style.left = (slotIdx / slotCount * 100).toFixed(4) + '%';
       panelEl.style.width = (100 / slotCount).toFixed(4) + '%';
+      // 이전 슬롯이 위에 겹쳐 페이드아웃하므로, 슬롯 순서대로 쌓임을 내림차순으로 둔다 (클론 경계 포함 크로스페이드)
+      panelEl.style.zIndex = String(slotCount - slotIdx);
+
+      const bgLayer = document.createElement('div');
+      bgLayer.className = 'sky-band-bg';
+      bgLayer.setAttribute('aria-hidden', 'true');
+      panelEl.appendChild(bgLayer);
 
       const amb = document.createElement('div');
       amb.className = 'sky-band-ambient sky-ambient';
@@ -4032,13 +3949,6 @@ html, body {
       });
       amb.appendChild(shoot);
       panelEl.appendChild(amb);
-      if (palette === 'dawn') {
-        const saturn = document.createElement('div');
-        saturn.className = 'sky-saturn';
-        saturn.setAttribute('aria-hidden', 'true');
-        saturn.innerHTML = saturnSvgMarkup(slotIdx);
-        panelEl.appendChild(saturn);
-      }
       skyBandsEl.appendChild(panelEl);
     });
   }
