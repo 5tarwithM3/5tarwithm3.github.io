@@ -1902,6 +1902,160 @@ html, body {
   color: var(--text-sub);
   line-height: 1.5;
 }
+
+/* 소멸 직전 별 */
+.menu-count-badge {
+  margin-left: auto;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: #FFFFFF;
+  font-family: 'Gellyroll', 'Pretendard', sans-serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.deleted-modal {
+  max-width: 360px;
+  max-height: 84vh;
+  overflow-y: auto;
+}
+.deleted-desc {
+  margin: -4px 0 12px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-sub);
+}
+.deleted-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.deleted-empty {
+  padding: 22px 10px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.07);
+  font-size: 12.5px;
+  text-align: center;
+  color: var(--text-sub);
+  line-height: 1.5;
+}
+.deleted-card {
+  border-radius: 16px;
+  padding: 11px 12px 12px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.deleted-card-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.82);
+}
+.deleted-color-dot {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  flex-shrink: 0;
+}
+.deleted-author {
+  font-weight: 700;
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.deleted-date {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-size: 10.5px;
+  color: var(--text-sub);
+}
+.deleted-photo {
+  display: block;
+  width: 100%;
+  max-height: 140px;
+  object-fit: cover;
+  border-radius: 11px;
+  background: rgba(15, 23, 42, 0.2);
+}
+.deleted-body {
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.94);
+  white-space: pre-wrap;
+  word-break: break-word;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.deleted-body.is-photo-only {
+  font-size: 11.5px;
+  color: var(--text-sub);
+  -webkit-line-clamp: 1;
+}
+.deleted-expiry {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #FDE047;
+  opacity: 0.95;
+  letter-spacing: 0.1px;
+}
+.deleted-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 1px;
+}
+.deleted-restore-btn,
+.deleted-destroy-btn {
+  flex: 1;
+  min-height: 38px;
+  border-radius: 11px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.deleted-restore-btn {
+  border: none;
+  background: var(--accent-btn);
+  color: #FFFFFF;
+}
+.deleted-destroy-btn {
+  border: 1px solid rgba(248, 113, 113, 0.55);
+  background: rgba(185, 28, 28, 0.24);
+  color: #FECACA;
+}
+.deleted-restore-btn:active,
+.deleted-destroy-btn:active { opacity: 0.72; }
+.confirm-backdrop { z-index: 62; }
+.destroy-confirm-modal h3 { margin: 0 0 8px; }
+.destroy-confirm-desc {
+  margin: 0 0 14px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-sub);
+}
+.destroy-confirm-btn { background: #B91C1C; }
+.destroy-confirm-btn:disabled { opacity: 0.6; }
 </style>
 </head>
 <body>
@@ -1946,6 +2100,7 @@ html, body {
         <button class="top-menu-item" id="creditsBtn" type="button" role="menuitem"><span class="menu-item-icon" aria-hidden="true">✧</span><span>크레딧</span></button>
         <button class="top-menu-item" id="noticeBtn" type="button" role="menuitem"><span class="menu-item-icon" aria-hidden="true">◈</span><span>공지</span></button>
         <button class="top-menu-item" id="guideBtn" type="button" role="menuitem"><span class="menu-item-icon" aria-hidden="true">?</span><span>사용 방법</span></button>
+        <button class="top-menu-item" id="deletedStarsBtn" type="button" role="menuitem"><span class="menu-item-icon" aria-hidden="true">✩</span><span>소멸 직전 별</span><span class="menu-count-badge hidden" id="deletedStarsBadge">0</span></button>
         <div class="top-menu-divider" role="separator"></div>
         <button class="top-menu-item hidden" id="roomManageBtn" type="button" role="menuitem"><span class="menu-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.9 19.3a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.7 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9.1a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.08a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.56 1.03z"/></svg></span><span>방 관리</span></button>
         <button class="top-menu-item" id="shareRoomBtn" type="button" role="menuitem"><span class="menu-item-icon" aria-hidden="true">↗</span><span>링크 공유</span></button>
@@ -2087,6 +2242,28 @@ html, body {
       <div class="rm-members" id="roomMembersList"></div>
     </div>
     <button class="title-cancel-btn" id="roomManageDoneBtn" type="button" style="width:100%;">닫기</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="deletedModalBackdrop">
+  <div class="title-modal deleted-modal" role="dialog" aria-modal="true" aria-labelledby="deletedModalTitle">
+    <div class="rm-head">
+      <h3 id="deletedModalTitle">소멸 직전 별</h3>
+      <button class="sheet-close" id="deletedModalCloseBtn" type="button" aria-label="닫기">✕</button>
+    </div>
+    <p class="deleted-desc">지운 종이별은 7일 동안 여기에 보관돼요. 다시 복구하거나 완전히 소멸시킬 수 있어요.</p>
+    <div class="deleted-list" id="deletedList"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop confirm-backdrop" id="destroyConfirmBackdrop">
+  <div class="title-modal destroy-confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="destroyConfirmTitle">
+    <h3 id="destroyConfirmTitle">종이별을 완전히 소멸시킬까?</h3>
+    <p class="destroy-confirm-desc" id="destroyConfirmDesc"></p>
+    <div class="title-btn-row">
+      <button class="title-cancel-btn" id="destroyCancelBtn" type="button">취소</button>
+      <button class="title-save-btn destroy-confirm-btn" id="destroyConfirmBtn" type="button">소멸시키기</button>
+    </div>
   </div>
 </div>
 
@@ -2379,6 +2556,39 @@ html, body {
             <text x="150" y="257" font-size="11" fill="rgba(226,232,255,0.85)" text-anchor="middle">달 수 있어요</text>
           </svg>
         </section>
+        <section class="guide-card" aria-label="5번 카드: 소멸 직전 별">
+          <svg class="guide-svg" viewBox="0 0 300 350" role="img" aria-label="소멸 직전 별 안내: 이 별을 지우면 소멸 직전 별에 7일 동안 보관되고 복구하거나 소멸시킬 수 있음">
+            <defs>
+              <linearGradient id="guideDeleted5" x1="0" y1="0" x2="0.6" y2="1">
+                <stop offset="0%" stop-color="#22326F"/>
+                <stop offset="100%" stop-color="#0B1234"/>
+              </linearGradient>
+            </defs>
+            <text x="150" y="24" font-size="14" fill="#FFFFFF" text-anchor="middle">이 별 지우기 → 소멸 직전 별</text>
+            <line x1="150" y1="32" x2="150" y2="56" stroke="rgba(255,255,255,0.85)" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="150" cy="60" r="2.6" fill="#FFFFFF"/>
+            <rect x="34" y="64" width="232" height="212" rx="22" fill="url(#guideDeleted5)" stroke="rgba(255,255,255,0.55)" stroke-width="1.5"/>
+            <text x="50" y="89" font-size="13" fill="#FFFFFF">소멸 직전 별</text>
+            <rect x="232" y="73" width="21" height="21" rx="7" fill="rgba(255,255,255,0.10)" stroke="rgba(255,255,255,0.65)" stroke-width="1"/>
+            <line x1="239" y1="80" x2="246" y2="87" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round"/>
+            <line x1="246" y1="80" x2="239" y2="87" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round"/>
+            <text x="50" y="104" font-size="7.8" fill="rgba(226,232,255,0.72)">지운 종이별이 여기에 보관돼요</text>
+            <rect x="46" y="112" width="208" height="98" rx="12" fill="rgba(255,255,255,0.10)" stroke="rgba(255,255,255,0.32)" stroke-width="1"/>
+            <circle cx="60" cy="129" r="4.6" fill="#FCE8B4" stroke="#FFFFFF" stroke-width="1"/>
+            <text x="69" y="132" font-size="8.6" fill="#FFFFFF">친구</text>
+            <text x="244" y="132" font-size="7.4" fill="rgba(226,232,255,0.7)" text-anchor="end">✦ 12.19</text>
+            <text x="59" y="149" font-size="8.4" fill="rgba(255,255,255,0.92)">오늘의 한 줄 종이별...</text>
+            <text x="59" y="163" font-size="7.8" fill="#FDE047">◷ 6일 후 소멸</text>
+            <rect x="56" y="174" width="90" height="24" rx="12" fill="#4B659B" stroke="rgba(255,255,255,0.4)" stroke-width="0.8"/>
+            <text x="101" y="189.5" font-size="8.6" fill="#FFFFFF" text-anchor="middle">복구하기</text>
+            <rect x="154" y="174" width="90" height="24" rx="12" fill="rgba(185,28,28,0.34)" stroke="#F87171" stroke-width="0.8"/>
+            <text x="199" y="189.5" font-size="8.6" fill="#FECACA" text-anchor="middle">소멸시키기</text>
+            <text x="150" y="240" font-size="11" fill="rgba(226,232,255,0.88)" text-anchor="middle">복구하면 밤하늘로 다시 돌아와요</text>
+            <text x="150" y="258" font-size="11" fill="rgba(226,232,255,0.88)" text-anchor="middle">소멸시키면 되돌릴 수 없어요</text>
+            <text x="150" y="302" font-size="15" fill="#FFFFFF" text-anchor="middle">7일 동안 보관</text>
+            <text x="150" y="324" font-size="10" fill="rgba(226,232,255,0.85)" text-anchor="middle">7일이 지나면 저절로 완전히 소멸해요</text>
+          </svg>
+        </section>
       </div>
     </div>
     <div class="guide-dots" id="guideDots" aria-label="사용방법 카드">
@@ -2386,6 +2596,7 @@ html, body {
       <button class="guide-dot" type="button" aria-label="2번 카드"></button>
       <button class="guide-dot" type="button" aria-label="3번 카드"></button>
       <button class="guide-dot" type="button" aria-label="4번 카드"></button>
+      <button class="guide-dot" type="button" aria-label="5번 카드"></button>
     </div>
     <div class="guide-nav">
       <button class="guide-nav-btn" id="guidePrevBtn" type="button" disabled>이전</button>
@@ -2571,6 +2782,7 @@ html, body {
   let activeStarDbId = null;
   let justLaunchedTs = null;
   let remoteStars = [];
+  let remoteDeleted = [];
   let titleRowId = null;
   let lastRenderSig = '';
   let roomMeta = { id: null, ownerId: '', managers: [], pw: '' };
@@ -2782,6 +2994,60 @@ html, body {
     return !!(prof && prof.nick && cm.author === prof.nick);
   }
 
+  const DELETED_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+  const purgeInFlight = new Set();
+
+  function parseDeletedAtMs(star) {
+    if (!star || !star.deletedAt) return NaN;
+    const t = Date.parse(star.deletedAt);
+    return isNaN(t) ? NaN : t;
+  }
+
+  function deletedExpiryText(star) {
+    const t = parseDeletedAtMs(star);
+    if (isNaN(t)) return '';
+    const left = t + DELETED_TTL_MS - Date.now();
+    if (left <= 0) return '곧 소멸';
+    const days = left / (24 * 60 * 60 * 1000);
+    if (days <= 1) return '오늘 소멸';
+    return Math.ceil(days) + '일 후 소멸';
+  }
+
+  function computeSkySig(stars, deleted) {
+    return JSON.stringify([
+      (stars || []).map(s => [
+        s.dbId || s.ts,
+        (s.likes || []).length,
+        (s.comments || []).length,
+        s.image ? 1 : 0,
+        getStarScale(s),
+        s.color || '',
+        s.authorId || ''
+      ]),
+      (deleted || []).map(s => [
+        s.dbId || s.ts,
+        s.deletedAt || '',
+        (s.likes || []).length,
+        (s.comments || []).length
+      ])
+    ]);
+  }
+
+  function getVisibleDeletedStars() {
+    return remoteDeleted
+      .filter(s => canDeleteStar(s))
+      .slice()
+      .sort((a, b) => (parseDeletedAtMs(b) || 0) - (parseDeletedAtMs(a) || 0));
+  }
+
+  function updateDeletedBadge() {
+    const badge = document.getElementById('deletedStarsBadge');
+    if (!badge) return;
+    const n = getVisibleDeletedStars().length;
+    badge.textContent = String(n);
+    badge.classList.toggle('hidden', n === 0);
+  }
+
   function renderMenuProfile(profile) {
     menuProfileAvatar.innerHTML = '';
     if (profile && profile.photo) {
@@ -2902,11 +3168,13 @@ html, body {
     showMain(prof);
     if (roomChanged) {
       remoteStars = [];
+      remoteDeleted = [];
       titleRowId = null;
       lastRenderSig = '';
       roomMeta = { id: null, ownerId: '', managers: [], pw: '' };
       lastOwnerClaimAt = 0;
       updateRoomMetaUI();
+      updateDeletedBadge();
       skyTitleText.textContent = DEFAULT_TITLE;
       renderSky();
     }
@@ -3417,7 +3685,7 @@ html, body {
   const guideDots = Array.prototype.slice.call(document.querySelectorAll('.guide-dot'));
   const guidePrevBtn = document.getElementById('guidePrevBtn');
   const guideNextBtn = document.getElementById('guideNextBtn');
-  const GUIDE_COUNT = 4;
+  const GUIDE_COUNT = 5;
   let guideIndex = 0;
 
   function hasSeenGuide() {
@@ -3756,6 +4024,20 @@ html, body {
     justLaunchedTs = null;
   }
 
+  async function purgeExpiredStars(ids) {
+    for (const id of ids) {
+      if (!id || purgeInFlight.has(id)) continue;
+      purgeInFlight.add(id);
+      try {
+        await fetch(SB_URL + '/rest/v1/stars?id=eq.' + encodeURIComponent(id), {
+          method: 'DELETE',
+          headers: sbHeaders()
+        });
+      } catch (e) {}
+      finally { purgeInFlight.delete(id); }
+    }
+  }
+
   async function syncFromCloud() {
     try {
       const res = await fetch(
@@ -3765,6 +4047,9 @@ html, body {
       if (!res.ok) return;
       const rows = await res.json();
       const nextStars = [];
+      const nextDeleted = [];
+      const nowMs = Date.now();
+      const expiredToPurge = [];
       let nextTitle = DEFAULT_TITLE;
       let nextTitleRowId = null;
       rows.forEach(r => {
@@ -3773,9 +4058,20 @@ html, body {
           nextTitle = normalizeTitle(p.title);
           nextTitleRowId = r.id;
         } else if (p.text || p.image) {
-          nextStars.push(Object.assign({ dbId: r.id }, p));
+          const item = Object.assign({ dbId: r.id }, p);
+          if (p.deletedAt) {
+            const delMs = parseDeletedAtMs(item);
+            if (!isNaN(delMs) && nowMs - delMs >= DELETED_TTL_MS) {
+              if (r.id && !purgeInFlight.has(r.id)) expiredToPurge.push(r.id);
+              return;
+            }
+            nextDeleted.push(item);
+          } else {
+            nextStars.push(item);
+          }
         }
       });
+      if (expiredToPurge.length) purgeExpiredStars(expiredToPurge);
       titleRowId = nextTitleRowId;
 
       const metaRows = rows.filter(r => r.payload && r.payload.kind === 'room_meta');
@@ -3806,25 +4102,26 @@ html, body {
       if (skyTitleText.textContent !== nextTitle) {
         skyTitleText.textContent = nextTitle;
       }
-      const sig = JSON.stringify(nextStars.map(s => [
-        s.dbId || s.ts,
-        (s.likes || []).length,
-        (s.comments || []).length,
-        s.image ? 1 : 0,
-        getStarScale(s),
-        s.color || '',
-        s.authorId || ''
-      ]));
+      const sig = computeSkySig(nextStars, nextDeleted);
       if (sig !== lastRenderSig) {
         lastRenderSig = sig;
         remoteStars = nextStars;
+        remoteDeleted = nextDeleted;
         renderSky();
+        updateDeletedBadge();
+        if (deletedBackdrop.classList.contains('open')) renderDeletedModal();
         if (activeStarDbId) {
           const updatedStar = remoteStars.find(s => s.dbId === activeStarDbId);
           if (updatedStar) {
             renderModalExtras(updatedStar);
             renderModalHeader(updatedStar);
             modalDeleteBtn.classList.toggle('hidden', !canDeleteStar(updatedStar));
+          } else {
+            const goneStar = remoteDeleted.find(s => s.dbId === activeStarDbId);
+            if (goneStar) {
+              closeModal();
+              if (canDeleteStar(goneStar)) showToast('이 별은 소멸 직전 별로 옮겨졌어');
+            }
           }
         }
       }
@@ -3931,6 +4228,8 @@ html, body {
       }
     }
     if (roomManageBackdrop.classList.contains('open')) renderRoomManage();
+    updateDeletedBadge();
+    if (deletedBackdrop.classList.contains('open')) renderDeletedModal();
   }
 
   function openSheet() {
@@ -4026,11 +4325,7 @@ html, body {
       const idx = remoteStars.findIndex(s => s.dbId === dbId);
       if (idx !== -1) {
         remoteStars[idx] = Object.assign({ dbId: dbId }, nextPayload);
-        lastRenderSig = JSON.stringify(remoteStars.map(s => [
-          s.dbId || s.ts,
-          (s.likes || []).length,
-          (s.comments || []).length
-        ]));
+        lastRenderSig = computeSkySig(remoteStars, remoteDeleted);
         if (activeStarDbId === dbId) renderModalExtras(remoteStars[idx]);
       }
     } catch (e) {}
@@ -4155,17 +4450,228 @@ html, body {
     if (!activeStarDbId) return;
     const targetStar = remoteStars.find(s => s.dbId === activeStarDbId);
     if (!canDeleteStar(targetStar)) return;
-    const targetId = activeStarDbId;
-    closeModal();
-    remoteStars = remoteStars.filter(s => s.dbId !== targetId);
-    lastRenderSig = JSON.stringify(remoteStars.map(s => s.dbId || s.ts));
+    await softDeleteStar(activeStarDbId);
+  });
+
+  /* 소멸 직전 별 (soft delete / restore / destroy) */
+  const deletedBackdrop = document.getElementById('deletedModalBackdrop');
+  const deletedList = document.getElementById('deletedList');
+  const destroyConfirmBackdrop = document.getElementById('destroyConfirmBackdrop');
+  const destroyConfirmDesc = document.getElementById('destroyConfirmDesc');
+  const destroyConfirmBtn = document.getElementById('destroyConfirmBtn');
+  let pendingDestroyDbId = null;
+
+  function applyStarStateMutation() {
+    lastRenderSig = computeSkySig(remoteStars, remoteDeleted);
     renderSky();
+    updateDeletedBadge();
+    if (deletedBackdrop.classList.contains('open')) renderDeletedModal();
+  }
+
+  async function patchDeletedFlag(dbId, shouldDelete) {
     try {
-      await fetch(SB_URL + '/rest/v1/stars?id=eq.' + encodeURIComponent(targetId), {
+      const getRes = await fetch(
+        SB_URL + '/rest/v1/stars?id=eq.' + encodeURIComponent(dbId) + '&select=payload',
+        { headers: sbHeaders() }
+      );
+      if (!getRes.ok) return null;
+      const rows = await getRes.json();
+      if (!rows || !rows[0]) return null;
+      const nextP = Object.assign({}, rows[0].payload || {});
+      if (shouldDelete) {
+        nextP.deletedAt = new Date().toISOString();
+        nextP.deletedBy = getClientId();
+      } else {
+        delete nextP.deletedAt;
+        delete nextP.deletedBy;
+      }
+      const res = await fetch(SB_URL + '/rest/v1/stars?id=eq.' + encodeURIComponent(dbId), {
+        method: 'PATCH',
+        headers: sbHeaders(),
+        body: JSON.stringify({ payload: nextP })
+      });
+      if (!res.ok) return null;
+      return nextP;
+    } catch (e) { return null; }
+  }
+
+  async function softDeleteStar(dbId) {
+    const target = remoteStars.find(s => s.dbId === dbId);
+    if (!target || !canDeleteStar(target)) return false;
+    const nowIso = new Date().toISOString();
+    remoteStars = remoteStars.filter(s => s.dbId !== dbId);
+    remoteDeleted = remoteDeleted.concat([Object.assign({}, target, { deletedAt: nowIso, deletedBy: getClientId() })]);
+    closeModal();
+    applyStarStateMutation();
+    showToast('소멸 직전 별로 옮겼어! 메뉴에서 복구할 수 있어');
+    const nextP = await patchDeletedFlag(dbId, true);
+    if (!nextP) {
+      remoteDeleted = remoteDeleted.filter(s => s.dbId !== dbId);
+      if (!remoteStars.some(s => s.dbId === dbId)) remoteStars = remoteStars.concat([target]);
+      applyStarStateMutation();
+      showToast('옮기지 못했어요. 다시 시도해 주세요.');
+      return false;
+    }
+    remoteDeleted = remoteDeleted.map(s => s.dbId === dbId ? Object.assign({ dbId: dbId }, nextP) : s);
+    applyStarStateMutation();
+    return true;
+  }
+
+  async function restoreDeletedStar(dbId) {
+    const star = remoteDeleted.find(s => s.dbId === dbId);
+    if (!star || !canDeleteStar(star)) return false;
+    const restored = Object.assign({}, star);
+    delete restored.deletedAt;
+    delete restored.deletedBy;
+    remoteDeleted = remoteDeleted.filter(s => s.dbId !== dbId);
+    remoteStars = remoteStars.concat([restored]);
+    justLaunchedTs = restored.ts || null;
+    applyStarStateMutation();
+    showToast('종이별을 밤하늘로 복구했어!');
+    const nextP = await patchDeletedFlag(dbId, false);
+    if (!nextP) {
+      remoteStars = remoteStars.filter(s => s.dbId !== dbId);
+      remoteDeleted = remoteDeleted.concat([star]);
+      applyStarStateMutation();
+      showToast('복구하지 못했어요. 다시 시도해 주세요.');
+      return false;
+    }
+    remoteStars = remoteStars.map(s => s.dbId === dbId ? Object.assign({ dbId: dbId }, nextP) : s);
+    applyStarStateMutation();
+    return true;
+  }
+
+  async function destroyStarForever(dbId) {
+    const star = remoteDeleted.find(s => s.dbId === dbId);
+    if (!star || !canDeleteStar(star)) return false;
+    try {
+      const res = await fetch(SB_URL + '/rest/v1/stars?id=eq.' + encodeURIComponent(dbId), {
         method: 'DELETE',
         headers: sbHeaders()
       });
-    } catch (e) {}
+      if (!res.ok) throw new Error('delete failed');
+    } catch (e) {
+      showToast('소멸시키지 못했어요. 다시 시도해 주세요.');
+      return false;
+    }
+    remoteDeleted = remoteDeleted.filter(s => s.dbId !== dbId);
+    applyStarStateMutation();
+    renderDeletedModal();
+    showToast('종이별을 완전히 소멸시켰어!');
+    return true;
+  }
+
+  function renderDeletedModal() {
+    deletedList.innerHTML = '';
+    const items = getVisibleDeletedStars();
+    if (!items.length) {
+      const empty = document.createElement('div');
+      empty.className = 'deleted-empty';
+      empty.textContent = '소멸 직전 별이 없어요.';
+      deletedList.appendChild(empty);
+      return;
+    }
+    items.forEach(star => {
+      const card = document.createElement('div');
+      card.className = 'deleted-card';
+      card.dataset.starId = star.dbId || '';
+
+      const top = document.createElement('div');
+      top.className = 'deleted-card-top';
+      const c = getColorObj(star.color);
+      const dot = document.createElement('span');
+      dot.className = 'deleted-color-dot';
+      dot.style.background = c.strip;
+      dot.title = c.name || '색종이';
+      top.appendChild(dot);
+      const author = document.createElement('span');
+      author.className = 'deleted-author';
+      author.textContent = star.author || '친구';
+      top.appendChild(author);
+      if (isOwnerAuthor(star.authorId)) top.appendChild(createOwnerBadge());
+      const date = document.createElement('span');
+      date.className = 'deleted-date';
+      date.textContent = '✦ ' + (star.date || '');
+      top.appendChild(date);
+      card.appendChild(top);
+
+      if (star.image) {
+        const img = document.createElement('img');
+        img.className = 'deleted-photo';
+        img.src = star.image;
+        img.alt = '종이별에 붙인 사진';
+        card.appendChild(img);
+      }
+      const body = document.createElement('div');
+      body.className = 'deleted-body' + (!star.text && star.image ? ' is-photo-only' : '');
+      body.textContent = star.text || (star.image ? '사진 종이별' : '');
+      card.appendChild(body);
+
+      const expiry = document.createElement('div');
+      expiry.className = 'deleted-expiry';
+      expiry.textContent = '◷ ' + deletedExpiryText(star);
+      card.appendChild(expiry);
+
+      const actions = document.createElement('div');
+      actions.className = 'deleted-actions';
+      const restoreBtn = document.createElement('button');
+      restoreBtn.type = 'button';
+      restoreBtn.className = 'deleted-restore-btn';
+      restoreBtn.textContent = '복구하기';
+      restoreBtn.addEventListener('click', () => restoreDeletedStar(star.dbId));
+      const destroyBtn = document.createElement('button');
+      destroyBtn.type = 'button';
+      destroyBtn.className = 'deleted-destroy-btn';
+      destroyBtn.textContent = '소멸시키기';
+      destroyBtn.addEventListener('click', () => askDestroyStar(star.dbId));
+      actions.appendChild(restoreBtn);
+      actions.appendChild(destroyBtn);
+      card.appendChild(actions);
+
+      deletedList.appendChild(card);
+    });
+  }
+
+  function openDeletedModal() {
+    closeTopMenu();
+    pendingDestroyDbId = null;
+    destroyConfirmBackdrop.classList.remove('open');
+    renderDeletedModal();
+    deletedBackdrop.classList.add('open');
+  }
+
+  function closeDeletedModal() {
+    deletedBackdrop.classList.remove('open');
+    pendingDestroyDbId = null;
+    destroyConfirmBackdrop.classList.remove('open');
+  }
+
+  function askDestroyStar(dbId) {
+    const star = remoteDeleted.find(s => s.dbId === dbId);
+    if (!star || !canDeleteStar(star)) return;
+    pendingDestroyDbId = dbId;
+    const who = star.author ? ("'" + star.author + "'님의 ") : '이 ';
+    destroyConfirmDesc.textContent = who + '종이별을 완전히 소멸시키면 다시는 복구할 수 없어요.';
+    destroyConfirmBackdrop.classList.add('open');
+  }
+
+  function closeDestroyConfirm() {
+    pendingDestroyDbId = null;
+    destroyConfirmBackdrop.classList.remove('open');
+  }
+
+  document.getElementById('deletedStarsBtn').addEventListener('click', openDeletedModal);
+  document.getElementById('deletedModalCloseBtn').addEventListener('click', closeDeletedModal);
+  deletedBackdrop.addEventListener('click', e => { if (e.target === deletedBackdrop) closeDeletedModal(); });
+  document.getElementById('destroyCancelBtn').addEventListener('click', closeDestroyConfirm);
+  destroyConfirmBackdrop.addEventListener('click', e => { if (e.target === destroyConfirmBackdrop) closeDestroyConfirm(); });
+  destroyConfirmBtn.addEventListener('click', async () => {
+    const id = pendingDestroyDbId;
+    if (!id) return;
+    destroyConfirmBtn.disabled = true;
+    await destroyStarForever(id);
+    destroyConfirmBtn.disabled = false;
+    closeDestroyConfirm();
   });
 
   document.getElementById('startFoldBtn').addEventListener('click', () => {
@@ -4227,7 +4733,7 @@ html, body {
           const inserted = await res.json();
           if (inserted && inserted[0]) {
             item.dbId = inserted[0].id;
-            lastRenderSig = JSON.stringify(remoteStars.map(s => s.dbId || s.ts));
+            lastRenderSig = computeSkySig(remoteStars, remoteDeleted);
           }
         }
       } catch (e) {}
@@ -4317,7 +4823,7 @@ html, body {
       if (kind === 'star') entry.stars++;
       else entry.comments++;
     };
-    remoteStars.forEach(s => {
+    remoteStars.concat(remoteDeleted).forEach(s => {
       touch(s.authorId, s.author, 'star', s.photo);
       (Array.isArray(s.comments) ? s.comments : []).forEach(cm => touch(cm.authorId, cm.author, 'comment', cm.photo));
     });
@@ -4438,11 +4944,14 @@ html, body {
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
     if (colorPickerBackdrop.classList.contains('open')) closeColorPicker();
+    else if (destroyConfirmBackdrop.classList.contains('open')) closeDestroyConfirm();
+    else if (deletedBackdrop.classList.contains('open')) closeDeletedModal();
     else if (roomManageBackdrop.classList.contains('open')) closeRoomManage();
   });
 
   renderPalette();
   renderSky();
+  updateDeletedBadge();
   try {
     ['sky_title', 'shared_sky_title'].forEach(k => {
       const v = localStorage.getItem(k);
