@@ -1696,8 +1696,7 @@ html, body {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 10px;
-  margin: 10px 0 12px;
+  gap: 9px;
 }
 .guide-dot {
   width: 9px;
@@ -1712,6 +1711,21 @@ html, body {
 .guide-dot.active {
   background: #FFFFFF;
   transform: scale(1.15);
+}
+.guide-progress {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0 12px;
+}
+.guide-progress .guide-dots { margin: 0; }
+.guide-page {
+  font-family: 'Gellyroll', 'Pretendard', sans-serif;
+  font-size: 11px;
+  line-height: 1;
+  color: rgba(226, 232, 255, 0.72);
+  white-space: nowrap;
 }
 .guide-nav {
   display: flex;
@@ -2249,10 +2263,291 @@ html, body {
 }
 .destroy-confirm-btn { background: #B91C1C; }
 .destroy-confirm-btn:disabled { opacity: 0.6; }
+
+/* ── Ambient night sky: constellations, twinkling dust, shooting stars ── */
+.sky-ambient {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.sky-ambient * { pointer-events: none !important; }
+
+.sky-constellations {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.const-line {
+  fill: none;
+  stroke: rgba(210, 226, 255, 0.16);
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.const-halo { fill: rgba(206, 224, 255, 0.11); }
+.const-star {
+  fill: rgba(228, 239, 255, 0.72);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: constTwinkle var(--dur, 5.6s) ease-in-out infinite;
+  animation-delay: var(--d, 0s);
+}
+.const-star.bright { fill: rgba(244, 249, 255, 0.88); }
+@keyframes constTwinkle {
+  0%, 100% { opacity: 0.42; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.22); }
+}
+
+.sky-twinkles { position: absolute; inset: 0; }
+.sky-twinkle {
+  position: absolute;
+  left: var(--x, 50%);
+  top: var(--y, 50%);
+  width: var(--s, 1.5px);
+  height: var(--s, 1.5px);
+  border-radius: 50%;
+  background: rgba(226, 238, 255, 1);
+  box-shadow: 0 0 4px rgba(190, 216, 255, 0.55);
+  opacity: 0.2;
+  transform: translate(-50%, -50%);
+  animation: skyTwinkle var(--dur, 4s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+  will-change: opacity, transform;
+}
+.sky-twinkle.warm {
+  background: rgba(255, 245, 224, 1);
+  box-shadow: 0 0 4px rgba(255, 236, 200, 0.5);
+}
+@keyframes skyTwinkle {
+  0%, 100% { opacity: var(--min, 0.12); transform: translate(-50%, -50%) scale(0.72); }
+  50% { opacity: var(--max, 0.8); transform: translate(-50%, -50%) scale(1.18); }
+}
+
+.sky-shooting-stars { position: absolute; inset: 0; }
+.sky-shooting-star {
+  position: absolute;
+  top: var(--sy);
+  left: var(--sx);
+  width: var(--len, 150px);
+  height: 1.5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(210, 226, 255, 0) 0%, rgba(210, 226, 255, 0.3) 55%, rgba(240, 247, 255, 0.85) 100%);
+  transform: rotate(var(--rot, 152deg)) translateX(0);
+  opacity: 0;
+  animation: shootingStar var(--cycle, 11s) linear infinite;
+  animation-delay: var(--delay, 0s);
+  will-change: transform, opacity;
+  filter: drop-shadow(0 0 3px rgba(190, 215, 255, 0.5));
+}
+.sky-shooting-star::after {
+  content: '';
+  position: absolute;
+  right: -1px;
+  top: 50%;
+  width: 3.5px;
+  height: 3.5px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 6px 2px rgba(200, 224, 255, 0.6);
+  transform: translateY(-50%);
+}
+@keyframes shootingStar {
+  0% { opacity: 0; transform: rotate(var(--rot, 152deg)) translateX(0); }
+  1.6% { opacity: 0.72; }
+  8.5% { opacity: 0.72; }
+  12% { opacity: 0; transform: rotate(var(--rot, 152deg)) translateX(var(--travel, 460px)); }
+  100% { opacity: 0; transform: rotate(var(--rot, 152deg)) translateX(var(--travel, 460px)); }
+}
+.shooting-a { --sx: 74%; --sy: 6%; --rot: 150deg; --len: 150px; --travel: 520px; --cycle: 11s; --delay: 1.4s; }
+.shooting-b { --sx: 98%; --sy: 20%; --rot: 145deg; --len: 110px; --travel: 480px; --cycle: 14s; --delay: -9.6s; }
+.shooting-c { --sx: 56%; --sy: 14%; --rot: 156deg; --len: 125px; --travel: 420px; --cycle: 17s; --delay: 7.2s; }
+
+@media (max-width: 640px) {
+  .shooting-a { --len: 110px; --travel: 430px; }
+  .shooting-b { --len: 90px; --travel: 400px; }
+  .shooting-c { --len: 100px; --travel: 360px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .const-star { animation: none; opacity: 0.8; }
+  .sky-twinkle { animation: none; opacity: 0.45; }
+  .sky-shooting-star { animation: none; opacity: 0; }
+}
+
+/* ── 우리가 접은 종이별 별자리 선 ── */
+.user-constellation-layer {
+  position: fixed;
+  top: calc(56px + env(safe-area-inset-top));
+  left: 12px;
+  right: 12px;
+  bottom: calc(88px + env(safe-area-inset-bottom));
+  z-index: 4;
+  pointer-events: none;
+  overflow: visible;
+  opacity: 1;
+  transition: opacity 0.3s ease;
+}
+.user-constellation-layer.is-off { opacity: 0; }
+.user-constellation-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+}
+.user-constellation-svg .user-const-line {
+  stroke: rgba(255, 246, 210, 0.24);
+  stroke-width: 1;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 2.5px rgba(255, 240, 190, 0.42));
+}
+.star-lines-state {
+  padding: 0 7px;
+  font-size: 10px;
+  letter-spacing: 0.2px;
+  background: rgba(255, 246, 210, 0.18);
+  border-color: rgba(255, 246, 210, 0.42);
+  color: rgba(255, 248, 220, 0.95);
+}
+.top-menu-item[aria-checked="false"] .star-lines-state {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: rgba(226, 232, 255, 0.55);
+}
+.top-menu-item[aria-checked="false"] .menu-item-icon { opacity: 0.55; }
 </style>
 </head>
 <body>
 <div class="sky-fullscreen"></div>
+
+<!-- Ambient night sky background: constellations, twinkling dust, shooting stars (non-interactive) -->
+<div class="sky-ambient" aria-hidden="true">
+  <svg class="sky-constellations" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+    <g class="constellation-sky">
+      <g class="constellation constellation-big-dipper" transform="translate(80 110)">
+        <polyline class="const-line" points="320,28 262,62 212,88 158,108 58,118 72,180 140,170 158,108"/>
+        <circle class="const-halo" cx="320" cy="28" r="4.2"/>
+        <circle class="const-star" cx="320" cy="28" r="1.4" style="--d:-0.42s;--dur:6.84s"/>
+        <circle class="const-halo" cx="262" cy="62" r="4.5"/>
+        <circle class="const-star bright" cx="262" cy="62" r="1.7" style="--d:-4.03s;--dur:5.54s"/>
+        <circle class="const-halo" cx="212" cy="88" r="4.6"/>
+        <circle class="const-star bright" cx="212" cy="88" r="1.8" style="--d:-4.35s;--dur:5.4s"/>
+        <circle class="const-halo" cx="158" cy="108" r="4.0"/>
+        <circle class="const-star" cx="158" cy="108" r="1.2" style="--d:-5.1s;--dur:4.52s"/>
+        <circle class="const-halo" cx="58" cy="118" r="4.6"/>
+        <circle class="const-star bright" cx="58" cy="118" r="1.8" style="--d:-1.19s;--dur:5.72s"/>
+        <circle class="const-halo" cx="72" cy="180" r="4.4"/>
+        <circle class="const-star" cx="72" cy="180" r="1.6" style="--d:-6.07s;--dur:5.15s"/>
+        <circle class="const-halo" cx="140" cy="170" r="4.4"/>
+        <circle class="const-star" cx="140" cy="170" r="1.6" style="--d:-0.82s;--dur:6.33s"/>
+      </g>
+      <g class="constellation constellation-cassiopeia" transform="translate(596 96)">
+        <polyline class="const-line" points="0,70 55,20 115,62 170,12 228,48"/>
+        <circle class="const-halo" cx="0" cy="70" r="4.2"/>
+        <circle class="const-star" cx="0" cy="70" r="1.4" style="--d:-3.61s;--dur:6.5s"/>
+        <circle class="const-halo" cx="55" cy="20" r="4.4"/>
+        <circle class="const-star" cx="55" cy="20" r="1.6" style="--d:-1.61s;--dur:6.35s"/>
+        <circle class="const-halo" cx="115" cy="62" r="4.6"/>
+        <circle class="const-star bright" cx="115" cy="62" r="1.8" style="--d:-2.08s;--dur:5.3s"/>
+        <circle class="const-halo" cx="170" cy="12" r="4.4"/>
+        <circle class="const-star" cx="170" cy="12" r="1.6" style="--d:-6.02s;--dur:6.03s"/>
+        <circle class="const-halo" cx="228" cy="48" r="4.2"/>
+        <circle class="const-star" cx="228" cy="48" r="1.4" style="--d:-4.97s;--dur:6.76s"/>
+      </g>
+      <g class="constellation constellation-lyra" transform="translate(636 300)">
+        <polyline class="const-line" points="70,8 48,42"/>
+        <polyline class="const-line" points="48,42 56,76 86,82 96,56 48,42"/>
+        <circle class="const-halo" cx="70" cy="8" r="4.7"/>
+        <circle class="const-star bright" cx="70" cy="8" r="1.9" style="--d:-3.84s;--dur:5.1s"/>
+        <circle class="const-halo" cx="48" cy="42" r="4.0"/>
+        <circle class="const-star" cx="48" cy="42" r="1.2" style="--d:-4.65s;--dur:5.01s"/>
+        <circle class="const-halo" cx="56" cy="76" r="4.0"/>
+        <circle class="const-star" cx="56" cy="76" r="1.2" style="--d:-2.74s;--dur:6.14s"/>
+        <circle class="const-halo" cx="86" cy="82" r="4.1"/>
+        <circle class="const-star" cx="86" cy="82" r="1.3" style="--d:-5.23s;--dur:7.01s"/>
+        <circle class="const-halo" cx="96" cy="56" r="4.0"/>
+        <circle class="const-star" cx="96" cy="56" r="1.2" style="--d:-4.87s;--dur:5.89s"/>
+      </g>
+      <g class="constellation constellation-cygnus" transform="translate(1020 130)">
+        <polyline class="const-line" points="168,12 150,150 120,310"/>
+        <polyline class="const-line" points="28,120 150,150 268,172"/>
+        <circle class="const-halo" cx="168" cy="12" r="4.7"/>
+        <circle class="const-star bright" cx="168" cy="12" r="1.9" style="--d:-3.99s;--dur:5.99s"/>
+        <circle class="const-halo" cx="150" cy="150" r="4.5"/>
+        <circle class="const-star bright" cx="150" cy="150" r="1.7" style="--d:-5.58s;--dur:5.79s"/>
+        <circle class="const-halo" cx="28" cy="120" r="4.3"/>
+        <circle class="const-star" cx="28" cy="120" r="1.5" style="--d:-2.09s;--dur:4.64s"/>
+        <circle class="const-halo" cx="268" cy="172" r="4.3"/>
+        <circle class="const-star" cx="268" cy="172" r="1.5" style="--d:-1.11s;--dur:6.33s"/>
+        <circle class="const-halo" cx="120" cy="310" r="4.4"/>
+        <circle class="const-star" cx="120" cy="310" r="1.6" style="--d:-5.86s;--dur:6.79s"/>
+      </g>
+      <g class="constellation constellation-little-dipper" transform="translate(230 560)">
+        <polyline class="const-line" points="20,22 52,14 84,18 110,40 116,80 152,88 164,56 110,40"/>
+        <circle class="const-halo" cx="20" cy="22" r="4.5"/>
+        <circle class="const-star bright" cx="20" cy="22" r="1.7" style="--d:-6.38s;--dur:6.7s"/>
+        <circle class="const-halo" cx="52" cy="14" r="4.0"/>
+        <circle class="const-star" cx="52" cy="14" r="1.2" style="--d:-1.32s;--dur:6.54s"/>
+        <circle class="const-halo" cx="84" cy="18" r="4.0"/>
+        <circle class="const-star" cx="84" cy="18" r="1.2" style="--d:-1.43s;--dur:6.51s"/>
+        <circle class="const-halo" cx="110" cy="40" r="4.2"/>
+        <circle class="const-star" cx="110" cy="40" r="1.4" style="--d:-3.33s;--dur:6.81s"/>
+        <circle class="const-halo" cx="116" cy="80" r="4.1"/>
+        <circle class="const-star" cx="116" cy="80" r="1.3" style="--d:-6.14s;--dur:4.54s"/>
+        <circle class="const-halo" cx="152" cy="88" r="4.2"/>
+        <circle class="const-star" cx="152" cy="88" r="1.4" style="--d:-2.53s;--dur:5.26s"/>
+        <circle class="const-halo" cx="164" cy="56" r="4.2"/>
+        <circle class="const-star" cx="164" cy="56" r="1.4" style="--d:-3.23s;--dur:6.69s"/>
+      </g>
+      <g class="constellation constellation-orion" transform="translate(600 505)">
+        <polyline class="const-line" points="48,30 110,2 168,22"/>
+        <polyline class="const-line" points="48,30 92,140"/>
+        <polyline class="const-line" points="168,22 138,126"/>
+        <polyline class="const-line" points="92,140 116,132 138,126"/>
+        <polyline class="const-line" points="92,140 82,262"/>
+        <polyline class="const-line" points="138,126 186,252"/>
+        <polyline class="const-line" points="82,262 186,252"/>
+        <polyline class="const-line" points="110,162 106,188"/>
+        <circle class="const-halo" cx="48" cy="30" r="4.7"/>
+        <circle class="const-star bright" cx="48" cy="30" r="1.9" style="--d:-5.78s;--dur:6.37s"/>
+        <circle class="const-halo" cx="110" cy="2" r="3.9"/>
+        <circle class="const-star" cx="110" cy="2" r="1.1" style="--d:-3.57s;--dur:5.69s"/>
+        <circle class="const-halo" cx="168" cy="22" r="4.4"/>
+        <circle class="const-star" cx="168" cy="22" r="1.6" style="--d:-3.16s;--dur:7.14s"/>
+        <circle class="const-halo" cx="92" cy="140" r="4.3"/>
+        <circle class="const-star" cx="92" cy="140" r="1.5" style="--d:-3.1s;--dur:5.27s"/>
+        <circle class="const-halo" cx="116" cy="132" r="4.5"/>
+        <circle class="const-star bright" cx="116" cy="132" r="1.7" style="--d:-1.69s;--dur:5.56s"/>
+        <circle class="const-halo" cx="138" cy="126" r="4.3"/>
+        <circle class="const-star" cx="138" cy="126" r="1.5" style="--d:-5.04s;--dur:4.89s"/>
+        <circle class="const-halo" cx="82" cy="262" r="4.3"/>
+        <circle class="const-star" cx="82" cy="262" r="1.5" style="--d:-1.34s;--dur:6.0s"/>
+        <circle class="const-halo" cx="186" cy="252" r="4.7"/>
+        <circle class="const-star bright" cx="186" cy="252" r="1.9" style="--d:-2.96s;--dur:5.21s"/>
+        <circle class="const-halo" cx="110" cy="162" r="3.8"/>
+        <circle class="const-star" cx="110" cy="162" r="1.0" style="--d:-4.68s;--dur:4.62s"/>
+        <circle class="const-halo" cx="106" cy="188" r="3.9"/>
+        <circle class="const-star" cx="106" cy="188" r="1.1" style="--d:-4.17s;--dur:5.09s"/>
+      </g>
+    </g>
+  </svg>
+  <div class="sky-twinkles" id="skyTwinkles"></div>
+  <div class="sky-shooting-stars">
+    <span class="sky-shooting-star shooting-a"></span>
+    <span class="sky-shooting-star shooting-b"></span>
+    <span class="sky-shooting-star shooting-c"></span>
+  </div>
+</div>
 
 <div class="onboard-wrap" id="onboardScreen">
   <div class="onboard-card">
@@ -2299,6 +2594,7 @@ html, body {
         <button class="top-menu-item" id="guideBtn" type="button" role="menuitem"><span class="menu-item-icon" aria-hidden="true">?</span><span>사용 방법</span></button>
         <button class="top-menu-item" id="deletedStarsBtn" type="button" role="menuitem"><span class="menu-item-icon" aria-hidden="true">✩</span><span>소멸 직전 별</span><span class="menu-count-badge hidden" id="deletedStarsBadge">0</span></button>
         <button class="top-menu-item" id="friendsBtn" type="button" role="menuitem"><span class="menu-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.3"/><path d="M2.8 19.5c0-3.1 2.8-5.3 6.2-5.3s6.2 2.2 6.2 5.3"/><circle cx="17.4" cy="9.2" r="2.5"/><path d="M15.6 14.5c2.9.1 5.2 1.9 5.2 4.6"/></svg></span><span>밤하늘에 있는 친구</span><span class="menu-count-badge online-badge hidden" id="friendsOnlineBadge">0</span></button>
+        <button class="top-menu-item" id="starLinesToggleBtn" type="button" role="menuitemcheckbox" aria-checked="true"><span class="menu-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17.5" r="1.8"/><circle cx="11.5" cy="7.5" r="1.8"/><circle cx="18.5" cy="14" r="1.8"/><line x1="6.9" y1="16.1" x2="10.2" y2="9.1"/><line x1="13.1" y1="8.6" x2="16.9" y2="12.7"/></svg></span><span>별자리 선</span><span class="menu-count-badge star-lines-state" id="starLinesToggleState">켜짐</span></button>
         <button class="top-menu-item" id="feedbackBtn" type="button" role="menuitem"><span class="menu-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H9.2L4.5 20.5v-3H4A1.5 1.5 0 0 1 2.5 16V7A1.5 1.5 0 0 1 4 5.5z"/><line x1="7" y1="10" x2="17" y2="10"/><line x1="7" y1="13.5" x2="13.5" y2="13.5"/></svg></span><span>버그 제보 · 아이디어</span></button>
         <div class="top-menu-divider" role="separator"></div>
         <button class="top-menu-item hidden" id="roomManageBtn" type="button" role="menuitem"><span class="menu-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.9 19.3a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.7 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9.1a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.08a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.56 1.03z"/></svg></span><span>방 관리</span></button>
@@ -2307,6 +2603,9 @@ html, body {
     </div>
   </header>
 
+  <div class="user-constellation-layer" id="userConstellationLayer" aria-hidden="true">
+    <svg class="user-constellation-svg" id="userConstellationSvg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"></svg>
+  </div>
   <div class="sky-stars-layer" id="skyStarsLayer"></div>
 
   <div class="floating-bottom">
@@ -2718,8 +3017,92 @@ html, body {
             <text x="150" y="324" font-size="16" fill="#FFFFFF" text-anchor="middle">색상을 눌러 색깔 변경</text>
           </svg>
         </section>
-        <section class="guide-card" aria-label="4번 카드: 별 생성 완료">
-          <svg class="guide-svg" viewBox="0 0 300 350" role="img" aria-label="별 생성 완료: 밤하늘 가운데 반짝이는 종이별">
+        <section class="guide-card" aria-label="4번 카드: 종이별 접기">
+          <svg class="guide-svg" viewBox="0 0 300 350" role="img" aria-label="종이별 접기 3단계 안내: 1단계 색종이 띠로 오각형 매듭 묶기, 2단계 남은 종이 띠를 대각선으로 돌돌 감기, 3단계 다섯 면 가운데를 꾹 눌러 입체 별 만들기. 접기 화면을 세 번 탭하면 별이 완성돼요">
+            <defs>
+              <linearGradient id="foldPanel4" x1="0" y1="0" x2="0.4" y2="1">
+                <stop offset="0%" stop-color="#24397A" stop-opacity="0.96"/>
+                <stop offset="100%" stop-color="#0A1233" stop-opacity="0.98"/>
+              </linearGradient>
+              <linearGradient id="foldPaper4a" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FFFFFF"/>
+                <stop offset="100%" stop-color="#D7E2FA"/>
+              </linearGradient>
+              <linearGradient id="foldPaper4b" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FFF4CE"/>
+                <stop offset="100%" stop-color="#F3D788"/>
+              </linearGradient>
+              <radialGradient id="foldStarGlow4" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#FFF4C4" stop-opacity="0.72"/>
+                <stop offset="55%" stop-color="#FCE8B4" stop-opacity="0.22"/>
+                <stop offset="100%" stop-color="#FCE8B4" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <text x="150" y="28" font-size="20" fill="#FFFFFF" text-anchor="middle">종이별 접기</text>
+            <text x="150" y="47" font-size="10.5" fill="rgba(255,246,210,0.94)" text-anchor="middle">접기 화면을 세 번 탭하면 별이 완성돼요</text>
+
+            <!-- 1단계: 오각형 매듭 -->
+            <rect x="16" y="58" width="268" height="90" rx="16" fill="url(#foldPanel4)" stroke="rgba(255,255,255,0.5)" stroke-width="1.3"/>
+            <g transform="translate(16 49.7) scale(0.62)">
+              <path d="M18,118 L112,66 L126,90 L32,142 Z" fill="url(#foldPaper4a)" stroke="rgba(15,23,42,0.28)" stroke-width="2"/>
+              <path d="M134,76 L240,126 L228,148 L122,98 Z" fill="url(#foldPaper4a)" stroke="rgba(15,23,42,0.28)" stroke-width="2"/>
+              <path d="M108,24 L138,24 L144,68 L102,68 Z" fill="url(#foldPaper4a)" stroke="rgba(15,23,42,0.28)" stroke-width="2"/>
+              <polygon points="123,44 152,64 140,98 106,98 94,64" fill="url(#foldPaper4a)" stroke="rgba(15,23,42,0.3)" stroke-width="2.2" stroke-linejoin="round"/>
+              <line x1="94" y1="64" x2="152" y2="64" stroke="rgba(15,23,42,0.35)" stroke-width="1.5" stroke-dasharray="4 4"/>
+              <path d="M146,32 Q166,26 168,48" fill="none" stroke="#FFF7CC" stroke-width="2.6" stroke-linecap="round"/>
+              <polygon points="164,45 172,45 168,53" fill="#FFF7CC"/>
+            </g>
+            <text x="176" y="79" font-size="10" fill="rgba(255,246,210,0.95)">1단계</text>
+            <text x="176" y="99" font-size="13" fill="#FFFFFF">색종이 띠로</text>
+            <text x="176" y="117" font-size="13" fill="#FFFFFF">오각형 매듭 묶기</text>
+            <text x="176" y="135" font-size="9.5" fill="rgba(226,232,255,0.72)">톡 눌러 매듭 조이기</text>
+
+            <!-- 2단계: 돌돌 감기 -->
+            <rect x="16" y="154" width="268" height="90" rx="16" fill="url(#foldPanel4)" stroke="rgba(255,255,255,0.5)" stroke-width="1.3"/>
+            <g transform="translate(-32.7 138.3) scale(0.82)">
+              <path d="M130,84 L232,26 L246,52 L144,110 Z" fill="url(#foldPaper4b)" stroke="rgba(15,23,42,0.28)" stroke-width="1.7"/>
+              <polygon points="116,28 164,62 146,122 86,122 68,62" fill="url(#foldPaper4b)" stroke="rgba(15,23,42,0.3)" stroke-width="1.9" stroke-linejoin="round"/>
+              <line x1="116" y1="28" x2="86" y2="122" stroke="rgba(15,23,42,0.3)" stroke-width="1.4" opacity="0.7"/>
+              <line x1="68" y1="62" x2="146" y2="122" stroke="rgba(15,23,42,0.3)" stroke-width="1.4" opacity="0.7"/>
+              <path d="M216,74 Q202,98 176,94" fill="none" stroke="#FFF7CC" stroke-width="2.4" stroke-linecap="round"/>
+              <polygon points="179,89 178,99 170,93" fill="#FFF7CC"/>
+            </g>
+            <text x="176" y="175" font-size="10" fill="rgba(255,246,210,0.95)">2단계</text>
+            <text x="176" y="195" font-size="13" fill="#FFFFFF">남은 종이 띠를</text>
+            <text x="176" y="213" font-size="13" fill="#FFFFFF">돌돌 감아주기</text>
+            <text x="176" y="231" font-size="9.5" fill="rgba(226,232,255,0.72)">틈새에 끼워 넣기</text>
+
+            <!-- 3단계: 꾹 눌러 입체 별 -->
+            <rect x="16" y="250" width="268" height="90" rx="16" fill="url(#foldPanel4)" stroke="rgba(255,246,210,0.72)" stroke-width="1.3"/>
+            <g transform="translate(10.2 240.9) scale(0.66)">
+              <circle cx="130" cy="84" r="78" fill="url(#foldStarGlow4)"/>
+              <polygon points="130,18 152,60 198,66 162,98 172,146 130,122 88,146 98,98 62,66 108,60" fill="url(#foldPaper4b)" stroke="rgba(15,23,42,0.32)" stroke-width="2" stroke-linejoin="round"/>
+              <polygon points="130,88 108,60 130,18" fill="#FFFFFF" opacity="0.28"/>
+              <polygon points="130,88 130,18 152,60" fill="#0F172A" opacity="0.10"/>
+              <circle cx="152" cy="60" r="3.8" fill="#FFFFFF" opacity="0.9"/>
+              <polygon points="130,88 152,60 198,66" fill="#FFFFFF" opacity="0.12"/>
+              <polygon points="130,88 198,66 162,98" fill="#0F172A" opacity="0.10"/>
+              <circle cx="162" cy="98" r="3.8" fill="#FFFFFF" opacity="0.9"/>
+              <polygon points="130,88 162,98 172,146" fill="#FFFFFF" opacity="0.04"/>
+              <polygon points="130,88 172,146 130,122" fill="#0F172A" opacity="0.10"/>
+              <circle cx="130" cy="122" r="3.8" fill="#FFFFFF" opacity="0.9"/>
+              <polygon points="130,88 130,122 88,146" fill="#FFFFFF" opacity="0.16"/>
+              <polygon points="130,88 88,146 98,98" fill="#0F172A" opacity="0.10"/>
+              <circle cx="98" cy="98" r="3.8" fill="#FFFFFF" opacity="0.9"/>
+              <polygon points="130,88 98,98 62,66" fill="#FFFFFF" opacity="0.22"/>
+              <polygon points="130,88 62,66 108,60" fill="#0F172A" opacity="0.10"/>
+              <circle cx="108" cy="60" r="3.8" fill="#FFFFFF" opacity="0.9"/>
+            </g>
+            <path class="guide-sparkle" d="M0 -5 C0.5 -1.3 1.3 -0.5 5 0 C1.3 0.5 0.5 1.3 0 5 C-0.5 1.3 -1.3 0.5 -5 0 C-1.3 -0.5 -0.5 -1.3 0 -5 Z" transform="translate(141 268) scale(1.2)" fill="#FFF7CC"/>
+            <path class="guide-sparkle" style="animation-delay:0.8s" d="M0 -4 C0.4 -1 1 -0.4 4 0 C1 0.4 0.4 1 0 4 C-0.4 1 -1 0.4 -4 0 C-1 -0.4 -0.4 -1 0 -4 Z" transform="translate(62 322) scale(1)" fill="#FFF7CC"/>
+            <text x="176" y="271" font-size="10" fill="rgba(255,246,210,0.95)">3단계</text>
+            <text x="176" y="291" font-size="13" fill="#FFFFFF">다섯 면 가운데를</text>
+            <text x="176" y="309" font-size="13" fill="#FFFFFF">꾹 눌러 입체 별!</text>
+            <text x="176" y="327" font-size="9.5" fill="rgba(226,232,255,0.72)">꾹 눌러서 밤하늘로 띄우기</text>
+          </svg>
+        </section>
+        <section class="guide-card" aria-label="5번 카드: 별 생성 완료">
+          <svg class="guide-svg" viewBox="0 0 300 350" role="img" aria-label="별 생성 완료: 밤하늘 가운데 반짝이는 종이별. 종이별들이 모이면 별자리처럼 이어지고, 메뉴에서 별자리 선을 켜고 끌 수 있음">
             <defs>
               <radialGradient id="guideNight3" cx="50%" cy="38%" r="75%">
                 <stop offset="0%" stop-color="#253A7E"/>
@@ -2753,9 +3136,11 @@ html, body {
             <text x="150" y="216" font-size="23" fill="#FFFFFF" text-anchor="middle">별 생성 완료!</text>
             <text x="150" y="241" font-size="11" fill="rgba(226,232,255,0.85)" text-anchor="middle">눌러서 펼치고 공감·댓글도</text>
             <text x="150" y="257" font-size="11" fill="rgba(226,232,255,0.85)" text-anchor="middle">달 수 있어요</text>
+            <text x="150" y="304" font-size="10.2" fill="rgba(255,246,210,0.92)" text-anchor="middle">종이별들이 모이면 별자리처럼 이어져요</text>
+            <text x="150" y="321" font-size="10.2" fill="rgba(255,246,210,0.92)" text-anchor="middle">≡ 메뉴에서 별자리 선을 켜고 끌 수 있어요</text>
           </svg>
         </section>
-        <section class="guide-card" aria-label="5번 카드: 별 펼침 화면">
+        <section class="guide-card" aria-label="6번 카드: 별 펼침 화면">
           <svg class="guide-svg" viewBox="0 0 300 350" role="img" aria-label="별 펼침 화면 안내: 별을 누르면 펼쳐지며 공감, 댓글, 이 별 지우기를 할 수 있고 이 별 지우기를 누르면 소멸 직전 별로 이동함. 방장은 메뉴에서 방 관리로 친구에게 지울 권한을 줄 수 있음">
             <defs>
               <linearGradient id="guideNote5" x1="0" y1="0" x2="0.4" y2="1">
@@ -2828,7 +3213,7 @@ html, body {
             <text x="150" y="345" font-size="8.4" fill="#93C5FD" text-anchor="middle">방장은 ≡ → 방 관리에서 친구에게 권한을 줄 수 있어요</text>
           </svg>
         </section>
-        <section class="guide-card" aria-label="6번 카드: 소멸 직전 별">
+        <section class="guide-card" aria-label="7번 카드: 소멸 직전 별">
           <svg class="guide-svg" viewBox="0 0 300 350" role="img" aria-label="소멸 직전 별 안내: 이 별을 지우면 소멸 직전 별에 7일 동안 보관되고 복구하거나 소멸시킬 수 있음">
             <defs>
               <linearGradient id="guideDeleted6" x1="0" y1="0" x2="0.6" y2="1">
@@ -2863,13 +3248,17 @@ html, body {
         </section>
       </div>
     </div>
-    <div class="guide-dots" id="guideDots" aria-label="사용방법 카드">
-      <button class="guide-dot active" type="button" aria-label="1번 카드" aria-current="true"></button>
-      <button class="guide-dot" type="button" aria-label="2번 카드"></button>
-      <button class="guide-dot" type="button" aria-label="3번 카드"></button>
-      <button class="guide-dot" type="button" aria-label="4번 카드"></button>
-      <button class="guide-dot" type="button" aria-label="5번 카드"></button>
-      <button class="guide-dot" type="button" aria-label="6번 카드"></button>
+    <div class="guide-progress">
+      <div class="guide-dots" id="guideDots" aria-label="사용방법 카드">
+        <button class="guide-dot active" type="button" aria-label="1번 카드" aria-current="true"></button>
+        <button class="guide-dot" type="button" aria-label="2번 카드"></button>
+        <button class="guide-dot" type="button" aria-label="3번 카드"></button>
+        <button class="guide-dot" type="button" aria-label="4번 카드"></button>
+        <button class="guide-dot" type="button" aria-label="5번 카드"></button>
+        <button class="guide-dot" type="button" aria-label="6번 카드"></button>
+        <button class="guide-dot" type="button" aria-label="7번 카드"></button>
+      </div>
+      <span class="guide-page" id="guidePageIndicator" aria-live="polite">1 / 7</span>
     </div>
     <div class="guide-nav">
       <button class="guide-nav-btn" id="guidePrevBtn" type="button" disabled>이전</button>
@@ -3196,6 +3585,122 @@ html, body {
   const foldVisual = document.getElementById('foldVisual');
   const foldTapHint = document.getElementById('foldTapHint');
   const skyStarsLayer = document.getElementById('skyStarsLayer');
+  const STAR_LINES_KEY = '5tarwithMe_star_lines_v1';
+  const userConstellationLayer = document.getElementById('userConstellationLayer');
+  const userConstellationSvg = document.getElementById('userConstellationSvg');
+  const starLinesToggleBtn = document.getElementById('starLinesToggleBtn');
+  const starLinesToggleState = document.getElementById('starLinesToggleState');
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  function isStarLinesOn() {
+    try { return localStorage.getItem(STAR_LINES_KEY) !== '0'; } catch (e) { return true; }
+  }
+
+  function applyStarLinesVisibility() {
+    const on = isStarLinesOn();
+    if (userConstellationLayer) userConstellationLayer.classList.toggle('is-off', !on);
+    if (starLinesToggleBtn) starLinesToggleBtn.setAttribute('aria-checked', on ? 'true' : 'false');
+    if (starLinesToggleState) starLinesToggleState.textContent = on ? '켜짐' : '꺼짐';
+  }
+
+  // 가까운 종이별끼리 3~5개씩 묶어 별자리처럼 잇는 선 목록을 만든다 (별 하나당 선은 최대 2개).
+  function buildUserConstellationLines(stars, w, h) {
+    const pts = (stars || [])
+      .map((s, idx) => ({
+        alive: !s.deletedAt,
+        x: typeof s.x === 'number' ? s.x : (18 + (idx * 23) % 64),
+        y: typeof s.y === 'number' ? s.y : (20 + (idx * 19) % 60)
+      }))
+      .filter(p => p.alive && isFinite(p.x) && isFinite(p.y))
+      .map(p => ({ x: p.x, y: p.y, px: p.x / 100 * w, py: p.y / 100 * h }));
+    const n = pts.length;
+    if (n < 2) return [];
+    const dist = (a, b) => Math.hypot(a.px - b.px, a.py - b.py);
+    const maxLink = Math.max(150, Math.min(w, h) * 0.55);
+    const MAX_GROUP = 5;
+    const remaining = new Set();
+    for (let i = 0; i < n; i++) remaining.add(i);
+    const lines = [];
+    while (remaining.size >= 2) {
+      // 주변에서 가장 멀리 떨어진(외딴) 별부터 별자리 그룹의 씨앗으로 고른다.
+      let seed = -1, seedNearest = -1;
+      for (const i of remaining) {
+        let nd = Infinity;
+        for (const j of remaining) {
+          if (i !== j) nd = Math.min(nd, dist(pts[i], pts[j]));
+        }
+        if (nd > seedNearest) { seedNearest = nd; seed = i; }
+      }
+      if (seed < 0) break;
+      if (seedNearest > maxLink) { remaining.delete(seed); continue; }
+      const group = [seed];
+      remaining.delete(seed);
+      while (group.length < MAX_GROUP && remaining.size) {
+        let best = -1, bestD = Infinity;
+        for (const j of remaining) {
+          for (const g of group) {
+            const d = dist(pts[j], pts[g]);
+            if (d < bestD) { bestD = d; best = j; }
+          }
+        }
+        if (best < 0 || bestD > maxLink) break;
+        group.push(best);
+        remaining.delete(best);
+      }
+      // 그룹 안에서 가장 가까운 별을 따라가며 한 줄로 잇는다.
+      const path = [group[0]];
+      const left = group.slice(1);
+      while (left.length) {
+        const last = path[path.length - 1];
+        let bi = 0, bd = Infinity;
+        for (let k = 0; k < left.length; k++) {
+          const d = dist(pts[last], pts[left[k]]);
+          if (d < bd) { bd = d; bi = k; }
+        }
+        path.push(left.splice(bi, 1)[0]);
+      }
+      for (let k = 1; k < path.length; k++) {
+        const a = pts[path[k - 1]], b = pts[path[k]];
+        if (dist(a, b) <= maxLink) lines.push({ x1: a.x, y1: a.y, x2: b.x, y2: b.y });
+      }
+    }
+    return lines;
+  }
+
+  function renderUserConstellations() {
+    if (!userConstellationSvg) return;
+    const w = skyStarsLayer.clientWidth || 1;
+    const h = skyStarsLayer.clientHeight || 1;
+    const lines = buildUserConstellationLines(remoteStars, w, h);
+    userConstellationSvg.innerHTML = '';
+    const frag = document.createDocumentFragment();
+    lines.forEach(l => {
+      const el = document.createElementNS(SVG_NS, 'line');
+      el.setAttribute('class', 'user-const-line');
+      el.setAttribute('x1', l.x1.toFixed(2));
+      el.setAttribute('y1', l.y1.toFixed(2));
+      el.setAttribute('x2', l.x2.toFixed(2));
+      el.setAttribute('y2', l.y2.toFixed(2));
+      frag.appendChild(el);
+    });
+    userConstellationSvg.appendChild(frag);
+  }
+
+  let starLinesResizeTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(starLinesResizeTimer);
+    starLinesResizeTimer = setTimeout(renderUserConstellations, 120);
+  });
+
+  if (starLinesToggleBtn) {
+    starLinesToggleBtn.addEventListener('click', () => {
+      const next = !isStarLinesOn();
+      try { localStorage.setItem(STAR_LINES_KEY, next ? '1' : '0'); } catch (e) {}
+      applyStarLinesVisibility();
+      showToast(next ? '별자리 선을 켰어요' : '별자리 선을 껐어요');
+    });
+  }
+  applyStarLinesVisibility();
   const starCountBadge = document.getElementById('starCountBadge');
   const skyHint = document.getElementById('skyHint');
 
@@ -4089,7 +4594,8 @@ html, body {
   const guideDots = Array.prototype.slice.call(document.querySelectorAll('.guide-dot'));
   const guidePrevBtn = document.getElementById('guidePrevBtn');
   const guideNextBtn = document.getElementById('guideNextBtn');
-  const GUIDE_COUNT = 6;
+  const guidePageIndicator = document.getElementById('guidePageIndicator');
+  const GUIDE_COUNT = guideDots.length;
   let guideIndex = 0;
 
   function hasSeenGuide() {
@@ -4109,6 +4615,7 @@ html, body {
     });
     guidePrevBtn.disabled = guideIndex <= 0;
     guideNextBtn.disabled = guideIndex >= GUIDE_COUNT - 1;
+    if (guidePageIndicator) guidePageIndicator.textContent = (guideIndex + 1) + ' / ' + GUIDE_COUNT;
   }
 
   function goGuide(next) {
@@ -4426,6 +4933,7 @@ html, body {
       skyStarsLayer.appendChild(btn);
     });
     justLaunchedTs = null;
+    renderUserConstellations();
   }
 
   let purgeBusy = false;
@@ -5668,6 +6176,33 @@ html, body {
     if (!mainScreen.classList.contains('hidden')) syncFromCloud();
   });
 
+})();
+</script>
+
+<!-- Ambient night sky dust: deterministic twinkling background stars (1–2.5px) -->
+<script>
+(function buildAmbientSky() {
+  const layer = document.getElementById('skyTwinkles');
+  if (!layer) return;
+  let seed = 20261219;
+  const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  const narrow = window.innerWidth < 640;
+  const count = narrow ? 46 : 76;
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < count; i++) {
+    const dot = document.createElement('span');
+    dot.className = 'sky-twinkle' + (rand() < 0.32 ? ' warm' : '');
+    const size = (1 + Math.floor(rand() * 4) * 0.5).toFixed(1);
+    dot.style.setProperty('--x', (rand() * 100).toFixed(2) + '%');
+    dot.style.setProperty('--y', (rand() * 100).toFixed(2) + '%');
+    dot.style.setProperty('--s', size + 'px');
+    dot.style.setProperty('--dur', (2.8 + rand() * 4.4).toFixed(2) + 's');
+    dot.style.setProperty('--delay', (-rand() * 7).toFixed(2) + 's');
+    dot.style.setProperty('--min', (0.08 + rand() * 0.16).toFixed(2));
+    dot.style.setProperty('--max', (0.55 + rand() * 0.4).toFixed(2));
+    frag.appendChild(dot);
+  }
+  layer.appendChild(frag);
 })();
 </script>
 </body>
