@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>우리의 종이별 일기</title>
+<meta name="description" content="친구와 같이 밤하늘에 종이별을 접어 띄워보세요">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="우리의 종이별 일기">
+<meta property="og:title" content="우리의 종이별 일기">
+<meta property="og:description" content="친구와 같이 밤하늘에 종이별을 접어 띄워보세요">
+<meta property="og:url" content="https://wooyo1126.github.io/5tarwithMe/">
+<meta property="og:image" content="https://wooyo1126.github.io/5tarwithMe/night-sky.png">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 @font-face {
   font-family: 'Gellyroll';
@@ -597,6 +605,36 @@ html, body {
   transform: scale(1.1);
 }
 
+.color-swatch-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.color-swatch-del {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  background: rgba(10, 26, 78, 0.94);
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 11px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  z-index: 2;
+  -webkit-tap-highlight-color: transparent;
+}
+.color-swatch-del:active { transform: scale(0.9); }
+
 .font-picker {
   display: flex;
   gap: 6px;
@@ -766,6 +804,26 @@ html, body {
   font-family: 'Gellyroll', 'Pretendard', sans-serif;
   font-size: 13px;
   cursor: pointer;
+}
+
+.palette-edit-btn {
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.1);
+  color: #FFFFFF;
+  font-family: 'Gellyroll', 'Pretendard', sans-serif;
+  font-size: 12.5px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+}
+.palette-edit-btn.on {
+  background: var(--accent-btn);
+  border-color: rgba(255, 255, 255, 0.8);
 }
 
 .credits-list {
@@ -1360,10 +1418,17 @@ html, body {
   color: #FFFFFF;
   letter-spacing: 0.5px;
 }
-.guide-close {
+.guide-close-wrap {
   position: absolute;
   top: 0;
   right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  z-index: 3;
+}
+.guide-close {
   width: 38px;
   height: 38px;
   border-radius: 12px;
@@ -1374,6 +1439,17 @@ html, body {
   cursor: pointer;
 }
 .guide-close:active { opacity: 0.7; }
+.guide-cancel-btn {
+  border: none;
+  background: transparent;
+  padding: 2px 4px;
+  color: rgba(255, 255, 255, 0.72);
+  font-family: 'Gellyroll', 'Pretendard', sans-serif;
+  font-size: 10.5px;
+  line-height: 1.1;
+  cursor: pointer;
+}
+.guide-cancel-btn:active { opacity: 0.6; }
 .guide-viewport {
   overflow: hidden;
   width: 100%;
@@ -1468,6 +1544,313 @@ html, body {
   cursor: default;
 }
 .guide-nav-btn:not(:disabled):active { opacity: 0.75; }
+
+/* 방장 별 배지 */
+.owner-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  margin-left: 4px;
+  vertical-align: middle;
+  flex-shrink: 0;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+}
+.owner-badge svg { width: 100%; height: 100%; display: block; }
+.menu-profile-name-row {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+.menu-item-icon svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+  margin: 0 auto;
+}
+.menu-item-icon { display: inline-flex; align-items: center; justify-content: center; }
+
+/* 자체 커스텀 색상 피커 */
+.cp-backdrop { z-index: 56; }
+.cp-modal {
+  width: 100%;
+  max-width: 340px;
+  border-radius: 26px;
+  padding: 16px 16px 18px;
+  background: linear-gradient(180deg, rgba(23, 40, 100, 0.96) 0%, rgba(9, 16, 44, 0.98) 100%);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 26px 60px rgba(0, 0, 0, 0.55);
+  color: #FFFFFF;
+}
+.cp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.cp-head h3 {
+  margin: 0;
+  font-family: 'Gellyroll', 'Pretendard', sans-serif;
+  font-size: 18px;
+  font-weight: 400;
+  color: #FFFFFF;
+}
+.cp-wheel {
+  position: relative;
+  width: 252px;
+  height: 252px;
+  margin: 2px auto 12px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: crosshair;
+}
+.cp-hue-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+.cp-diamond {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) rotate(45deg);
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.4), 0 6px 18px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+.cp-handle {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border-radius: 50%;
+  border: 2.5px solid #FFFFFF;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+  box-sizing: border-box;
+}
+.cp-opacity-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.cp-opacity-track {
+  position: relative;
+  flex: 1;
+  height: 26px;
+  border-radius: 999px;
+  cursor: pointer;
+  touch-action: none;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: repeating-conic-gradient(#e2e7f2 0% 25%, #ffffff 0% 50%) 50% / 12px 12px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+.cp-opacity-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  pointer-events: none;
+}
+.cp-opacity-thumb {
+  position: absolute;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border-radius: 50%;
+  border: 2.5px solid #FFFFFF;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  box-sizing: border-box;
+}
+.cp-opacity-val {
+  width: 42px;
+  text-align: right;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.92);
+  flex-shrink: 0;
+}
+.cp-bottom {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cp-preview-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+.cp-preview-chip {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: repeating-conic-gradient(#cbd5e1 0% 25%, #f8fafc 0% 50%) 50% / 10px 10px;
+}
+.cp-preview-chip > i {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.cp-preview-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: 11.5px;
+  line-height: 1.25;
+}
+.cp-preview-text strong {
+  font-size: 13.5px;
+  letter-spacing: 0.4px;
+  color: #FFFFFF;
+}
+.cp-preview-text span { color: var(--text-sub); }
+.cp-add-btn {
+  flex-shrink: 0;
+  min-height: 46px;
+  padding: 0 16px;
+  border-radius: 14px;
+  font-size: 14.5px;
+}
+
+/* 방 관리 모달 */
+.room-manage-modal {
+  max-width: 348px;
+  max-height: 84vh;
+  overflow-y: auto;
+}
+.rm-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.rm-head h3 { margin: 0; }
+.rm-section { margin-bottom: 16px; }
+.rm-label {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #FFFFFF;
+  margin-bottom: 6px;
+}
+.rm-desc {
+  margin: 0 0 8px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--text-sub);
+  word-break: keep-all;
+}
+.rm-pw-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.rm-pw-input { margin-bottom: 0; flex: 1; min-width: 0; }
+.rm-save-btn { flex-shrink: 0; min-height: 46px; padding: 0 14px; }
+.rm-hint {
+  margin: 6px 2px 0;
+  min-height: 16px;
+  font-size: 11.5px;
+  color: var(--text-sub);
+}
+.rm-members {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 210px;
+  overflow-y: auto;
+}
+.rm-member-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.09);
+}
+.rm-member-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.rm-member-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.18);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+}
+.rm-member-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.rm-member-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #FFFFFF;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 150px;
+}
+.rm-member-sub {
+  font-size: 10.5px;
+  color: var(--text-sub);
+}
+.rm-toggle {
+  flex-shrink: 0;
+  min-height: 32px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.85);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.rm-toggle.on {
+  border-color: rgba(253, 224, 71, 0.85);
+  background: rgba(253, 224, 71, 0.22);
+  color: #FEF08A;
+}
+.rm-empty {
+  padding: 14px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.07);
+  font-size: 12px;
+  text-align: center;
+  color: var(--text-sub);
+  line-height: 1.5;
+}
 </style>
 </head>
 <body>
@@ -1504,7 +1887,7 @@ html, body {
         <button class="top-menu-item" id="menuProfileBtn" type="button" role="menuitem">
           <span class="menu-profile-avatar" id="menuProfileAvatar" aria-hidden="true"></span>
           <span class="menu-profile-text">
-            <span class="menu-profile-name" id="menuProfileName">프로필</span>
+            <span class="menu-profile-name-row"><span class="menu-profile-name" id="menuProfileName">프로필</span><span id="menuProfileBadge"></span></span>
             <span class="menu-profile-sub">눌러서 프로필 수정</span>
           </span>
         </button>
@@ -1513,6 +1896,7 @@ html, body {
         <button class="top-menu-item" id="noticeBtn" type="button" role="menuitem"><span class="menu-item-icon" aria-hidden="true">◈</span><span>공지</span></button>
         <button class="top-menu-item" id="guideBtn" type="button" role="menuitem"><span class="menu-item-icon" aria-hidden="true">?</span><span>사용 방법</span></button>
         <div class="top-menu-divider" role="separator"></div>
+        <button class="top-menu-item hidden" id="roomManageBtn" type="button" role="menuitem"><span class="menu-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.9 19.3a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.7 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9.1a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.08a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.56 1.03z"/></svg></span><span>방 관리</span></button>
         <button class="top-menu-item" id="shareRoomBtn" type="button" role="menuitem"><span class="menu-item-icon" aria-hidden="true">↗</span><span>링크 공유</span></button>
       </div>
     </div>
@@ -1537,11 +1921,6 @@ html, body {
 
     <div id="writeMode">
       <div class="color-palette" id="colorPalette" role="radiogroup" aria-label="종이별 색깔"></div>
-      <div class="add-color-row hidden" id="addColorRow">
-        <input type="color" id="newColorPicker" value="#A78BFA" style="width:40px;height:36px;border:none;border-radius:10px;background:transparent;cursor:pointer;">
-        <button class="add-color-confirm" id="confirmAddColorBtn" type="button">색종이 추가하기</button>
-        <button class="cancel-fold" id="cancelAddColorBtn" type="button" style="margin-top:0;">취소</button>
-      </div>
       <div class="paper-strip" id="paperStrip">
         <textarea class="strip-input" id="stripInput" rows="3" maxlength="500"
           placeholder="친구한테 남기고픈 말, 친구와 공유하고 싶은 일을 적어보기"></textarea>
@@ -1599,6 +1978,61 @@ html, body {
 </div>
 
 
+<div class="modal-backdrop cp-backdrop" id="colorPickerBackdrop">
+  <div class="cp-modal" id="colorPickerModal" role="dialog" aria-modal="true" aria-labelledby="cpTitle">
+    <div class="cp-head">
+      <h3 id="cpTitle">색종이 색 고르기</h3>
+      <button class="sheet-close" id="cpCloseBtn" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="cp-wheel" id="cpWheel">
+      <canvas class="cp-hue-canvas" id="cpHueCanvas" aria-hidden="true"></canvas>
+      <div class="cp-diamond" id="cpDiamond"></div>
+      <div class="cp-handle" id="cpHueHandle"></div>
+      <div class="cp-handle" id="cpSvHandle"></div>
+    </div>
+    <div class="cp-opacity-row">
+      <div class="cp-opacity-track" id="cpOpacityTrack" role="slider" aria-label="불투명도" aria-valuemin="25" aria-valuemax="100" aria-valuenow="100">
+        <div class="cp-opacity-fill" id="cpOpacityFill"></div>
+        <div class="cp-opacity-thumb" id="cpOpacityThumb"></div>
+      </div>
+      <span class="cp-opacity-val" id="cpOpacityVal">100%</span>
+    </div>
+    <div class="cp-bottom">
+      <div class="cp-preview-wrap">
+        <div class="cp-preview-chip"><i id="cpPreviewFill"></i></div>
+        <div class="cp-preview-text">
+          <strong id="cpHexLabel">#A78BFA</strong>
+          <span id="cpAlphaLabel">불투명도 100%</span>
+        </div>
+      </div>
+      <button class="add-color-confirm cp-add-btn" id="cpAddBtn" type="button">추가하기</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="roomManageBackdrop">
+  <div class="title-modal room-manage-modal" role="dialog" aria-modal="true" aria-labelledby="roomManageTitle">
+    <div class="rm-head">
+      <h3 id="roomManageTitle">방 관리</h3>
+      <button class="sheet-close" id="roomManageCloseBtn" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="rm-section">
+      <div class="rm-label">방 비밀번호 변경</div>
+      <div class="rm-pw-row">
+        <input class="title-input rm-pw-input" id="roomPwEditInput" type="password" maxlength="30" placeholder="새 비밀번호 (비우면 해제)">
+        <button class="title-save-btn rm-save-btn" id="roomPwSaveBtn" type="button">저장</button>
+      </div>
+      <p class="rm-hint" id="roomPwStateMsg"></p>
+    </div>
+    <div class="rm-section">
+      <div class="rm-label">지울 권한 부여</div>
+      <p class="rm-desc">권한을 준 친구는 이 방의 모든 종이별과 댓글을 지울 수 있어.</p>
+      <div class="rm-members" id="roomMembersList"></div>
+    </div>
+    <button class="title-cancel-btn" id="roomManageDoneBtn" type="button" style="width:100%;">닫기</button>
+  </div>
+</div>
+
 <div class="modal-backdrop" id="titleModalBackdrop">
   <div class="title-modal">
     <h3>밤하늘 이름 바꾸기</h3>
@@ -1648,7 +2082,10 @@ html, body {
   <div class="guide-modal" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
     <div class="guide-head">
       <h3 id="guideTitle">사용방법</h3>
-      <button class="guide-close" id="guideCloseBtn" type="button" aria-label="닫기">✕</button>
+      <div class="guide-close-wrap">
+        <button class="guide-close" id="guideCloseBtn" type="button" aria-label="닫기">✕</button>
+        <button class="guide-cancel-btn" id="guideCancelBtn" type="button">취소</button>
+      </div>
     </div>
     <div class="guide-viewport" id="guideViewport">
       <div class="guide-track" id="guideTrack">
@@ -1701,9 +2138,11 @@ html, body {
             <circle cx="100" cy="122" r="11" fill="#5A6E97" stroke="rgba(255,255,255,0.55)" stroke-width="1.2"/>
             <circle cx="130" cy="122" r="11" fill="#FCE8B4" stroke="rgba(255,255,255,0.55)" stroke-width="1.2"/>
             <circle cx="160" cy="122" r="11" fill="#A78BFA" stroke="rgba(255,255,255,0.55)" stroke-width="1.2"/>
-            <circle cx="190" cy="122" r="11" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.8)" stroke-width="1.2" stroke-dasharray="3 3"/>
-            <line x1="186" y1="122" x2="194" y2="122" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"/>
-            <line x1="190" y1="118" x2="190" y2="126" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"/>
+            <circle cx="190" cy="122" r="11" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.85)" stroke-width="1.2"/>
+            <path d="M190 115.5 C190.4 119.2 192.8 121.6 196.5 122 C192.8 122.4 190.4 124.8 190 128.5 C189.6 124.8 187.2 122.4 183.5 122 C187.2 121.6 189.6 119.2 190 115.5 Z" fill="#FCE8B4"/>
+            <circle cx="220" cy="122" r="11" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.8)" stroke-width="1.2" stroke-dasharray="3 3"/>
+            <line x1="216" y1="122" x2="224" y2="122" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"/>
+            <line x1="220" y1="118" x2="220" y2="126" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"/>
             <rect x="54" y="146" width="192" height="66" rx="10" fill="#FDFFFF" stroke="rgba(30,27,58,0.18)" stroke-width="1"/>
             <text x="66" y="164" font-size="10.5" fill="rgba(30,27,58,0.42)">오늘의 한 줄을 적어봐...</text>
             <line x1="66" y1="170" x2="222" y2="170" stroke="rgba(30,27,58,0.14)" stroke-width="1"/>
@@ -1713,19 +2152,110 @@ html, body {
             <text x="93" y="231" font-size="8.5" fill="#FFFFFF" text-anchor="middle">＋ 사진 붙이기</text>
             <rect x="96" y="244" width="108" height="28" rx="14" fill="#4B659B" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
             <text x="150" y="262" font-size="10.5" fill="#FFFFFF" text-anchor="middle">별 접으러 가기</text>
-            <text x="56" y="48" font-size="17" fill="#FFFFFF" text-anchor="middle">색상선택</text>
-            <line x1="50" y1="58" x2="63" y2="102" stroke="rgba(255,255,255,0.8)" stroke-width="1.6" stroke-linecap="round"/>
-            <circle cx="64" cy="106" r="2.6" fill="#FFFFFF"/>
-            <text x="244" y="48" font-size="17" fill="#FFFFFF" text-anchor="middle">글쓰기</text>
-            <line x1="240" y1="58" x2="210" y2="143" stroke="rgba(255,255,255,0.8)" stroke-width="1.6" stroke-linecap="round"/>
-            <line x1="210" y1="143" x2="205" y2="158" stroke="#3B5288" stroke-width="1.6" stroke-linecap="round"/>
-            <circle cx="204.5" cy="162" r="2.6" fill="#3B5288"/>
-            <text x="150" y="326" font-size="17" fill="#FFFFFF" text-anchor="middle">접기</text>
+            <text x="52" y="26" font-size="15" fill="#FFFFFF" text-anchor="middle">색상선택</text>
+            <line x1="46" y1="34" x2="62" y2="103" stroke="rgba(255,255,255,0.8)" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="63" cy="107" r="2.6" fill="#FFFFFF"/>
+            <text x="146" y="26" font-size="15" fill="#FFFFFF" text-anchor="middle">랜덤</text>
+            <line x1="150" y1="34" x2="186" y2="103" stroke="rgba(255,255,255,0.8)" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="187" cy="107" r="2.6" fill="#FFFFFF"/>
+            <text x="222" y="26" font-size="15" fill="#FFFFFF" text-anchor="middle">색상 추가</text>
+            <line x1="232" y1="34" x2="224" y2="103" stroke="rgba(255,255,255,0.8)" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="222" cy="107" r="2.6" fill="#FFFFFF"/>
+            <text x="256" y="64" font-size="15" fill="#FFFFFF" text-anchor="middle">글쓰기</text>
+            <line x1="256" y1="72" x2="232" y2="140" stroke="rgba(255,255,255,0.8)" stroke-width="1.6" stroke-linecap="round"/>
+            <line x1="232" y1="140" x2="229" y2="150" stroke="#3B5288" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="228.5" cy="153" r="2.6" fill="#3B5288"/>
+            <text x="150" y="326" font-size="17" fill="#FFFFFF" text-anchor="middle">종이별 접기</text>
             <line x1="150" y1="304" x2="150" y2="278" stroke="rgba(255,255,255,0.8)" stroke-width="1.6" stroke-linecap="round"/>
             <circle cx="150" cy="274" r="2.6" fill="#FFFFFF"/>
           </svg>
         </section>
-        <section class="guide-card" aria-label="3번 카드: 별 생성 완료">
+        <section class="guide-card" aria-label="3번 카드: 색종이 색 추가">
+          <svg class="guide-svg" viewBox="0 0 300 350" role="img" aria-label="색종이 색 추가 안내: 바깥 원에서 색상, 마름모에서 밝기와 채도, 불투명도 조절">
+            <defs>
+              <linearGradient id="guidePicker3" x1="0" y1="0" x2="0.6" y2="1">
+                <stop offset="0%" stop-color="#22326F"/>
+                <stop offset="100%" stop-color="#0B1234"/>
+              </linearGradient>
+              <radialGradient id="cpWhite3" cx="106" cy="131" r="70" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.96"/>
+                <stop offset="55%" stop-color="#FFFFFF" stop-opacity="0.12"/>
+                <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="cpBlack3" cx="106" cy="186" r="62" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#000000" stop-opacity="0.95"/>
+                <stop offset="60%" stop-color="#000000" stop-opacity="0.25"/>
+                <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="cpBlackLeft3" cx="78" cy="158" r="46" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#000000" stop-opacity="0.85"/>
+                <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+              </radialGradient>
+              <pattern id="cpCheck3" width="8" height="8" patternUnits="userSpaceOnUse">
+                <rect width="8" height="8" fill="#DCE3F2"/>
+                <rect width="4" height="4" fill="#FFFFFF"/>
+                <rect x="4" y="4" width="4" height="4" fill="#FFFFFF"/>
+              </pattern>
+              <linearGradient id="cpOpacity3" x1="66" y1="0" x2="210" y2="0" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#7C4DFF" stop-opacity="0.25"/>
+                <stop offset="100%" stop-color="#7C4DFF" stop-opacity="1"/>
+              </linearGradient>
+              <clipPath id="cpTrackClip3"><rect x="66" y="226" width="144" height="14" rx="7"/></clipPath>
+            </defs>
+            <rect x="34" y="64" width="232" height="222" rx="20" fill="url(#guidePicker3)" stroke="rgba(255,255,255,0.6)" stroke-width="1.5"/>
+            <g>
+              <path d="M106.00 112.00 A46 46 0 0 1 118.37 113.69 L114.61 127.18 A32 32 0 0 0 106.00 126.00 Z" fill="hsl(0, 100%, 50%)"/>
+              <path d="M117.91 113.57 A46 46 0 0 1 129.42 118.41 L122.29 130.46 A32 32 0 0 0 114.28 127.09 Z" fill="hsl(15, 100%, 50%)"/>
+              <path d="M129.00 118.16 A46 46 0 0 1 138.87 125.82 L128.86 135.61 A32 32 0 0 0 122.00 130.29 Z" fill="hsl(30, 100%, 50%)"/>
+              <path d="M138.53 125.47 A46 46 0 0 1 146.08 135.42 L133.88 142.29 A32 32 0 0 0 128.63 135.37 Z" fill="hsl(45, 100%, 50%)"/>
+              <path d="M145.84 135.00 A46 46 0 0 1 150.55 146.56 L136.99 150.04 A32 32 0 0 0 133.71 142.00 Z" fill="hsl(60, 100%, 50%)"/>
+              <path d="M150.43 146.09 A46 46 0 0 1 152.00 158.48 L138.00 158.34 A32 32 0 0 0 136.91 149.72 Z" fill="hsl(75, 100%, 50%)"/>
+              <path d="M152.00 158.00 A46 46 0 0 1 150.31 170.37 L136.82 166.61 A32 32 0 0 0 138.00 158.00 Z" fill="hsl(90, 100%, 50%)"/>
+              <path d="M150.43 169.91 A46 46 0 0 1 145.59 181.42 L133.54 174.29 A32 32 0 0 0 136.91 166.28 Z" fill="hsl(105, 100%, 50%)"/>
+              <path d="M145.84 181.00 A46 46 0 0 1 138.18 190.87 L128.39 180.86 A32 32 0 0 0 133.71 174.00 Z" fill="hsl(120, 100%, 50%)"/>
+              <path d="M138.53 190.53 A46 46 0 0 1 128.58 198.08 L121.71 185.88 A32 32 0 0 0 128.63 180.63 Z" fill="hsl(135, 100%, 50%)"/>
+              <path d="M129.00 197.84 A46 46 0 0 1 117.44 202.55 L113.96 188.99 A32 32 0 0 0 122.00 185.71 Z" fill="hsl(150, 100%, 50%)"/>
+              <path d="M117.91 202.43 A46 46 0 0 1 105.52 204.00 L105.66 190.00 A32 32 0 0 0 114.28 188.91 Z" fill="hsl(165, 100%, 50%)"/>
+              <path d="M106.00 204.00 A46 46 0 0 1 93.63 202.31 L97.39 188.82 A32 32 0 0 0 106.00 190.00 Z" fill="hsl(180, 100%, 50%)"/>
+              <path d="M94.09 202.43 A46 46 0 0 1 82.58 197.59 L89.71 185.54 A32 32 0 0 0 97.72 188.91 Z" fill="hsl(195, 100%, 50%)"/>
+              <path d="M83.00 197.84 A46 46 0 0 1 73.13 190.18 L83.14 180.39 A32 32 0 0 0 90.00 185.71 Z" fill="hsl(210, 100%, 50%)"/>
+              <path d="M73.47 190.53 A46 46 0 0 1 65.92 180.58 L78.12 173.71 A32 32 0 0 0 83.37 180.63 Z" fill="hsl(225, 100%, 50%)"/>
+              <path d="M66.16 181.00 A46 46 0 0 1 61.45 169.44 L75.01 165.96 A32 32 0 0 0 78.29 174.00 Z" fill="hsl(240, 100%, 50%)"/>
+              <path d="M61.57 169.91 A46 46 0 0 1 60.00 157.52 L74.00 157.66 A32 32 0 0 0 75.09 166.28 Z" fill="hsl(255, 100%, 50%)"/>
+              <path d="M60.00 158.00 A46 46 0 0 1 61.69 145.63 L75.18 149.39 A32 32 0 0 0 74.00 158.00 Z" fill="hsl(270, 100%, 50%)"/>
+              <path d="M61.57 146.09 A46 46 0 0 1 66.41 134.58 L78.46 141.71 A32 32 0 0 0 75.09 149.72 Z" fill="hsl(285, 100%, 50%)"/>
+              <path d="M66.16 135.00 A46 46 0 0 1 73.82 125.13 L83.61 135.14 A32 32 0 0 0 78.29 142.00 Z" fill="hsl(300, 100%, 50%)"/>
+              <path d="M73.47 125.47 A46 46 0 0 1 83.42 117.92 L90.29 130.12 A32 32 0 0 0 83.37 135.37 Z" fill="hsl(315, 100%, 50%)"/>
+              <path d="M83.00 118.16 A46 46 0 0 1 94.56 113.45 L98.04 127.01 A32 32 0 0 0 90.00 130.29 Z" fill="hsl(330, 100%, 50%)"/>
+              <path d="M94.09 113.57 A46 46 0 0 1 106.48 112.00 L106.34 126.00 A32 32 0 0 0 97.72 127.09 Z" fill="hsl(345, 100%, 50%)"/>
+            </g>
+            <polygon points="106,131.5 132.5,158 106,184.5 79.5,158" fill="#7C4DFF"/>
+            <polygon points="106,131.5 132.5,158 106,184.5 79.5,158" fill="url(#cpWhite3)"/>
+            <polygon points="106,131.5 132.5,158 106,184.5 79.5,158" fill="url(#cpBlack3)"/>
+            <polygon points="106,131.5 132.5,158 106,184.5 79.5,158" fill="url(#cpBlackLeft3)"/>
+            <polygon points="106,131.5 132.5,158 106,184.5 79.5,158" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1"/>
+            <circle cx="68.3" cy="168.1" r="5.5" fill="hsl(255, 100%, 50%)" stroke="#FFFFFF" stroke-width="2"/>
+            <circle cx="114" cy="150" r="3.8" fill="#7C4DFF" stroke="#FFFFFF" stroke-width="2"/>
+            <g clip-path="url(#cpTrackClip3)">
+              <rect x="66" y="226" width="144" height="14" fill="url(#cpCheck3)"/>
+              <rect x="66" y="226" width="144" height="14" fill="url(#cpOpacity3)"/>
+            </g>
+            <rect x="66" y="226" width="144" height="14" rx="7" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1"/>
+            <circle cx="140" cy="233" r="6.5" fill="#7C4DFF" fill-opacity="0.72" stroke="#FFFFFF" stroke-width="2"/>
+            <text x="106" y="86" font-size="13" fill="#FFFFFF" text-anchor="middle">1. 바깥 원에서 색상</text>
+            <line x1="106" y1="93" x2="106" y2="109" stroke="rgba(255,255,255,0.85)" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="106" cy="112" r="2.6" fill="#FFFFFF"/>
+            <text x="160" y="153" font-size="13" fill="#FFFFFF" text-anchor="start">2. 마름모에서</text>
+            <text x="160" y="169" font-size="13" fill="#FFFFFF" text-anchor="start">밝기·채도</text>
+            <line x1="157" y1="158" x2="137" y2="158" stroke="rgba(255,255,255,0.85)" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="133.5" cy="158" r="2.6" fill="#FFFFFF"/>
+            <line x1="148" y1="262" x2="141" y2="243" stroke="rgba(255,255,255,0.85)" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="140" cy="240" r="2.6" fill="#FFFFFF"/>
+            <text x="150" y="276" font-size="13" fill="#FFFFFF" text-anchor="middle">3. 불투명도 조절</text>
+            <text x="150" y="324" font-size="16" fill="#FFFFFF" text-anchor="middle">색상을 눌러 색깔 변경</text>
+          </svg>
+        </section>
+        <section class="guide-card" aria-label="4번 카드: 별 생성 완료">
           <svg class="guide-svg" viewBox="0 0 300 350" role="img" aria-label="별 생성 완료: 밤하늘 가운데 반짝이는 종이별">
             <defs>
               <radialGradient id="guideNight3" cx="50%" cy="38%" r="75%">
@@ -1768,6 +2298,7 @@ html, body {
       <button class="guide-dot active" type="button" aria-label="1번 카드" aria-current="true"></button>
       <button class="guide-dot" type="button" aria-label="2번 카드"></button>
       <button class="guide-dot" type="button" aria-label="3번 카드"></button>
+      <button class="guide-dot" type="button" aria-label="4번 카드"></button>
     </div>
     <div class="guide-nav">
       <button class="guide-nav-btn" id="guidePrevBtn" type="button" disabled>이전</button>
@@ -1783,6 +2314,26 @@ html, body {
   const SB_URL = 'https://iwugnlvbnpvaurwpkldp.supabase.co';
   const SB_KEY = 'sb_publishable_H4kVY17lyqMY77hlw0xCqg_oBpD1wwI';
   const PROFILE_KEY = '5tarwithMe_profile_v1';
+  const CLIENT_ID_KEY = '5tarwithMe_client_id_v1';
+  let cachedClientId = '';
+  function getClientId() {
+    if (cachedClientId) return cachedClientId;
+    let id = '';
+    try { id = localStorage.getItem(CLIENT_ID_KEY) || ''; } catch (e) { id = ''; }
+    if (!id) {
+      try {
+        if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+          id = window.crypto.randomUUID();
+        }
+      } catch (e) {}
+      if (!id) {
+        id = 'cid-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10);
+      }
+      try { localStorage.setItem(CLIENT_ID_KEY, id); } catch (e) {}
+    }
+    cachedClientId = id;
+    return id;
+  }
   const DEFAULT_TITLE = '우리의 종이별 일기';
   const LEGACY_DEFAULT_TITLE = '5tar with M3 (우리의 종이별 일기)';
   function normalizeTitle(raw) {
@@ -1793,10 +2344,60 @@ html, body {
 
   const CUSTOM_COLORS_KEY = '5tarwithMe_custom_colors_v1';
   const COLORS = [
-    { id: 'white',  name: '흰색',   bg: '#FDFFFF', glow: '#E2E8F0', strip: '#FDFFFF', dark: false },
-    { id: 'blue',   name: '파란색', bg: '#5A6E97', glow: '#93B4E8', strip: '#5A6E97', dark: true },
-    { id: 'yellow', name: '노란색', bg: '#FCE8B4', glow: '#FDE047', strip: '#FCE8B4', dark: false }
+    { id: 'white',  name: '흰색',   bg: '#FDFFFF', glow: '#E2E8F0', strip: '#FDFFFF', dark: false, alpha: 1, alphaPct: 100 },
+    { id: 'blue',   name: '파란색', bg: '#5A6E97', glow: '#93B4E8', strip: '#5A6E97', dark: true, alpha: 1, alphaPct: 100 },
+    { id: 'yellow', name: '노란색', bg: '#FCE8B4', glow: '#FDE047', strip: '#FCE8B4', dark: false, alpha: 1, alphaPct: 100 }
   ];
+
+  function hexToRgb(hex) {
+    const h = (hex || '#FFFFFF').replace('#', '');
+    if (h.length !== 6) return [255, 255, 255];
+    return [parseInt(h.slice(0,2), 16), parseInt(h.slice(2,4), 16), parseInt(h.slice(4,6), 16)];
+  }
+
+  function hexToRgba(hex, a) {
+    const c = hexToRgb(hex);
+    return 'rgba(' + c[0] + ', ' + c[1] + ', ' + c[2] + ', ' + a + ')';
+  }
+
+  function rgbToHex(r, g, b) {
+    const f = n => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0');
+    return '#' + f(r) + f(g) + f(b);
+  }
+
+  function hsvToRgb(h, s, v) {
+    const hh = ((h % 360) + 360) % 360;
+    const c = v * s;
+    const x = c * (1 - Math.abs(((hh / 60) % 2) - 1));
+    const m = v - c;
+    let r = 0, g = 0, b = 0;
+    if (hh < 60) { r = c; g = x; }
+    else if (hh < 120) { r = x; g = c; }
+    else if (hh < 180) { g = c; b = x; }
+    else if (hh < 240) { g = x; b = c; }
+    else if (hh < 300) { r = x; b = c; }
+    else { r = c; b = x; }
+    return [Math.round((r + m) * 255), Math.round((g + m) * 255), Math.round((b + m) * 255)];
+  }
+
+  function hsvToHex(h, s, v) {
+    const c = hsvToRgb(h, s, v);
+    return rgbToHex(c[0], c[1], c[2]);
+  }
+
+  function rgbToHsv(r, g, b) {
+    const rr = r / 255, gg = g / 255, bb = b / 255;
+    const max = Math.max(rr, gg, bb), min = Math.min(rr, gg, bb);
+    const d = max - min;
+    let h = 0;
+    if (d > 0) {
+      if (max === rr) h = 60 * (((gg - bb) / d) % 6);
+      else if (max === gg) h = 60 * ((bb - rr) / d + 2);
+      else h = 60 * ((rr - gg) / d + 4);
+    }
+    if (h < 0) h += 360;
+    return { h: h, s: max === 0 ? 0 : d / max, v: max };
+  }
 
   function isHexDark(hex) {
     const h = (hex || '#FFFFFF').replace('#', '');
@@ -1807,22 +2408,40 @@ html, body {
     return (0.299 * r + 0.587 * g + 0.114 * b) < 140;
   }
 
-  function makeCustomColor(hex) {
+  function makeCustomColor(hex, alpha) {
+    const h = (/^#[0-9a-fA-F]{6}$/.test(hex || '')) ? hex.toLowerCase() : '#ffffff';
+    let a = (typeof alpha === 'number' && isFinite(alpha)) ? alpha : 1;
+    a = Math.max(0.25, Math.min(1, a));
+    const pct = Math.round(a * 100);
+    a = pct / 100;
     return {
-      id: 'custom_' + hex.toLowerCase(),
+      id: 'custom_' + h + (pct < 100 ? '_a' + pct : ''),
       name: '내 색종이',
-      bg: hex,
-      glow: hex,
-      strip: hex,
-      customHex: hex,
-      dark: isHexDark(hex)
+      bg: h,
+      glow: h,
+      strip: pct < 100 ? hexToRgba(h, a) : h,
+      customHex: h,
+      alpha: a,
+      alphaPct: pct,
+      dark: isHexDark(h)
     };
   }
 
   function loadSavedCustomColors() {
     try {
       const arr = JSON.parse(localStorage.getItem(CUSTOM_COLORS_KEY));
-      return Array.isArray(arr) ? arr : [];
+      if (!Array.isArray(arr)) return [];
+      const out = [];
+      arr.forEach(item => {
+        if (typeof item === 'string' && /^#[0-9a-fA-F]{6}$/.test(item)) {
+          out.push({ hex: item.toLowerCase(), alpha: 1 });
+        } else if (item && typeof item.hex === 'string' && /^#[0-9a-fA-F]{6}$/.test(item.hex)) {
+          let a = (typeof item.alpha === 'number' && isFinite(item.alpha)) ? item.alpha : 1;
+          a = Math.max(0.25, Math.min(1, a));
+          out.push({ hex: item.hex.toLowerCase(), alpha: Math.round(a * 100) / 100 });
+        }
+      });
+      return out;
     } catch (e) { return []; }
   }
 
@@ -1867,6 +2486,9 @@ html, body {
   let remoteStars = [];
   let titleRowId = null;
   let lastRenderSig = '';
+  let roomMeta = { id: null, ownerId: '', managers: [], pw: '' };
+  let ownerClaimBusy = false;
+  let lastOwnerClaimAt = 0;
 
   const onboardScreen = document.getElementById('onboardScreen');
   const mainScreen = document.getElementById('mainScreen');
@@ -1880,6 +2502,8 @@ html, body {
   const menuProfileBtn = document.getElementById('menuProfileBtn');
   const menuProfileAvatar = document.getElementById('menuProfileAvatar');
   const menuProfileName = document.getElementById('menuProfileName');
+  const menuProfileBadge = document.getElementById('menuProfileBadge');
+  const roomManageBtn = document.getElementById('roomManageBtn');
   const toastMsg = document.getElementById('toastMsg');
   const roomStatusMsg = document.getElementById('roomStatusMsg');
 
@@ -1964,6 +2588,7 @@ html, body {
   const modalPhotoWrap = document.getElementById('modalPhotoWrap');
   const modalPhoto = document.getElementById('modalPhoto');
   const modalBody = document.getElementById('modalBody');
+  const modalDeleteBtn = document.getElementById('modalDeleteBtn');
 
   const skyTitleText = document.getElementById('skyTitleText');
   const titleModalBackdrop = document.getElementById('titleModalBackdrop');
@@ -2033,6 +2658,43 @@ html, body {
     mainScreen.classList.add('hidden');
   }
 
+  function createOwnerBadge() {
+    const span = document.createElement('span');
+    span.className = 'owner-badge';
+    span.title = '방장';
+    span.setAttribute('aria-label', '방장');
+    span.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.8.7-5.1 4.6 1.5 6.7L12 17.3 5.9 20.7l1.5-6.7L2.3 9.4l6.8-.7z" fill="#FFD86B" stroke="#F5B02E" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+    return span;
+  }
+
+  function isRoomOwner() {
+    return !!roomMeta.ownerId && roomMeta.ownerId === getClientId();
+  }
+
+  function isRoomManager() {
+    return Array.isArray(roomMeta.managers) && roomMeta.managers.indexOf(getClientId()) !== -1;
+  }
+
+  function isOwnerAuthor(authorId) {
+    return !!roomMeta.ownerId && !!authorId && authorId === roomMeta.ownerId;
+  }
+
+  function canDeleteStar(star) {
+    if (!star) return false;
+    if (isRoomOwner() || isRoomManager()) return true;
+    if (star.authorId) return star.authorId === getClientId();
+    const prof = loadProfile();
+    return !!(prof && prof.nick && star.author === prof.nick);
+  }
+
+  function canDeleteComment(cm) {
+    if (!cm) return false;
+    if (isRoomOwner() || isRoomManager()) return true;
+    if (cm.authorId) return cm.authorId === getClientId();
+    const prof = loadProfile();
+    return !!(prof && prof.nick && cm.author === prof.nick);
+  }
+
   function renderMenuProfile(profile) {
     menuProfileAvatar.innerHTML = '';
     if (profile && profile.photo) {
@@ -2044,6 +2706,10 @@ html, body {
       menuProfileAvatar.textContent = ((profile && profile.nick) || '?').trim().charAt(0) || '?';
     }
     menuProfileName.textContent = (profile && profile.nick) || '프로필';
+    if (menuProfileBadge) {
+      menuProfileBadge.innerHTML = '';
+      if (isRoomOwner()) menuProfileBadge.appendChild(createOwnerBadge());
+    }
   }
 
   function showMain(profile) {
@@ -2125,7 +2791,7 @@ html, body {
           await fetch(SB_URL + '/rest/v1/stars', {
             method: 'POST',
             headers: sbHeaders(),
-            body: JSON.stringify({ room: nextRoom, payload: { kind: 'room_meta', pw: enteredPw } })
+            body: JSON.stringify({ room: nextRoom, payload: { kind: 'room_meta', pw: enteredPw, ownerId: getClientId(), managers: [] } })
           });
         }
         try {
@@ -2151,6 +2817,9 @@ html, body {
       remoteStars = [];
       titleRowId = null;
       lastRenderSig = '';
+      roomMeta = { id: null, ownerId: '', managers: [], pw: '' };
+      lastOwnerClaimAt = 0;
+      updateRoomMetaUI();
       skyTitleText.textContent = DEFAULT_TITLE;
       renderSky();
     }
@@ -2164,25 +2833,42 @@ html, body {
 
   shareRoomBtn.addEventListener('click', async () => {
     closeTopMenu();
+    const prof = loadProfile();
+    const nick = (prof && prof.nick) ? prof.nick : '친구';
     const base = window.location.origin + window.location.pathname;
     const shareUrl = currentRoom === 'main' ? base : (base + '?room=' + encodeURIComponent(currentRoom));
+    let pw = roomMeta.id ? (roomMeta.pw || '') : '';
+    if (!roomMeta.id && currentRoom !== 'main') {
+      try { pw = localStorage.getItem('sky_room_pw_' + currentRoom) || ''; } catch (e) { pw = ''; }
+    }
+    const lines = [nick + '님과 같이 종이별 접자 ✨', shareUrl];
+    if (pw) lines.push('방 비밀번호: ' + pw);
+    const shareText = lines.join('\n');
+    let copied = false;
     try {
-      await navigator.clipboard.writeText(shareUrl);
-      showToast('링크를 복사했어!');
-    } catch (e) {
-      window.prompt('친구한테 아래 주소를 복사해 보내줘!', shareUrl);
+      await navigator.clipboard.writeText(shareText);
+      copied = true;
+    } catch (e) { copied = false; }
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title: '우리의 종이별 일기', text: shareText });
+      } catch (e) {}
+    }
+    if (copied) {
+      showToast(pw ? '초대 문구와 비밀번호를 복사했어!' : '초대 문구를 복사했어!');
+    } else if (typeof navigator.share !== 'function') {
+      window.prompt('친구한테 아래 내용을 복사해 보내줘!', shareText);
     }
   });
 
   function getColorObj(colorId) {
     if (typeof colorId === 'string' && colorId.startsWith('custom_')) {
-      return makeCustomColor(colorId.slice(7));
+      const m = colorId.slice(7).match(/^(#[0-9a-fA-F]{6})(?:_a(\d{1,3}))?$/);
+      if (m) return makeCustomColor(m[1], m[2] ? parseInt(m[2], 10) / 100 : 1);
+      return makeCustomColor('#A78BFA', 1);
     }
     return COLORS.find(c => c.id === colorId) || COLORS[0];
   }
-
-  const addColorRow = document.getElementById('addColorRow');
-  const newColorPicker = document.getElementById('newColorPicker');
 
   function updateStripColor() {
     paperStrip.style.background = selectedColor.strip;
@@ -2258,17 +2944,26 @@ html, body {
     });
   }
 
+  let paletteEditMode = false;
+
   function renderPalette() {
     paletteEl.innerHTML = '';
-    const customList = loadSavedCustomColors().map(makeCustomColor);
+    const customList = loadSavedCustomColors().map(cc => makeCustomColor(cc.hex, cc.alpha));
     const allSwatches = COLORS.concat(customList);
+    if (!customList.length) paletteEditMode = false;
 
-    allSwatches.forEach(c => {
+    allSwatches.forEach((c, idx) => {
+      const isCustom = idx >= COLORS.length;
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'color-swatch' + (selectedColor.id === c.id ? ' active' : '');
       btn.dataset.colorId = c.id;
-      btn.style.background = c.bg;
+      if (typeof c.alpha === 'number' && c.alpha < 1) {
+        btn.style.backgroundImage = 'linear-gradient(' + c.strip + ', ' + c.strip + '), repeating-conic-gradient(rgba(15,23,42,0.28) 0% 25%, rgba(255,255,255,0.45) 0% 50%)';
+        btn.style.backgroundSize = 'auto, 10px 10px';
+      } else {
+        btn.style.background = c.bg;
+      }
       btn.style.boxShadow = 'inset 0 0 0 1px rgba(15,23,42,0.12)';
       btn.setAttribute('aria-label', c.name);
       btn.addEventListener('click', () => {
@@ -2276,7 +2971,32 @@ html, body {
         updateStripColor();
         syncPaletteActive();
       });
-      paletteEl.appendChild(btn);
+      if (isCustom && paletteEditMode) {
+        const wrap = document.createElement('span');
+        wrap.className = 'color-swatch-wrap';
+        wrap.appendChild(btn);
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'color-swatch-del';
+        del.textContent = '✕';
+        del.title = '이 색종이 지우기';
+        del.setAttribute('aria-label', '이 색종이 지우기');
+        del.addEventListener('click', e => {
+          e.stopPropagation();
+          e.preventDefault();
+          const nextList = loadSavedCustomColors().filter(cc => !(cc.hex === c.customHex && Math.round(cc.alpha * 100) === c.alphaPct));
+          saveCustomColors(nextList);
+          if (selectedColor && selectedColor.customHex === c.customHex && selectedColor.alphaPct === c.alphaPct) {
+            selectedColor = COLORS[0];
+          }
+          renderPalette();
+          showToast('색종이를 지웠어!');
+        });
+        wrap.appendChild(del);
+        paletteEl.appendChild(wrap);
+      } else {
+        paletteEl.appendChild(btn);
+      }
     });
 
     const randBtn = document.createElement('button');
@@ -2306,26 +3026,237 @@ html, body {
     addBtn.className = 'add-color-pill';
     addBtn.textContent = '+ 색종이 추가하기';
     addBtn.addEventListener('click', () => {
-      addColorRow.classList.toggle('hidden');
+      openColorPicker();
     });
     paletteEl.appendChild(addBtn);
+
+    if (customList.length > 0) {
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'palette-edit-btn' + (paletteEditMode ? ' on' : '');
+      editBtn.textContent = paletteEditMode ? '완료' : '색종이 편집';
+      editBtn.setAttribute('aria-pressed', paletteEditMode ? 'true' : 'false');
+      editBtn.addEventListener('click', () => {
+        paletteEditMode = !paletteEditMode;
+        renderPalette();
+      });
+      paletteEl.appendChild(editBtn);
+    }
     updateStripColor();
   }
 
-  document.getElementById('confirmAddColorBtn').addEventListener('click', () => {
-    const hex = (newColorPicker.value || '#A78BFA').toLowerCase();
+  /* 자체 커스텀 색상 피커 (Hue 링 + 마름모 S/V + 불투명도 슬라이더) */
+  const colorPickerBackdrop = document.getElementById('colorPickerBackdrop');
+  const cpWheel = document.getElementById('cpWheel');
+  const cpHueCanvas = document.getElementById('cpHueCanvas');
+  const cpDiamond = document.getElementById('cpDiamond');
+  const cpHueHandle = document.getElementById('cpHueHandle');
+  const cpSvHandle = document.getElementById('cpSvHandle');
+  const cpOpacityTrack = document.getElementById('cpOpacityTrack');
+  const cpOpacityFill = document.getElementById('cpOpacityFill');
+  const cpOpacityThumb = document.getElementById('cpOpacityThumb');
+  const cpOpacityVal = document.getElementById('cpOpacityVal');
+  const cpPreviewFill = document.getElementById('cpPreviewFill');
+  const cpHexLabel = document.getElementById('cpHexLabel');
+  const cpAlphaLabel = document.getElementById('cpAlphaLabel');
+  const cpAddBtn = document.getElementById('cpAddBtn');
+  const cp = { h: 255, s: 0.45, v: 0.98, a: 1, drag: null };
+  let cpGeom = null;
+
+  function measurePickerGeometry() {
+    const size = cpWheel.clientWidth || 252;
+    const C = size / 2;
+    const rOut = C - 6;
+    const rIn = rOut * 0.71;
+    const Hd = rIn * 0.86;
+    cpGeom = { size: size, C: C, rOut: rOut, rIn: rIn, Hd: Hd };
+    const side = Hd * Math.SQRT2;
+    cpDiamond.style.width = side + 'px';
+    cpDiamond.style.height = side + 'px';
+  }
+
+  function drawHueRing() {
+    if (!cpGeom) return;
+    const size = cpGeom.size;
+    const dpr = Math.min(2.5, window.devicePixelRatio || 1);
+    cpHueCanvas.width = Math.round(size * dpr);
+    cpHueCanvas.height = Math.round(size * dpr);
+    const ctx = cpHueCanvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, size, size);
+    const mid = (cpGeom.rOut + cpGeom.rIn) / 2;
+    const lw = cpGeom.rOut - cpGeom.rIn;
+    const step = 0.5;
+    for (let a = 0; a < 360; a += step) {
+      const start = (a - 90 - step / 2) * Math.PI / 180;
+      const end = (a - 90 + step / 2 + 0.7) * Math.PI / 180;
+      ctx.beginPath();
+      ctx.arc(cpGeom.C, cpGeom.C, mid, start, end);
+      ctx.lineWidth = lw;
+      ctx.strokeStyle = 'hsl(' + a + ', 100%, 50%)';
+      ctx.stroke();
+    }
+  }
+
+  function renderPicker() {
+    if (!cpGeom) return;
+    const hex = hsvToHex(cp.h, cp.s, cp.v);
+    const rgb = hsvToRgb(cp.h, cp.s, cp.v);
+    const pct = Math.round(cp.a * 100);
+    const rgbStr = rgb[0] + ',' + rgb[1] + ',' + rgb[2];
+
+    cpDiamond.style.background = 'linear-gradient(to bottom, rgba(0,0,0,0), #000000), linear-gradient(to right, #FFFFFF, hsl(' + cp.h + ', 100%, 50%))';
+
+    const th = cp.h * Math.PI / 180;
+    const hMid = (cpGeom.rIn + cpGeom.rOut) / 2;
+    cpHueHandle.style.left = (cpGeom.C + Math.sin(th) * hMid) + 'px';
+    cpHueHandle.style.top = (cpGeom.C - Math.cos(th) * hMid) + 'px';
+    cpHueHandle.style.background = 'hsl(' + cp.h + ', 100%, 50%)';
+
+    const t = 1 - cp.v;
+    const u = cp.s - t;
+    const v = cp.s + t - 1;
+    cpSvHandle.style.left = (cpGeom.C + u * cpGeom.Hd) + 'px';
+    cpSvHandle.style.top = (cpGeom.C + v * cpGeom.Hd) + 'px';
+    cpSvHandle.style.background = hex;
+
+    cpOpacityFill.style.background = 'linear-gradient(to right, rgba(' + rgbStr + ', 0.25), rgba(' + rgbStr + ', 1))';
+    cpOpacityThumb.style.left = ((cp.a - 0.25) / 0.75 * 100) + '%';
+    cpOpacityThumb.style.background = 'rgba(' + rgbStr + ', ' + cp.a + ')';
+    cpOpacityVal.textContent = pct + '%';
+    cpOpacityTrack.setAttribute('aria-valuenow', String(pct));
+
+    cpPreviewFill.style.background = 'rgba(' + rgbStr + ', ' + cp.a + ')';
+    cpHexLabel.textContent = hex.toUpperCase();
+    cpAlphaLabel.textContent = '불투명도 ' + pct + '%';
+  }
+
+  function cpPoint(e) {
+    const rect = cpWheel.getBoundingClientRect();
+    return { dx: e.clientX - rect.left - cpGeom.C, dy: e.clientY - rect.top - cpGeom.C };
+  }
+
+  function cpApplyHue(dx, dy) {
+    let deg = Math.atan2(dx, -dy) * 180 / Math.PI;
+    if (deg < 0) deg += 360;
+    cp.h = deg;
+  }
+
+  function cpApplySV(dx, dy) {
+    let u = dx / cpGeom.Hd;
+    let v = dy / cpGeom.Hd;
+    const m = Math.abs(u) + Math.abs(v);
+    if (m > 1) { u /= m; v /= m; }
+    let s = (u + v + 1) / 2;
+    let t = (v + 1 - u) / 2;
+    s = Math.max(0, Math.min(1, s));
+    t = Math.max(0, Math.min(1, t));
+    cp.s = s;
+    cp.v = 1 - t;
+  }
+
+  function cpApplyAlpha(e) {
+    const rect = cpOpacityTrack.getBoundingClientRect();
+    const ratio = (e.clientX - rect.left) / Math.max(1, rect.width);
+    const clamped = Math.max(0, Math.min(1, ratio));
+    cp.a = Math.round((0.25 + clamped * 0.75) * 100) / 100;
+  }
+
+  cpWheel.addEventListener('pointerdown', e => {
+    if (!cpGeom) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const pt = cpPoint(e);
+    const dist = Math.hypot(pt.dx, pt.dy);
+    const u = pt.dx / cpGeom.Hd;
+    const v = pt.dy / cpGeom.Hd;
+    if (dist < cpGeom.rIn && Math.abs(u) + Math.abs(v) <= 1.15) {
+      cp.drag = { id: e.pointerId, mode: 'sv' };
+      cpApplySV(pt.dx, pt.dy);
+    } else if (dist >= cpGeom.rIn - 6) {
+      cp.drag = { id: e.pointerId, mode: 'hue' };
+      cpApplyHue(pt.dx, pt.dy);
+    } else {
+      return;
+    }
+    try { cpWheel.setPointerCapture(e.pointerId); } catch (err) {}
+    renderPicker();
+    e.preventDefault();
+  });
+  cpWheel.addEventListener('pointermove', e => {
+    if (!cp.drag || cp.drag.mode === 'alpha' || e.pointerId !== cp.drag.id) return;
+    const pt = cpPoint(e);
+    if (cp.drag.mode === 'hue') cpApplyHue(pt.dx, pt.dy);
+    else cpApplySV(pt.dx, pt.dy);
+    renderPicker();
+    e.preventDefault();
+  });
+  function cpEndWheelDrag(e) {
+    if (cp.drag && cp.drag.mode !== 'alpha' && (!e || e.pointerId === cp.drag.id)) cp.drag = null;
+  }
+  cpWheel.addEventListener('pointerup', cpEndWheelDrag);
+  cpWheel.addEventListener('pointercancel', cpEndWheelDrag);
+
+  cpOpacityTrack.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    cp.drag = { id: e.pointerId, mode: 'alpha' };
+    try { cpOpacityTrack.setPointerCapture(e.pointerId); } catch (err) {}
+    cpApplyAlpha(e);
+    renderPicker();
+    e.preventDefault();
+  });
+  cpOpacityTrack.addEventListener('pointermove', e => {
+    if (!cp.drag || cp.drag.mode !== 'alpha' || e.pointerId !== cp.drag.id) return;
+    cpApplyAlpha(e);
+    renderPicker();
+    e.preventDefault();
+  });
+  function cpEndAlphaDrag(e) {
+    if (cp.drag && cp.drag.mode === 'alpha' && (!e || e.pointerId === cp.drag.id)) cp.drag = null;
+  }
+  cpOpacityTrack.addEventListener('pointerup', cpEndAlphaDrag);
+  cpOpacityTrack.addEventListener('pointercancel', cpEndAlphaDrag);
+
+  function openColorPicker() {
+    let baseHsv;
+    if (selectedColor && selectedColor.customHex) {
+      const rgb = hexToRgb(selectedColor.customHex);
+      baseHsv = rgbToHsv(rgb[0], rgb[1], rgb[2]);
+      cp.a = typeof selectedColor.alpha === 'number' ? selectedColor.alpha : 1;
+    } else {
+      const rgb = hexToRgb('#A78BFA');
+      baseHsv = rgbToHsv(rgb[0], rgb[1], rgb[2]);
+      cp.a = 1;
+    }
+    cp.h = baseHsv.h; cp.s = baseHsv.s; cp.v = baseHsv.v;
+    cp.drag = null;
+    colorPickerBackdrop.classList.add('open');
+    requestAnimationFrame(() => {
+      measurePickerGeometry();
+      drawHueRing();
+      renderPicker();
+    });
+  }
+
+  function closeColorPicker() {
+    cp.drag = null;
+    colorPickerBackdrop.classList.remove('open');
+  }
+
+  document.getElementById('cpCloseBtn').addEventListener('click', closeColorPicker);
+  colorPickerBackdrop.addEventListener('click', e => { if (e.target === colorPickerBackdrop) closeColorPicker(); });
+  cpAddBtn.addEventListener('click', () => {
+    const hex = hsvToHex(cp.h, cp.s, cp.v).toLowerCase();
+    const pct = Math.round(cp.a * 100);
+    const alpha = pct / 100;
     const list = loadSavedCustomColors();
-    if (!list.includes(hex)) {
-      list.push(hex);
+    const exists = list.some(c => c.hex === hex && Math.round(c.alpha * 100) === pct);
+    if (!exists) {
+      list.push({ hex: hex, alpha: alpha });
       saveCustomColors(list);
     }
-    selectedColor = makeCustomColor(hex);
-    addColorRow.classList.add('hidden');
+    selectedColor = makeCustomColor(hex, alpha);
+    closeColorPicker();
     renderPalette();
-  });
-
-  document.getElementById('cancelAddColorBtn').addEventListener('click', () => {
-    addColorRow.classList.add('hidden');
   });
 
   const creditsModalBackdrop = document.getElementById('creditsModalBackdrop');
@@ -2399,7 +3330,7 @@ html, body {
   const guideDots = Array.prototype.slice.call(document.querySelectorAll('.guide-dot'));
   const guidePrevBtn = document.getElementById('guidePrevBtn');
   const guideNextBtn = document.getElementById('guideNextBtn');
-  const GUIDE_COUNT = 3;
+  const GUIDE_COUNT = 4;
   let guideIndex = 0;
 
   function hasSeenGuide() {
@@ -2456,6 +3387,7 @@ html, body {
     openGuide();
   });
   document.getElementById('guideCloseBtn').addEventListener('click', closeGuide);
+  document.getElementById('guideCancelBtn').addEventListener('click', closeGuide);
   guideBackdrop.addEventListener('click', e => { if (e.target === guideBackdrop) closeGuide(); });
   guidePrevBtn.addEventListener('click', () => goGuide(guideIndex - 1));
   guideNextBtn.addEventListener('click', () => goGuide(guideIndex + 1));
@@ -2532,13 +3464,14 @@ html, body {
     svg.setAttribute('width', px.toFixed(1));
     svg.setAttribute('height', px.toFixed(1));
     svg.style.overflow = 'visible';
+    const alpha = (typeof c.alpha === 'number' && isFinite(c.alpha)) ? Math.max(0.25, Math.min(1, c.alpha)) : 1;
 
     const glow = document.createElementNS(svgNS, 'circle');
     glow.setAttribute('cx', '20');
     glow.setAttribute('cy', '20');
     glow.setAttribute('r', '10');
     glow.setAttribute('fill', c.glow);
-    glow.setAttribute('opacity', '0.32');
+    glow.setAttribute('opacity', (0.32 * alpha).toFixed(3));
     svg.appendChild(glow);
 
     const star = document.createElementNS(svgNS, 'path');
@@ -2546,6 +3479,10 @@ html, body {
     star.setAttribute('fill', '#FFFFFF');
     star.setAttribute('stroke', c.glow);
     star.setAttribute('stroke-width', '1.4');
+    if (alpha < 1) {
+      star.setAttribute('fill-opacity', String(alpha));
+      star.setAttribute('stroke-opacity', String(alpha));
+    }
     svg.appendChild(star);
 
     const core = document.createElementNS(svgNS, 'circle');
@@ -2553,6 +3490,7 @@ html, body {
     core.setAttribute('cy', '20');
     core.setAttribute('r', '2.5');
     core.setAttribute('fill', c.bg);
+    if (alpha < 1) core.setAttribute('fill-opacity', String(alpha));
     svg.appendChild(core);
     return svg;
   }
@@ -2574,7 +3512,7 @@ html, body {
       return node;
     };
 
-    const paperMain = selectedColor.bg;
+    const paperMain = selectedColor.strip || selectedColor.bg;
     const paperEdge = selectedColor.dark ? 'rgba(255,255,255,0.45)' : 'rgba(15,23,42,0.18)';
 
     const svg = el('svg', { viewBox: '0 0 260 170', width: '250', height: '164' });
@@ -2752,6 +3690,32 @@ html, body {
         }
       });
       titleRowId = nextTitleRowId;
+
+      const metaRows = rows.filter(r => r.payload && r.payload.kind === 'room_meta');
+      const nextMeta = { id: null, ownerId: '', managers: [], pw: '' };
+      if (metaRows.length) {
+        const withOwner = metaRows.filter(r => r.payload.ownerId);
+        let chosen;
+        if (withOwner.length) {
+          withOwner.sort((a, b) => String(a.payload.ownerId).localeCompare(String(b.payload.ownerId)) || (a.id - b.id));
+          chosen = withOwner[0];
+        } else {
+          chosen = metaRows[metaRows.length - 1];
+        }
+        const mp = chosen.payload || {};
+        nextMeta.id = chosen.id;
+        nextMeta.ownerId = typeof mp.ownerId === 'string' ? mp.ownerId : '';
+        nextMeta.managers = Array.isArray(mp.managers) ? mp.managers.filter(x => typeof x === 'string') : [];
+        nextMeta.pw = typeof mp.pw === 'string' ? mp.pw : '';
+      }
+      if (JSON.stringify(nextMeta) !== JSON.stringify(roomMeta)) {
+        roomMeta = nextMeta;
+        updateRoomMetaUI();
+      }
+      if (!roomMeta.ownerId && !ownerClaimBusy && Date.now() - lastOwnerClaimAt > 12000) {
+        ensureRoomOwner();
+      }
+
       if (skyTitleText.textContent !== nextTitle) {
         skyTitleText.textContent = nextTitle;
       }
@@ -2760,7 +3724,9 @@ html, body {
         (s.likes || []).length,
         (s.comments || []).length,
         s.image ? 1 : 0,
-        getStarScale(s)
+        getStarScale(s),
+        s.color || '',
+        s.authorId || ''
       ]));
       if (sig !== lastRenderSig) {
         lastRenderSig = sig;
@@ -2768,10 +3734,116 @@ html, body {
         renderSky();
         if (activeStarDbId) {
           const updatedStar = remoteStars.find(s => s.dbId === activeStarDbId);
-          if (updatedStar) renderModalExtras(updatedStar);
+          if (updatedStar) {
+            renderModalExtras(updatedStar);
+            renderModalHeader(updatedStar);
+            modalDeleteBtn.classList.toggle('hidden', !canDeleteStar(updatedStar));
+          }
         }
       }
     } catch (e) {}
+  }
+
+  async function ensureRoomOwner() {
+    if (ownerClaimBusy) return;
+    ownerClaimBusy = true;
+    lastOwnerClaimAt = Date.now();
+    try {
+      const myId = getClientId();
+      const res = await fetch(
+        SB_URL + '/rest/v1/stars?room=eq.' + encodeURIComponent(currentRoom) + '&select=id,payload&order=id.asc',
+        { headers: sbHeaders() }
+      );
+      if (res.ok) {
+        const rows = (await res.json()) || [];
+        const metas = rows.filter(r => r.payload && r.payload.kind === 'room_meta');
+        const withOwner = metas.filter(r => r.payload.ownerId);
+        if (withOwner.length) {
+          ownerClaimBusy = false;
+          lastOwnerClaimAt = 0;
+          syncFromCloud();
+          return;
+        }
+        const chosen = metas.length ? metas[metas.length - 1] : null;
+        if (chosen) {
+          const p = chosen.payload || {};
+          const nextP = Object.assign({}, p, {
+            kind: 'room_meta',
+            ownerId: myId,
+            managers: Array.isArray(p.managers) ? p.managers : [],
+            pw: typeof p.pw === 'string' ? p.pw : ''
+          });
+          const patchUrl = SB_URL + '/rest/v1/stars?id=eq.' + encodeURIComponent(chosen.id) + '&payload->>ownerId=is.null';
+          await fetch(patchUrl, {
+            method: 'PATCH',
+            headers: sbHeaders({ 'Prefer': 'return=representation' }),
+            body: JSON.stringify({ payload: nextP })
+          });
+        } else {
+          const nextP = { kind: 'room_meta', pw: '', ownerId: myId, managers: [] };
+          await fetch(SB_URL + '/rest/v1/stars', {
+            method: 'POST',
+            headers: sbHeaders(),
+            body: JSON.stringify({ room: currentRoom, payload: nextP })
+          });
+        }
+        lastOwnerClaimAt = 0;
+      }
+    } catch (e) {}
+    finally { ownerClaimBusy = false; }
+    syncFromCloud();
+  }
+
+  async function saveRoomMeta(patch) {
+    const base = {
+      kind: 'room_meta',
+      pw: roomMeta.pw || '',
+      ownerId: roomMeta.ownerId || '',
+      managers: (roomMeta.managers || []).slice()
+    };
+    const nextP = Object.assign(base, patch);
+    let ok = false;
+    try {
+      if (roomMeta.id) {
+        const res = await fetch(SB_URL + '/rest/v1/stars?id=eq.' + encodeURIComponent(roomMeta.id), {
+          method: 'PATCH',
+          headers: sbHeaders(),
+          body: JSON.stringify({ payload: nextP })
+        });
+        ok = res.ok;
+      } else {
+        const res = await fetch(SB_URL + '/rest/v1/stars', {
+          method: 'POST',
+          headers: sbHeaders({ 'Prefer': 'return=representation' }),
+          body: JSON.stringify({ room: currentRoom, payload: nextP })
+        });
+        if (res.ok) {
+          const ins = await res.json();
+          if (ins && ins[0]) roomMeta.id = ins[0].id;
+          ok = true;
+        }
+      }
+    } catch (e) { ok = false; }
+    if (ok) {
+      roomMeta = { id: roomMeta.id, ownerId: nextP.ownerId, managers: nextP.managers.slice(), pw: nextP.pw };
+      updateRoomMetaUI();
+    }
+    return ok;
+  }
+
+  function updateRoomMetaUI() {
+    if (roomManageBtn) roomManageBtn.classList.toggle('hidden', !isRoomOwner());
+    const prof = loadProfile();
+    if (prof) renderMenuProfile(prof);
+    if (activeStarDbId) {
+      const star = remoteStars.find(s => s.dbId === activeStarDbId);
+      if (star) {
+        renderModalHeader(star);
+        renderModalExtras(star);
+        modalDeleteBtn.classList.toggle('hidden', !canDeleteStar(star));
+      }
+    }
+    if (roomManageBackdrop.classList.contains('open')) renderRoomManage();
   }
 
   function openSheet() {
@@ -2785,6 +3857,10 @@ html, body {
   function closeSheet() {
     sheetBackdrop.classList.remove('open');
     clearAttachedPhoto();
+    if (paletteEditMode) {
+      paletteEditMode = false;
+      renderPalette();
+    }
   }
 
   document.getElementById('openSheetBtn').addEventListener('click', openSheet);
@@ -2824,13 +3900,14 @@ html, body {
       const authorEl = document.createElement('span');
       authorEl.className = 'comment-author';
       authorEl.textContent = cm.author || '친구';
+      textWrap.appendChild(authorEl);
+      if (isOwnerAuthor(cm.authorId)) textWrap.appendChild(createOwnerBadge());
       const bodyEl = document.createElement('span');
       bodyEl.textContent = cm.text || '';
-      textWrap.appendChild(authorEl);
       textWrap.appendChild(bodyEl);
       main.appendChild(textWrap);
       item.appendChild(main);
-      if (cm.author === myNick) {
+      if (canDeleteComment(cm)) {
         const del = document.createElement('button');
         del.type = 'button';
         del.className = 'comment-del';
@@ -2902,7 +3979,7 @@ html, body {
     const prof = loadProfile();
     const myNick = prof ? prof.nick : '친구';
     const myPhoto = (prof && prof.photo) ? prof.photo : '';
-    const newCm = { author: myNick, photo: myPhoto, text: txt, ts: Date.now() };
+    const newCm = { author: myNick, authorId: getClientId(), photo: myPhoto, text: txt, ts: Date.now() };
     modalCommentInput.value = '';
     const star = remoteStars.find(s => s.dbId === activeStarDbId);
     if (star) {
@@ -2920,6 +3997,8 @@ html, body {
   async function deleteComment(dbId, ts, fallbackIdx) {
     const star = remoteStars.find(s => s.dbId === dbId);
     if (star && Array.isArray(star.comments)) {
+      const target = star.comments.find((c, i) => ts ? c.ts === ts : i === fallbackIdx);
+      if (!canDeleteComment(target)) return;
       star.comments = star.comments.filter((c, i) => ts ? c.ts !== ts : i !== fallbackIdx);
       renderModalExtras(star);
     }
@@ -2935,11 +4014,7 @@ html, body {
     if (e.key === 'Enter') { e.preventDefault(); submitComment(); }
   });
 
-  function openModal(star) {
-    activeStarDbId = star.dbId || null;
-    const c = getColorObj(star.color);
-    noteModal.style.background = c.strip;
-    noteModal.classList.toggle('is-dark', !!c.dark);
+  function renderModalHeader(star) {
     modalDate.innerHTML = '';
     if (star.photo) {
       const img = document.createElement('img');
@@ -2952,6 +4027,18 @@ html, body {
     const txt = document.createElement('span');
     txt.textContent = '✦ ' + (star.date || '') + who;
     modalDate.appendChild(txt);
+    if (isOwnerAuthor(star.authorId)) modalDate.appendChild(createOwnerBadge());
+  }
+
+  function openModal(star) {
+    activeStarDbId = star.dbId || null;
+    const c = getColorObj(star.color);
+    noteModal.style.background = c.strip;
+    const alpha = typeof c.alpha === 'number' ? c.alpha : 1;
+    const rgb = hexToRgb(c.bg);
+    const effLum = (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) * alpha + 20 * (1 - alpha);
+    noteModal.classList.toggle('is-dark', !!c.dark || effLum < 140);
+    renderModalHeader(star);
     if (star.image) {
       modalPhoto.src = star.image;
       modalPhotoWrap.classList.remove('hidden');
@@ -2965,6 +4052,7 @@ html, body {
     modalBody.style.display = (!star.text && star.image) ? 'none' : '';
     modalCommentInput.value = '';
     renderModalExtras(star);
+    modalDeleteBtn.classList.toggle('hidden', !canDeleteStar(star));
     modalBackdrop.classList.add('open');
   }
 
@@ -2978,6 +4066,8 @@ html, body {
 
   document.getElementById('modalDeleteBtn').addEventListener('click', async () => {
     if (!activeStarDbId) return;
+    const targetStar = remoteStars.find(s => s.dbId === activeStarDbId);
+    if (!canDeleteStar(targetStar)) return;
     const targetId = activeStarDbId;
     closeModal();
     remoteStars = remoteStars.filter(s => s.dbId !== targetId);
@@ -3023,6 +4113,7 @@ html, body {
       const item = {
         date: todayStr,
         author: author,
+        authorId: getClientId(),
         photo: photo,
         color: selectedColor.id,
         text: text,
@@ -3093,6 +4184,144 @@ html, body {
         }
       }
     } catch (e) {}
+  });
+
+  /* 방 관리 모달 (방장 전용) */
+  const roomManageBackdrop = document.getElementById('roomManageBackdrop');
+  const roomMembersList = document.getElementById('roomMembersList');
+  const roomPwEditInput = document.getElementById('roomPwEditInput');
+  const roomPwStateMsg = document.getElementById('roomPwStateMsg');
+
+  function collectRoomParticipants() {
+    const map = new Map();
+    const ownerId = roomMeta.ownerId || '';
+    const touch = (authorId, author, kind, photo) => {
+      if (!authorId || authorId === ownerId) return;
+      let entry = map.get(authorId);
+      if (!entry) {
+        entry = { id: authorId, name: author || '친구', photo: photo || '', stars: 0, comments: 0 };
+        map.set(authorId, entry);
+      }
+      if (author) entry.name = author;
+      if (photo) entry.photo = photo;
+      if (kind === 'star') entry.stars++;
+      else entry.comments++;
+    };
+    remoteStars.forEach(s => {
+      touch(s.authorId, s.author, 'star', s.photo);
+      (Array.isArray(s.comments) ? s.comments : []).forEach(cm => touch(cm.authorId, cm.author, 'comment', cm.photo));
+    });
+    return Array.from(map.values());
+  }
+
+  function renderRoomManage() {
+    if (!isRoomOwner()) return;
+    const pw = roomMeta.pw || '';
+    roomPwStateMsg.textContent = pw ? '지금 비밀번호가 설정되어 있어.' : '지금은 비밀번호가 없는 방이야.';
+    roomMembersList.innerHTML = '';
+    const participants = collectRoomParticipants();
+    if (!participants.length) {
+      const empty = document.createElement('div');
+      empty.className = 'rm-empty';
+      empty.textContent = '아직 종이별이나 댓글을 남긴 친구가 없어요.';
+      roomMembersList.appendChild(empty);
+      return;
+    }
+    const managers = Array.isArray(roomMeta.managers) ? roomMeta.managers : [];
+    participants.forEach(pt => {
+      const row = document.createElement('div');
+      row.className = 'rm-member-row';
+      row.dataset.memberId = pt.id;
+      const info = document.createElement('div');
+      info.className = 'rm-member-info';
+      let av;
+      if (pt.photo) {
+        av = document.createElement('img');
+        av.className = 'rm-member-avatar';
+        av.src = pt.photo;
+        av.alt = '';
+      } else {
+        av = document.createElement('span');
+        av.className = 'rm-member-avatar';
+        av.textContent = (pt.name || '?').trim().charAt(0) || '?';
+      }
+      info.appendChild(av);
+      const text = document.createElement('div');
+      text.className = 'rm-member-text';
+      const nm = document.createElement('span');
+      nm.className = 'rm-member-name';
+      nm.textContent = pt.name;
+      const sub = document.createElement('span');
+      sub.className = 'rm-member-sub';
+      const parts = [];
+      if (pt.stars) parts.push('종이별 ' + pt.stars);
+      if (pt.comments) parts.push('댓글 ' + pt.comments);
+      sub.textContent = parts.join(' · ');
+      text.appendChild(nm);
+      text.appendChild(sub);
+      info.appendChild(text);
+      row.appendChild(info);
+
+      const on = managers.indexOf(pt.id) !== -1;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'rm-toggle' + (on ? ' on' : '');
+      btn.textContent = on ? '권한 있음' : '권한 없음';
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.addEventListener('click', () => toggleManager(pt.id));
+      row.appendChild(btn);
+      roomMembersList.appendChild(row);
+    });
+  }
+
+  async function toggleManager(uid) {
+    if (!isRoomOwner()) return;
+    const list = (roomMeta.managers || []).slice();
+    const i = list.indexOf(uid);
+    if (i >= 0) list.splice(i, 1);
+    else list.push(uid);
+    const ok = await saveRoomMeta({ managers: list });
+    if (ok) {
+      renderRoomManage();
+      showToast(i >= 0 ? '지울 권한을 뺐어!' : '지울 권한을 줬어!');
+    } else {
+      showToast('저장하지 못했어. 다시 해볼래?');
+    }
+  }
+
+  function openRoomManage() {
+    closeTopMenu();
+    if (!isRoomOwner()) return;
+    roomPwEditInput.value = roomMeta.pw || '';
+    renderRoomManage();
+    roomManageBackdrop.classList.add('open');
+  }
+
+  function closeRoomManage() {
+    roomManageBackdrop.classList.remove('open');
+  }
+
+  roomManageBtn.addEventListener('click', openRoomManage);
+  document.getElementById('roomManageCloseBtn').addEventListener('click', closeRoomManage);
+  document.getElementById('roomManageDoneBtn').addEventListener('click', closeRoomManage);
+  roomManageBackdrop.addEventListener('click', e => { if (e.target === roomManageBackdrop) closeRoomManage(); });
+  document.getElementById('roomPwSaveBtn').addEventListener('click', async () => {
+    if (!isRoomOwner()) return;
+    const v = roomPwEditInput.value.trim();
+    const ok = await saveRoomMeta({ pw: v });
+    if (!ok) { showToast('저장하지 못했어. 다시 해볼까?'); return; }
+    try {
+      if (v) localStorage.setItem('sky_room_pw_' + currentRoom, v);
+      else localStorage.removeItem('sky_room_pw_' + currentRoom);
+    } catch (e) {}
+    renderRoomManage();
+    showToast(v ? '방 비밀번호를 바꿨어!' : '방 비밀번호를 없앴어!');
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (colorPickerBackdrop.classList.contains('open')) closeColorPicker();
+    else if (roomManageBackdrop.classList.contains('open')) closeRoomManage();
   });
 
   renderPalette();
