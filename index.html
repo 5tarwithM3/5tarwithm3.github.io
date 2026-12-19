@@ -1758,13 +1758,64 @@ html, body {
   color: var(--text-sub);
   word-break: keep-all;
 }
+.rm-current-pw {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  padding: 7px 8px 7px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.09);
+}
+.rm-current-label {
+  flex-shrink: 0;
+  font-size: 11px;
+  color: var(--text-sub);
+  white-space: nowrap;
+}
+.rm-current-value {
+  flex: 1;
+  min-width: 0;
+  font-size: 13.5px;
+  color: #FFFFFF;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  text-align: right;
+  line-height: 1.3;
+  scrollbar-width: none;
+}
+.rm-current-value::-webkit-scrollbar { display: none; }
+.rm-current-value.shown { letter-spacing: 0.02em; }
+.rm-pw-toggle {
+  flex-shrink: 0;
+  min-height: 32px;
+  padding: 0 9px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.rm-pw-toggle[aria-pressed="true"] {
+  border-color: rgba(253, 224, 71, 0.85);
+  background: rgba(253, 224, 71, 0.22);
+  color: #FEF08A;
+}
 .rm-pw-row {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   align-items: center;
 }
 .rm-pw-input { margin-bottom: 0; flex: 1; min-width: 0; }
-.rm-save-btn { flex-shrink: 0; min-height: 46px; padding: 0 14px; }
+.rm-pw-eye { min-height: 46px; padding: 0 9px; border-radius: 14px; font-size: 12.5px; }
+.rm-save-btn { flex-shrink: 0; min-height: 46px; padding: 0 12px; }
 .rm-hint {
   margin: 6px 2px 0;
   min-height: 16px;
@@ -2018,8 +2069,14 @@ html, body {
     </div>
     <div class="rm-section">
       <div class="rm-label">방 비밀번호 변경</div>
+      <div class="rm-current-pw" id="roomPwCurrentRow">
+        <span class="rm-current-label">지금 설정된 비밀번호</span>
+        <span class="rm-current-value" id="roomPwCurrentValue">••••</span>
+        <button class="rm-pw-toggle" id="roomPwCurrentToggle" type="button" aria-pressed="false" aria-label="지금 비밀번호 보기">비밀번호 보기</button>
+      </div>
       <div class="rm-pw-row">
-        <input class="title-input rm-pw-input" id="roomPwEditInput" type="password" maxlength="30" placeholder="새 비밀번호 (비워 두면 해제돼요)">
+        <input class="title-input rm-pw-input" id="roomPwEditInput" type="password" maxlength="30" placeholder="새 비밀번호 (비워 두면 해제돼요)" autocomplete="off">
+        <button class="rm-pw-toggle rm-pw-eye" id="roomPwEditToggle" type="button" aria-pressed="false" aria-label="새 비밀번호 보기">보기</button>
         <button class="title-save-btn rm-save-btn" id="roomPwSaveBtn" type="button">저장</button>
       </div>
       <p class="rm-hint" id="roomPwStateMsg"></p>
@@ -4221,6 +4278,29 @@ html, body {
   const roomMembersList = document.getElementById('roomMembersList');
   const roomPwEditInput = document.getElementById('roomPwEditInput');
   const roomPwStateMsg = document.getElementById('roomPwStateMsg');
+  const roomPwCurrentRow = document.getElementById('roomPwCurrentRow');
+  const roomPwCurrentValue = document.getElementById('roomPwCurrentValue');
+  const roomPwCurrentToggle = document.getElementById('roomPwCurrentToggle');
+  const roomPwEditToggle = document.getElementById('roomPwEditToggle');
+  let roomPwCurrentShown = false;
+
+  function setRoomPwCurrentShown(shown) {
+    const pw = roomMeta.pw || '';
+    roomPwCurrentShown = !!pw && !!shown;
+    roomPwCurrentRow.style.display = pw ? '' : 'none';
+    roomPwCurrentValue.textContent = pw ? (roomPwCurrentShown ? pw : '••••') : '';
+    roomPwCurrentValue.classList.toggle('shown', roomPwCurrentShown);
+    roomPwCurrentToggle.textContent = roomPwCurrentShown ? '비밀번호 숨기기' : '비밀번호 보기';
+    roomPwCurrentToggle.setAttribute('aria-pressed', roomPwCurrentShown ? 'true' : 'false');
+    roomPwCurrentToggle.setAttribute('aria-label', roomPwCurrentShown ? '지금 비밀번호 숨기기' : '지금 비밀번호 보기');
+  }
+
+  function setRoomPwEditVisible(visible) {
+    roomPwEditInput.type = visible ? 'text' : 'password';
+    roomPwEditToggle.textContent = visible ? '숨기기' : '보기';
+    roomPwEditToggle.setAttribute('aria-pressed', visible ? 'true' : 'false');
+    roomPwEditToggle.setAttribute('aria-label', visible ? '새 비밀번호 숨기기' : '새 비밀번호 보기');
+  }
 
   function collectRoomParticipants() {
     const map = new Map();
@@ -4247,7 +4327,8 @@ html, body {
   function renderRoomManage() {
     if (!isRoomOwner()) return;
     const pw = roomMeta.pw || '';
-    roomPwStateMsg.textContent = pw ? '지금 비밀번호가 설정되어 있어요.' : '지금은 비밀번호가 없는 방이에요.';
+    roomPwStateMsg.textContent = pw ? '지금 비밀번호가 설정되어 있어요. 보기 버튼을 누르면 확인할 수 있어요.' : '지금은 비밀번호가 없는 방이에요.';
+    setRoomPwCurrentShown(roomPwCurrentShown);
     roomMembersList.innerHTML = '';
     const participants = collectRoomParticipants();
     if (!participants.length) {
@@ -4323,6 +4404,8 @@ html, body {
     closeTopMenu();
     if (!isRoomOwner()) return;
     roomPwEditInput.value = roomMeta.pw || '';
+    roomPwCurrentShown = false;
+    setRoomPwEditVisible(false);
     renderRoomManage();
     roomManageBackdrop.classList.add('open');
   }
@@ -4335,6 +4418,8 @@ html, body {
   document.getElementById('roomManageCloseBtn').addEventListener('click', closeRoomManage);
   document.getElementById('roomManageDoneBtn').addEventListener('click', closeRoomManage);
   roomManageBackdrop.addEventListener('click', e => { if (e.target === roomManageBackdrop) closeRoomManage(); });
+  roomPwCurrentToggle.addEventListener('click', () => setRoomPwCurrentShown(!roomPwCurrentShown));
+  roomPwEditToggle.addEventListener('click', () => setRoomPwEditVisible(roomPwEditInput.type === 'password'));
   document.getElementById('roomPwSaveBtn').addEventListener('click', async () => {
     if (!isRoomOwner()) return;
     const v = roomPwEditInput.value.trim();
@@ -4344,6 +4429,8 @@ html, body {
       if (v) localStorage.setItem('sky_room_pw_' + currentRoom, v);
       else localStorage.removeItem('sky_room_pw_' + currentRoom);
     } catch (e) {}
+    roomPwCurrentShown = false;
+    setRoomPwEditVisible(false);
     renderRoomManage();
     showToast(v ? '방 비밀번호를 바꿨어요!' : '방 비밀번호를 해제했어요!');
   });
