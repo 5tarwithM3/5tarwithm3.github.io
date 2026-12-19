@@ -101,6 +101,18 @@ html, body {
   color: var(--text-sub);
 }
 
+.onboard-card p.onboard-guide {
+  margin: -2px 0 12px;
+  padding: 0 6px;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.55;
+  letter-spacing: -0.1px;
+  color: rgba(226, 232, 255, 0.62);
+  word-break: keep-all;
+  text-wrap: balance;
+}
+
 .avatar-row {
   display: flex;
   justify-content: center;
@@ -2259,6 +2271,7 @@ html, body {
       <button class="room-random-btn" id="roomRandomBtn" type="button">랜덤</button>
     </div>
     <input class="nick-input" id="roomPwInput" type="password" maxlength="30" placeholder="비밀번호 (선택 · 없으면 비워두기)" style="margin-bottom:6px;">
+    <p class="onboard-guide" id="onboardGuide">새 코드를 쓰면 새 밤하늘이 만들어지고, 친구와 같은 코드·비밀번호를 쓰면 그 밤하늘로 들어가요.</p>
     <p class="room-status-msg" id="roomStatusMsg"></p>
     <button class="primary-btn" id="enterSkyBtn" type="button">우리의 밤하늘 생성하기</button>
   </div>
