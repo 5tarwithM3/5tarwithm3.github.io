@@ -2019,14 +2019,14 @@ html, body {
     <div class="rm-section">
       <div class="rm-label">방 비밀번호 변경</div>
       <div class="rm-pw-row">
-        <input class="title-input rm-pw-input" id="roomPwEditInput" type="password" maxlength="30" placeholder="새 비밀번호 (비우면 해제)">
+        <input class="title-input rm-pw-input" id="roomPwEditInput" type="password" maxlength="30" placeholder="새 비밀번호 (비워 두면 해제돼요)">
         <button class="title-save-btn rm-save-btn" id="roomPwSaveBtn" type="button">저장</button>
       </div>
       <p class="rm-hint" id="roomPwStateMsg"></p>
     </div>
     <div class="rm-section">
       <div class="rm-label">지울 권한 부여</div>
-      <p class="rm-desc">권한을 준 친구는 이 방의 모든 종이별과 댓글을 지울 수 있어.</p>
+      <p class="rm-desc">권한을 받은 친구는 이 방의 모든 종이별과 댓글을 지울 수 있어요.</p>
       <div class="rm-members" id="roomMembersList"></div>
     </div>
     <button class="title-cancel-btn" id="roomManageDoneBtn" type="button" style="width:100%;">닫기</button>
@@ -4247,7 +4247,7 @@ html, body {
   function renderRoomManage() {
     if (!isRoomOwner()) return;
     const pw = roomMeta.pw || '';
-    roomPwStateMsg.textContent = pw ? '지금 비밀번호가 설정되어 있어.' : '지금은 비밀번호가 없는 방이야.';
+    roomPwStateMsg.textContent = pw ? '지금 비밀번호가 설정되어 있어요.' : '지금은 비밀번호가 없는 방이에요.';
     roomMembersList.innerHTML = '';
     const participants = collectRoomParticipants();
     if (!participants.length) {
@@ -4313,9 +4313,9 @@ html, body {
     const ok = await saveRoomMeta({ managers: list });
     if (ok) {
       renderRoomManage();
-      showToast(i >= 0 ? '지울 권한을 뺐어!' : '지울 권한을 줬어!');
+      showToast(i >= 0 ? '지울 권한을 해제했어요!' : '지울 권한을 줬어요!');
     } else {
-      showToast('저장하지 못했어. 다시 해볼래?');
+      showToast('저장하지 못했어요. 다시 시도해 주세요.');
     }
   }
 
@@ -4339,13 +4339,13 @@ html, body {
     if (!isRoomOwner()) return;
     const v = roomPwEditInput.value.trim();
     const ok = await saveRoomMeta({ pw: v });
-    if (!ok) { showToast('저장하지 못했어. 다시 해볼까?'); return; }
+    if (!ok) { showToast('저장하지 못했어요. 다시 시도해 주세요.'); return; }
     try {
       if (v) localStorage.setItem('sky_room_pw_' + currentRoom, v);
       else localStorage.removeItem('sky_room_pw_' + currentRoom);
     } catch (e) {}
     renderRoomManage();
-    showToast(v ? '방 비밀번호를 바꿨어!' : '방 비밀번호를 없앴어!');
+    showToast(v ? '방 비밀번호를 바꿨어요!' : '방 비밀번호를 해제했어요!');
   });
 
   document.addEventListener('keydown', e => {
