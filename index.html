@@ -2430,55 +2430,62 @@ html, body {
   50% { opacity: var(--max, 0.8); transform: translate(-50%, -50%) scale(1.18); }
 }
 
-.sky-shooting-stars { position: absolute; inset: 0; }
-.sky-shooting-star {
+/* ── Panorama meteor layer: 별똥별이 섹터 경계(1↔2↔3↔4↔1)에서 잘리지 않고
+   밤하늘 전체를 가로질러 길게 이어지도록 #skyScrollContent 전체 폭을 덮는 한 레이어에 둔다. ── */
+.sky-panorama-meteors {
   position: absolute;
-  top: var(--sy);
-  left: var(--sx);
-  width: var(--len, 150px);
-  height: 1.5px;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.sky-panorama-meteors * { pointer-events: none !important; }
+.sky-meteor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--len, 140px);
+  height: var(--thick, 2px);
   border-radius: 999px;
-  background: linear-gradient(90deg, rgba(210, 226, 255, 0) 0%, rgba(210, 226, 255, 0.3) 55%, rgba(240, 247, 255, 0.85) 100%);
-  transform: rotate(var(--rot, 152deg)) translateX(0);
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, rgba(188, 212, 255, 0) 0%, rgba(196, 218, 255, 0.14) 36%, rgba(222, 237, 255, 0.58) 76%, rgba(250, 252, 255, 0.96) 100%);
   opacity: 0;
-  animation: shootingStar var(--cycle, 11s) linear infinite;
+  transform: translate(var(--x, 0px), var(--y, 0px)) rotate(var(--rot, 150deg)) translateX(0px);
+  animation: meteorFall var(--cycle, 11s) linear infinite;
   animation-delay: var(--delay, 0s);
   will-change: transform, opacity;
-  filter: drop-shadow(0 0 3px rgba(190, 215, 255, 0.5));
+  filter: drop-shadow(0 0 3px rgba(190, 215, 255, 0.55));
 }
-.sky-shooting-star::after {
+.sky-meteor::after {
   content: '';
   position: absolute;
-  right: -1px;
+  right: -2px;
   top: 50%;
-  width: 3.5px;
-  height: 3.5px;
+  width: 4px;
+  height: 4px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.9);
-  box-shadow: 0 0 6px 2px rgba(200, 224, 255, 0.6);
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 0 7px 2.5px rgba(198, 224, 255, 0.72);
   transform: translateY(-50%);
 }
-@keyframes shootingStar {
-  0% { opacity: 0; transform: rotate(var(--rot, 152deg)) translateX(0); }
-  1.6% { opacity: 0.72; }
-  8.5% { opacity: 0.72; }
-  12% { opacity: 0; transform: rotate(var(--rot, 152deg)) translateX(var(--travel, 460px)); }
-  100% { opacity: 0; transform: rotate(var(--rot, 152deg)) translateX(var(--travel, 460px)); }
+@keyframes meteorFall {
+  0% { opacity: 0; transform: translate(var(--x, 0px), var(--y, 0px)) rotate(var(--rot, 150deg)) translateX(0px); }
+  1.2% { opacity: 0.9; }
+  9.0% { opacity: 0.84; }
+  14% { opacity: 0; transform: translate(var(--x, 0px), var(--y, 0px)) rotate(var(--rot, 150deg)) translateX(var(--travel, 480px)); }
+  100% { opacity: 0; transform: translate(var(--x, 0px), var(--y, 0px)) rotate(var(--rot, 150deg)) translateX(var(--travel, 480px)); }
 }
-.shooting-a { --sx: 74%; --sy: 6%; --rot: 150deg; --len: 150px; --travel: 520px; --cycle: 11s; --delay: 1.4s; }
-.shooting-b { --sx: 98%; --sy: 20%; --rot: 145deg; --len: 110px; --travel: 480px; --cycle: 14s; --delay: -9.6s; }
-.shooting-c { --sx: 56%; --sy: 14%; --rot: 156deg; --len: 125px; --travel: 420px; --cycle: 17s; --delay: 7.2s; }
 
 @media (max-width: 640px) {
-  .shooting-a { --len: 110px; --travel: 430px; }
-  .shooting-b { --len: 90px; --travel: 400px; }
-  .shooting-c { --len: 100px; --travel: 360px; }
+  .sky-meteor { filter: drop-shadow(0 0 2.5px rgba(190, 215, 255, 0.5)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .const-star { animation: none; opacity: 0.8; }
   .sky-twinkle { animation: none; opacity: 0.45; }
-  .sky-shooting-star { animation: none; opacity: 0; }
+  .sky-meteor { animation: none; opacity: 0; }
 }
 
 /* ── 우리가 접은 종이별 별자리 선 ── */
@@ -2532,6 +2539,7 @@ html, body {
   <div class="sky-scroll-content" id="skyScrollContent" data-sky-panels="4">
     <div class="sky-bands" id="skyBands"></div>
     <svg class="sky-panorama-constellations" id="skyPanoramaConstellations" aria-hidden="true" focusable="false"></svg>
+    <div class="sky-panorama-meteors" id="skyPanoramaMeteors" aria-hidden="true"></div>
     <div class="user-constellation-layer" id="userConstellationLayer" aria-hidden="true">
       <svg class="user-constellation-svg" id="userConstellationSvg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"></svg>
     </div>
@@ -3692,6 +3700,7 @@ html, body {
   const skyScrollArea = document.getElementById('skyScrollArea');
   const skyScrollContent = document.getElementById('skyScrollContent');
   const skyBandsEl = document.getElementById('skyBands');
+  const skyPanoramaMeteorsEl = document.getElementById('skyPanoramaMeteors');
   const skyConstellationTemplate = document.getElementById('skyConstellationTemplate');
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const STARS_PER_PANEL = 20;
@@ -3897,11 +3906,6 @@ html, body {
     currentSkyPanels = n;
     currentSkyNarrow = narrow;
     skyBandsEl.innerHTML = '';
-    const shootCfg = [
-      ['shooting-a', 74, 6, 1.4],
-      ['shooting-b', 98, 20, -9.6],
-      ['shooting-c', 56, 14, 7.2]
-    ];
     // slot 0: clone of sector N | slots 1..N: sectors 1..N | slot N+1: clone of sector 1
     const slots = [{ sector: n, copy: 'before' }];
     for (let b = 1; b <= n; b++) slots.push({ sector: b, copy: 'main' });
@@ -3934,23 +3938,91 @@ html, body {
       tw.className = 'sky-twinkles';
       buildBandTwinkles(tw, b, narrow ? 46 : 76, palette);
       amb.appendChild(tw);
-
-      const shoot = document.createElement('div');
-      shoot.className = 'sky-shooting-stars';
-      shootCfg.forEach(cfg => {
-        const sp = document.createElement('span');
-        sp.className = 'sky-shooting-star ' + cfg[0];
-        const sx = ((cfg[1] + (b - 1) * 13) % 86) + 8;
-        const sy = ((cfg[2] + (b - 1) * 9) % 46) + 4;
-        sp.style.setProperty('--sx', sx + '%');
-        sp.style.setProperty('--sy', sy + '%');
-        sp.style.setProperty('--delay', (cfg[3] + (b - 1) * 3.7).toFixed(2) + 's');
-        shoot.appendChild(sp);
-      });
-      amb.appendChild(shoot);
       panelEl.appendChild(amb);
       skyBandsEl.appendChild(panelEl);
     });
+  }
+
+  // ── 파노라마 별똥별(유성) 레이어 ──
+  // 섹터 경계에서 잘리지 않도록 #skyScrollContent 전체 폭을 덮는 한 레이어에 모든 별똥별을 둔다.
+  // 360° 루프를 위해 같은 궤적을 실제 구간(+P)과 앞/뒤 복제 버퍼(±W) 위치에 복제한다.
+  // 약 10~12초 주기의 한 사이클 안에서 별똥별 3개가 0.45초 간격으로 연달아 떨어지는
+  // 연쇄 유성(meteor cascade)을 섹터마다 2개(섹터 안쪽 1개 + 이웃 섹터 경계를 가로지르는 1개) 배치한다.
+  const METEOR_CASCADE_PATTERNS = {
+    inner: [
+      { xf: 0.82, yf: 0.09, rot: 150, distK: 0.60, lenK: 0.34, delay: 0.8, cycle: 10.8 },
+      { xf: 0.85, yf: 0.17, rot: 147, distK: 0.56, lenK: 0.31, delay: 4.3, cycle: 12.0 },
+      { xf: 0.84, yf: 0.06, rot: 153, distK: 0.62, lenK: 0.30, delay: 7.6, cycle: 11.4 },
+      { xf: 0.82, yf: 0.12, rot: 149, distK: 0.58, lenK: 0.35, delay: 2.6, cycle: 11.8 }
+    ],
+    crossing: [
+      { xf: 0.60, yf: 0.05, rot: 151, distK: 0.95, lenK: 0.35, delay: 1.8, cycle: 11.6 },
+      { xf: 0.63, yf: 0.14, rot: 148, distK: 0.92, lenK: 0.32, delay: 6.0, cycle: 12.0 },
+      { xf: 0.57, yf: 0.08, rot: 153, distK: 0.98, lenK: 0.30, delay: 9.1, cycle: 10.4 },
+      { xf: 0.61, yf: 0.11, rot: 147, distK: 0.90, lenK: 0.34, delay: 3.5, cycle: 11.9 }
+    ]
+  };
+  // 연쇄 유성 3개의 간격(초)과 살짝씩 다른 출발 위치·길이·각도
+  const METEOR_CASCADE_STEPS = [
+    { gap: 0.00, backK: 0.000, lenMul: 1.00, distMul: 1.00, rotAdd: 0.0, thick: 2.0 },
+    { gap: 0.45, backK: 0.085, lenMul: 0.84, distMul: 0.92, rotAdd: 2.5, thick: 1.8 },
+    { gap: 0.90, backK: 0.170, lenMul: 0.93, distMul: 1.05, rotAdd: -2.0, thick: 1.7 }
+  ];
+  let currentMeteorKey = '';
+
+  function renderPanoramaMeteors(layout) {
+    const layer = skyPanoramaMeteorsEl;
+    if (!layer || !skyScrollContent) return;
+    const geo = getSkyLoopGeometry(layout || computeSkyLayout(remoteStars));
+    const P = geo.P, N = geo.N, W = geo.W, contentW = geo.contentW;
+    const H = skyScrollContent.clientHeight || window.innerHeight || 1;
+    const key = [N, Math.round(P), Math.round(H)].join('|');
+    if (currentMeteorKey === key && layer.childElementCount > 0) return;
+    currentMeteorKey = key;
+    layer.innerHTML = '';
+    const frag = document.createDocumentFragment();
+    for (let p = 0; p < N; p++) {
+      ['inner', 'crossing'].forEach(kind => {
+        const pat = METEOR_CASCADE_PATTERNS[kind][p % 4];
+        for (let j = 0; j < METEOR_CASCADE_STEPS.length; j++) {
+          const st = METEOR_CASCADE_STEPS[j];
+          const rot = pat.rot + st.rotAdd;
+          const rad = rot * Math.PI / 180;
+          const dirX = Math.cos(rad), dirY = Math.sin(rad);
+          const len = clampNum(pat.lenK * P * st.lenMul, 84, 420);
+          const travel = clampNum(pat.distK * P * st.distMul, 180, 1700);
+          // x는 360° 원형 좌표(W)로 둔다. 궤적이 섹터 경계를 넘어갈 수 있고,
+          // 뒤따라오는 별똥별은 진행 반대 방향(오른쪽 위)으로 살짝 물러나 출발한다.
+          const xRaw = (p + pat.xf) * P - dirX * st.backK * P;
+          const y = clampNum(pat.yf * H - dirY * st.backK * P, 8, H - 8);
+          const xCirc = ((xRaw % W) + W) % W;
+          const delay = pat.delay + st.gap;
+          // 실제 구간(+P)과 앞/뒤 복제 버퍼(±W)에 같은 궤적을 복제해 4→1 루프 경계도 자연스럽게 잇는다.
+          [-1, 0, 1].forEach(k => {
+            const cx = P + xCirc + k * W;
+            const x2 = cx + (travel + len) * dirX;
+            const lo = Math.min(cx, x2), hi = Math.max(cx, x2);
+            if (hi < -4 || lo > contentW + 4) return;
+            const el = document.createElement('span');
+            el.className = 'sky-meteor';
+            el.dataset.sector = String(p + 1);
+            el.dataset.pattern = kind;
+            el.dataset.step = String(j);
+            el.dataset.copy = k < 0 ? 'wrap-left' : k > 0 ? 'wrap-right' : 'main';
+            el.style.setProperty('--x', cx.toFixed(1) + 'px');
+            el.style.setProperty('--y', y.toFixed(1) + 'px');
+            el.style.setProperty('--rot', rot.toFixed(2) + 'deg');
+            el.style.setProperty('--len', len.toFixed(1) + 'px');
+            el.style.setProperty('--travel', travel.toFixed(1) + 'px');
+            el.style.setProperty('--thick', st.thick + 'px');
+            el.style.setProperty('--cycle', pat.cycle.toFixed(2) + 's');
+            el.style.setProperty('--delay', delay.toFixed(2) + 's');
+            frag.appendChild(el);
+          });
+        }
+      });
+    }
+    layer.appendChild(frag);
   }
 
   function isStarLinesOn() {
@@ -5392,6 +5464,7 @@ html, body {
     }
     renderSkyBands(layout.panels);
     renderPanoramaConstellations(layout);
+    renderPanoramaMeteors(layout);
     const N = layout.panels;
     const W = N * P;
     const slots = N + 2;
