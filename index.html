@@ -509,6 +509,64 @@ html, body {
 
 .strip-input::placeholder { color: #D2D2D2; opacity: 1; }
 
+.attach-area {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.attach-btn {
+  align-self: flex-start;
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1.5px dashed rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
+  font-family: 'Gellyroll', 'Pretendard', sans-serif;
+  font-size: 13px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.attach-btn:active { transform: scale(0.97); }
+
+.attach-preview-wrap {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(15, 23, 42, 0.25);
+}
+
+.attach-preview {
+  display: block;
+  width: 100%;
+  max-height: 170px;
+  object-fit: contain;
+}
+
+.attach-remove {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: rgba(10, 26, 78, 0.78);
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .add-color-pill {
   height: 38px;
   padding: 0 12px;
@@ -716,6 +774,28 @@ html, body {
   word-break: break-word;
   margin: 6px 0 18px;
   min-height: 54px;
+}
+
+.note-photo-wrap {
+  margin: 2px 0 14px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: rgba(15, 23, 42, 0.06);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
+}
+
+.note-photo {
+  display: block;
+  width: 100%;
+  max-height: 46vh;
+  object-fit: contain;
+  border-radius: 16px;
+  background: rgba(15, 23, 42, 0.05);
+}
+
+.note-body.is-photo-only {
+  min-height: 0;
+  margin-bottom: 8px;
 }
 
 .note-del-btn {
@@ -1071,6 +1151,14 @@ html, body {
         <textarea class="strip-input" id="stripInput" rows="3" maxlength="500"
           placeholder="친구한테 남기고픈 말, 친구와 공유하고 싶은 일을 적어보기"></textarea>
       </div>
+      <div class="attach-area">
+        <input type="file" id="attachInput" accept="image/*" style="display:none;">
+        <button class="attach-btn" id="attachBtn" type="button">사진 붙이기</button>
+        <div class="attach-preview-wrap hidden" id="attachPreviewWrap">
+          <img class="attach-preview" id="attachPreview" alt="붙인 사진 미리보기">
+          <button class="attach-remove" id="attachRemoveBtn" type="button" aria-label="사진 빼기" title="사진 빼기">✕</button>
+        </div>
+      </div>
       <button class="primary-btn" id="startFoldBtn" type="button">별 접으러 가기</button>
     </div>
 
@@ -1095,6 +1183,9 @@ html, body {
     <div class="note-top">
       <span class="note-date" id="modalDate"></span>
       <button class="note-close" id="modalCloseBtn" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="note-photo-wrap hidden" id="modalPhotoWrap">
+      <img class="note-photo" id="modalPhoto" alt="종이별에 붙인 사진">
     </div>
     <div class="note-body" id="modalBody"></div>
     <div class="note-interact">
@@ -1221,6 +1312,7 @@ html, body {
 
   let selectedColor = COLORS[0];
   let selectedPhoto = '';
+  let attachedStarPhoto = '';
   let foldStep = 0;
   let activeStarDbId = null;
   let justLaunchedTs = null;
@@ -1299,6 +1391,11 @@ html, body {
   const paletteEl = document.getElementById('colorPalette');
   const paperStrip = document.getElementById('paperStrip');
   const stripInput = document.getElementById('stripInput');
+  const attachInput = document.getElementById('attachInput');
+  const attachBtn = document.getElementById('attachBtn');
+  const attachPreviewWrap = document.getElementById('attachPreviewWrap');
+  const attachPreview = document.getElementById('attachPreview');
+  const attachRemoveBtn = document.getElementById('attachRemoveBtn');
   const writeMode = document.getElementById('writeMode');
   const foldStage = document.getElementById('foldStage');
   const foldGuide = document.getElementById('foldGuide');
@@ -1311,6 +1408,8 @@ html, body {
   const modalBackdrop = document.getElementById('noteModalBackdrop');
   const noteModal = document.getElementById('noteModal');
   const modalDate = document.getElementById('modalDate');
+  const modalPhotoWrap = document.getElementById('modalPhotoWrap');
+  const modalPhoto = document.getElementById('modalPhoto');
   const modalBody = document.getElementById('modalBody');
 
   const skyTitleText = document.getElementById('skyTitleText');
@@ -1502,6 +1601,63 @@ html, body {
     stripInput.style.height = Math.min(240, Math.max(84, stripInput.scrollHeight)) + 'px';
   }
   stripInput.addEventListener('input', autoResizeStrip);
+
+  function showAttachedPhoto() {
+    if (attachedStarPhoto) {
+      attachPreview.src = attachedStarPhoto;
+      attachPreviewWrap.classList.remove('hidden');
+      attachBtn.classList.add('hidden');
+    } else {
+      attachPreview.removeAttribute('src');
+      attachPreviewWrap.classList.add('hidden');
+      attachBtn.classList.remove('hidden');
+    }
+  }
+
+  function clearAttachedPhoto() {
+    attachedStarPhoto = '';
+    attachInput.value = '';
+    showAttachedPhoto();
+  }
+
+  attachBtn.addEventListener('click', () => attachInput.click());
+  attachRemoveBtn.addEventListener('click', clearAttachedPhoto);
+
+  attachInput.addEventListener('change', e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    if (file.type && !file.type.startsWith('image/')) {
+      attachInput.value = '';
+      return;
+    }
+    const objUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const MAX_SIDE = 900;
+        const longSide = Math.max(img.width || 1, img.height || 1);
+        const scale = Math.min(1, MAX_SIDE / longSide);
+        const w = Math.max(1, Math.round((img.width || 1) * scale));
+        const h = Math.max(1, Math.round((img.height || 1) * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        attachedStarPhoto = canvas.toDataURL('image/jpeg', 0.78);
+        showAttachedPhoto();
+      } finally {
+        URL.revokeObjectURL(objUrl);
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objUrl);
+      attachInput.value = '';
+    };
+    img.src = objUrl;
+  });
 
   function syncPaletteActive() {
     paletteEl.querySelectorAll('.color-swatch[data-color-id]').forEach(el => {
@@ -1812,7 +1968,7 @@ html, body {
         if (p.kind === 'title' && p.title) {
           nextTitle = p.title;
           nextTitleRowId = r.id;
-        } else if (p.text) {
+        } else if (p.text || p.image) {
           nextStars.push(Object.assign({ dbId: r.id }, p));
         }
       });
@@ -1823,7 +1979,8 @@ html, body {
       const sig = JSON.stringify(nextStars.map(s => [
         s.dbId || s.ts,
         (s.likes || []).length,
-        (s.comments || []).length
+        (s.comments || []).length,
+        s.image ? 1 : 0
       ]));
       if (sig !== lastRenderSig) {
         lastRenderSig = sig;
@@ -1847,6 +2004,7 @@ html, body {
 
   function closeSheet() {
     sheetBackdrop.classList.remove('open');
+    clearAttachedPhoto();
   }
 
   document.getElementById('openSheetBtn').addEventListener('click', openSheet);
@@ -2014,8 +2172,17 @@ html, body {
     const txt = document.createElement('span');
     txt.textContent = '✦ ' + (star.date || '') + who;
     modalDate.appendChild(txt);
+    if (star.image) {
+      modalPhoto.src = star.image;
+      modalPhotoWrap.classList.remove('hidden');
+    } else {
+      modalPhoto.removeAttribute('src');
+      modalPhotoWrap.classList.add('hidden');
+    }
     modalBody.style.whiteSpace = 'pre-wrap';
-    modalBody.textContent = star.text;
+    modalBody.textContent = star.text || '';
+    modalBody.classList.toggle('is-photo-only', !star.text && !!star.image);
+    modalBody.style.display = (!star.text && star.image) ? 'none' : '';
     modalCommentInput.value = '';
     renderModalExtras(star);
     modalBackdrop.classList.add('open');
@@ -2045,7 +2212,7 @@ html, body {
   });
 
   document.getElementById('startFoldBtn').addEventListener('click', () => {
-    if (!stripInput.value.trim()) { stripInput.focus(); return; }
+    if (!stripInput.value.trim() && !attachedStarPhoto) { stripInput.focus(); return; }
     foldStep = 1;
     sheetTitle.textContent = '직접 종이별 접기';
     writeMode.style.display = 'none';
@@ -2066,6 +2233,7 @@ html, body {
       renderFoldVisual(foldStep);
     } else {
       const text = stripInput.value.trim();
+      const attachImage = attachedStarPhoto;
       const prof = loadProfile();
       const author = prof ? prof.nick : '친구';
       const photo = prof && prof.photo ? prof.photo : '';
@@ -2081,6 +2249,7 @@ html, body {
         x: Math.round(pos.x * 10) / 10,
         y: Math.round(pos.y * 10) / 10
       };
+      if (attachImage) item.image = attachImage;
       justLaunchedTs = ts;
       remoteStars = remoteStars.concat([item]);
       stripInput.value = '';
