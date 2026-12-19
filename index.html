@@ -2556,10 +2556,82 @@ html, body {
             <text x="150" y="257" font-size="11" fill="rgba(226,232,255,0.85)" text-anchor="middle">달 수 있어요</text>
           </svg>
         </section>
-        <section class="guide-card" aria-label="5번 카드: 소멸 직전 별">
+        <section class="guide-card" aria-label="5번 카드: 별 펼침 화면">
+          <svg class="guide-svg" viewBox="0 0 300 350" role="img" aria-label="별 펼침 화면 안내: 별을 누르면 펼쳐지며 공감, 댓글, 이 별 지우기를 할 수 있고 이 별 지우기를 누르면 소멸 직전 별로 이동함">
+            <defs>
+              <linearGradient id="guideNote5" x1="0" y1="0" x2="0.4" y2="1">
+                <stop offset="0%" stop-color="#FFFFFF"/>
+                <stop offset="100%" stop-color="#E6ECFB"/>
+              </linearGradient>
+            </defs>
+
+            <!-- top caption -->
+            <text x="150" y="23" font-size="15" fill="#FFFFFF" text-anchor="middle">별 펼침 화면</text>
+            <text x="150" y="39" font-size="9" fill="rgba(226,232,255,0.85)" text-anchor="middle">밤하늘에서 별을 톡 누르면 열려요</text>
+
+            <!-- note modal panel -->
+            <rect x="40" y="50" width="190" height="212" rx="16" fill="url(#guideNote5)" stroke="rgba(255,255,255,0.75)" stroke-width="1.5"/>
+
+            <!-- header: date + close -->
+            <text x="52" y="71" font-size="8" fill="rgba(30,27,58,0.72)">✦ 12.19 · 민지</text>
+            <rect x="202" y="58" width="16" height="16" rx="5" fill="rgba(30,27,58,0.07)"/>
+            <line x1="206.5" y1="62.5" x2="213.5" y2="69.5" stroke="#1E1B3A" stroke-width="1.2" stroke-linecap="round"/>
+            <line x1="213.5" y1="62.5" x2="206.5" y2="69.5" stroke="#1E1B3A" stroke-width="1.2" stroke-linecap="round"/>
+
+            <!-- note body -->
+            <text x="52" y="93" font-size="10.5" fill="#1E1B3A">오늘 친구랑 별을 접었어</text>
+            <text x="52" y="108" font-size="10.5" fill="#1E1B3A">반짝반짝 예뻤다 ✦</text>
+
+            <!-- dashed divider -->
+            <line x1="52" y1="120" x2="218" y2="120" stroke="rgba(30,27,58,0.22)" stroke-width="1" stroke-dasharray="3 2.6"/>
+
+            <!-- like pill -->
+            <rect x="52" y="128" width="64" height="18" rx="9" fill="#FEE2E2" stroke="#F87171" stroke-width="1"/>
+            <text x="84" y="140" font-size="8.6" fill="#B91C1C" text-anchor="middle">♡ 공감 3</text>
+
+            <!-- comments -->
+            <rect x="52" y="154" width="166" height="19" rx="7" fill="rgba(15,23,42,0.07)"/>
+            <circle cx="61" cy="163.5" r="4.5" fill="#93C5FD"/>
+            <text x="70" y="166.5" font-size="8" fill="#1E1B3A"><tspan font-weight="700">수아</tspan>  나도 접어봐야지!</text>
+
+            <rect x="52" y="177" width="166" height="19" rx="7" fill="rgba(15,23,42,0.07)"/>
+            <circle cx="61" cy="186.5" r="4.5" fill="#FCD34D"/>
+            <text x="70" y="189.5" font-size="8" fill="#1E1B3A"><tspan font-weight="700">서희</tspan>  완전 예쁘다 ✦</text>
+
+            <!-- comment input + send -->
+            <rect x="52" y="202" width="126" height="18" rx="7" fill="#FFFFFF" stroke="rgba(30,27,58,0.2)" stroke-width="1"/>
+            <text x="58" y="214" font-size="7.6" fill="rgba(30,27,58,0.45)">댓글 남기기...</text>
+            <rect x="182" y="202" width="36" height="18" rx="7" fill="#4B659B"/>
+            <text x="200" y="214.3" font-size="8" fill="#FFFFFF" text-anchor="middle">등록</text>
+
+            <!-- delete button at modal bottom -->
+            <rect x="52" y="226" width="166" height="22" rx="8" fill="#FFF1F1" stroke="#F87171" stroke-width="1"/>
+            <text x="135" y="240.5" font-size="9" fill="#B91C1C" text-anchor="middle" font-weight="700">이 별 지우기</text>
+
+            <!-- right column labels (공감 / 댓글) -->
+            <text x="266" y="102" font-size="13" fill="#FFFFFF" text-anchor="middle">♡ 공감</text>
+            <text x="266" y="115" font-size="8.2" fill="rgba(226,232,255,0.85)" text-anchor="middle">마음에 드는 별!</text>
+            <line x1="242" y1="106" x2="119" y2="136" stroke="rgba(255,255,255,0.85)" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="118" cy="137" r="2.6" fill="#FFFFFF" stroke="rgba(30,27,58,0.45)" stroke-width="0.8"/>
+
+            <text x="266" y="163" font-size="13" fill="#FFFFFF" text-anchor="middle">댓글</text>
+            <text x="266" y="176" font-size="8.2" fill="rgba(226,232,255,0.85)" text-anchor="middle">친구와 이야기</text>
+            <line x1="242" y1="166" x2="224" y2="165" stroke="rgba(255,255,255,0.85)" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="221" cy="164.5" r="2.6" fill="#FFFFFF" stroke="rgba(30,27,58,0.45)" stroke-width="0.8"/>
+
+            <!-- bottom label: 이 별 지우기 -->
+            <line x1="150" y1="264" x2="150" y2="252" stroke="rgba(255,255,255,0.85)" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="150" cy="251" r="2.6" fill="#FFFFFF" stroke="rgba(30,27,58,0.45)" stroke-width="0.8"/>
+            <text x="150" y="282" font-size="14" fill="#FECACA" text-anchor="middle">이 별 지우기</text>
+            <text x="150" y="302" font-size="9.5" fill="rgba(226,232,255,0.9)" text-anchor="middle">내가 접은 별 · 방장 · 권한 있는 친구만</text>
+            <text x="150" y="318" font-size="9.5" fill="rgba(226,232,255,0.9)" text-anchor="middle">누르면 바로 사라지지 않고</text>
+            <text x="150" y="334" font-size="9.5" fill="#FCE8B4" text-anchor="middle">다음 장의 '소멸 직전 별'로 이동 →</text>
+          </svg>
+        </section>
+        <section class="guide-card" aria-label="6번 카드: 소멸 직전 별">
           <svg class="guide-svg" viewBox="0 0 300 350" role="img" aria-label="소멸 직전 별 안내: 이 별을 지우면 소멸 직전 별에 7일 동안 보관되고 복구하거나 소멸시킬 수 있음">
             <defs>
-              <linearGradient id="guideDeleted5" x1="0" y1="0" x2="0.6" y2="1">
+              <linearGradient id="guideDeleted6" x1="0" y1="0" x2="0.6" y2="1">
                 <stop offset="0%" stop-color="#22326F"/>
                 <stop offset="100%" stop-color="#0B1234"/>
               </linearGradient>
@@ -2567,7 +2639,7 @@ html, body {
             <text x="150" y="24" font-size="14" fill="#FFFFFF" text-anchor="middle">이 별 지우기 → 소멸 직전 별</text>
             <line x1="150" y1="32" x2="150" y2="56" stroke="rgba(255,255,255,0.85)" stroke-width="1.6" stroke-linecap="round"/>
             <circle cx="150" cy="60" r="2.6" fill="#FFFFFF"/>
-            <rect x="34" y="64" width="232" height="212" rx="22" fill="url(#guideDeleted5)" stroke="rgba(255,255,255,0.55)" stroke-width="1.5"/>
+            <rect x="34" y="64" width="232" height="212" rx="22" fill="url(#guideDeleted6)" stroke="rgba(255,255,255,0.55)" stroke-width="1.5"/>
             <text x="50" y="89" font-size="13" fill="#FFFFFF">소멸 직전 별</text>
             <rect x="232" y="73" width="21" height="21" rx="7" fill="rgba(255,255,255,0.10)" stroke="rgba(255,255,255,0.65)" stroke-width="1"/>
             <line x1="239" y1="80" x2="246" y2="87" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round"/>
@@ -2597,6 +2669,7 @@ html, body {
       <button class="guide-dot" type="button" aria-label="3번 카드"></button>
       <button class="guide-dot" type="button" aria-label="4번 카드"></button>
       <button class="guide-dot" type="button" aria-label="5번 카드"></button>
+      <button class="guide-dot" type="button" aria-label="6번 카드"></button>
     </div>
     <div class="guide-nav">
       <button class="guide-nav-btn" id="guidePrevBtn" type="button" disabled>이전</button>
@@ -3685,7 +3758,7 @@ html, body {
   const guideDots = Array.prototype.slice.call(document.querySelectorAll('.guide-dot'));
   const guidePrevBtn = document.getElementById('guidePrevBtn');
   const guideNextBtn = document.getElementById('guideNextBtn');
-  const GUIDE_COUNT = 5;
+  const GUIDE_COUNT = 6;
   let guideIndex = 0;
 
   function hasSeenGuide() {
