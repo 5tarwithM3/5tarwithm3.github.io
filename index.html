@@ -792,6 +792,69 @@ html, body {
   margin-bottom: 2px;
 }
 
+.notice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 12px 0 16px;
+  text-align: center;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.notice-empty {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 18px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.notice-empty-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #FFFFFF;
+}
+
+.notice-empty-sub {
+  font-size: 12.5px;
+  color: var(--text-sub);
+  word-break: keep-all;
+}
+
+.notice-row {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 10px 12px;
+  text-align: left;
+}
+
+.notice-row-title {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #FFFFFF;
+  margin-bottom: 2px;
+}
+
+.notice-row-body {
+  display: block;
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.85);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.notice-row-date {
+  display: block;
+  font-size: 11px;
+  color: var(--text-sub);
+  margin-top: 4px;
+}
+
 @keyframes paperPop {
   0% { transform: scale(0.92) rotate(-2deg); opacity: 0.7; }
   60% { transform: scale(1.03) rotate(0.5deg); opacity: 1; }
@@ -1305,7 +1368,9 @@ html, body {
         </button>
         <div class="top-menu-divider" role="separator"></div>
         <button class="top-menu-item" id="creditsBtn" type="button" role="menuitem"><span class="menu-item-icon" aria-hidden="true">✧</span><span>크레딧</span></button>
-        <button class="top-menu-item" id="shareRoomBtn" type="button" role="menuitem"><span class="menu-item-icon" aria-hidden="true">↗</span><span>링크 복사</span></button>
+        <button class="top-menu-item" id="noticeBtn" type="button" role="menuitem"><span class="menu-item-icon" aria-hidden="true">◈</span><span>공지</span></button>
+        <div class="top-menu-divider" role="separator"></div>
+        <button class="top-menu-item" id="shareRoomBtn" type="button" role="menuitem"><span class="menu-item-icon" aria-hidden="true">↗</span><span>링크 공유</span></button>
       </div>
     </div>
   </header>
@@ -1420,6 +1485,19 @@ html, body {
       </div>
     </div>
     <button class="title-save-btn" id="creditsCloseBtn" type="button" style="width:100%;">닫기</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="noticeModalBackdrop">
+  <div class="title-modal">
+    <h3>공지</h3>
+    <div class="notice-list" id="noticeList">
+      <div class="notice-empty">
+        <span class="notice-empty-title">새 공지가 아직 없어요.</span>
+        <span class="notice-empty-sub">추후 연말 결산 등 소식이 여기에 올라와요!</span>
+      </div>
+    </div>
+    <button class="title-save-btn" id="noticeCloseBtn" type="button" style="width:100%;">닫기</button>
   </div>
 </div>
 
@@ -1979,6 +2057,57 @@ html, body {
     closeTopMenu();
     creditsModalBackdrop.classList.add('open');
   });
+  const noticeModalBackdrop = document.getElementById('noticeModalBackdrop');
+  const NOTICES = [];
+  function renderNotices() {
+    const list = document.getElementById('noticeList');
+    if (!list) return;
+    list.innerHTML = '';
+    if (!NOTICES.length) {
+      const empty = document.createElement('div');
+      empty.className = 'notice-empty';
+      const t = document.createElement('span');
+      t.className = 'notice-empty-title';
+      t.textContent = '새 공지가 아직 없어요.';
+      const s = document.createElement('span');
+      s.className = 'notice-empty-sub';
+      s.textContent = '추후 연말 결산 등 소식이 여기에 올라와요!';
+      empty.appendChild(t);
+      empty.appendChild(s);
+      list.appendChild(empty);
+      return;
+    }
+    NOTICES.forEach(n => {
+      const row = document.createElement('div');
+      row.className = 'notice-row';
+      const title = document.createElement('span');
+      title.className = 'notice-row-title';
+      title.textContent = n.title || '공지';
+      const body = document.createElement('span');
+      body.className = 'notice-row-body';
+      body.textContent = n.body || '';
+      row.appendChild(title);
+      row.appendChild(body);
+      if (n.date) {
+        const date = document.createElement('span');
+        date.className = 'notice-row-date';
+        date.textContent = n.date;
+        row.appendChild(date);
+      }
+      list.appendChild(row);
+    });
+  }
+  document.getElementById('noticeBtn').addEventListener('click', () => {
+    closeTopMenu();
+    renderNotices();
+    noticeModalBackdrop.classList.add('open');
+  });
+  document.getElementById('noticeCloseBtn').addEventListener('click', () => {
+    noticeModalBackdrop.classList.remove('open');
+  });
+  noticeModalBackdrop.addEventListener('click', e => {
+    if (e.target === noticeModalBackdrop) noticeModalBackdrop.classList.remove('open');
+  });
   document.getElementById('creditsCloseBtn').addEventListener('click', () => {
     creditsModalBackdrop.classList.remove('open');
   });
@@ -2171,7 +2300,7 @@ html, body {
     const stars = remoteStars;
     starCountBadge.textContent = '✦ ' + stars.length;
     skyStarsLayer.innerHTML = '';
-    skyHint.textContent = stars.length ? '' : '오른쪽 위 메뉴에서 링크 복사를 눌러 친구를 초대해 봐!';
+    skyHint.textContent = stars.length ? '' : '오른쪽 위 메뉴에서 링크 공유를 눌러 친구를 초대해 봐!';
 
     stars.forEach((s, idx) => {
       const btn = document.createElement('button');
