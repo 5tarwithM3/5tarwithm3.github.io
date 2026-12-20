@@ -3790,7 +3790,7 @@ input, textarea {
       <text x="150" y="386" font-size="7.8" fill="#FCE8B4" text-anchor="middle">닉네임·프로필 사진·방장 권한·내 별·밤하늘 목록이</text>
       <text x="150" y="398" font-size="7.8" fill="#FCE8B4" text-anchor="middle">그대로 돌아와요</text>
     </svg>
-    <p class="transfer-help-note">코드는 한 번 이어하기를 마치면 다시 쓸 수 없어요. 다른 기기에서 또 이어갈 때는 원래 브라우저의 내 프로필에서 새 코드를 발급해 주세요. 받은 코드는 혼자만 간직하세요.</p>
+    <p class="transfer-help-note">코드는 한 번 이어하기를 마치면 다시 쓸 수 없어요. 다른 기기에서 또 이어갈 때는 원래 브라우저의 내 프로필에서 새 코드를 발급해 주세요. 받은 코드는 혼자만 간직하세요. 이어하기를 마치면 이전 브라우저의 계정은 자동으로 초기화되고, 새 브라우저에서만 계정이 유지돼요.</p>
   </div>
 </div>
 
@@ -4431,7 +4431,7 @@ input, textarea {
           </svg>
         </section>
         <section class="guide-card" aria-label="10번 카드: 계정 이어하기">
-          <svg class="guide-svg" viewBox="0 0 300 350" role="img" aria-label="계정 이어하기 안내: 원래 브라우저의 프로필 수정에서 계정 이어하기 코드를 발급받아 새 브라우저 첫 화면의 이어하기에서 입력하면 닉네임과 프로필 사진, 방장 권한, 내 별과 밤하늘 목록이 그대로 복원됩니다">
+          <svg class="guide-svg" viewBox="0 0 300 350" role="img" aria-label="계정 이어하기 안내: 원래 브라우저의 프로필 수정에서 계정 이어하기 코드를 발급받아 새 브라우저 첫 화면의 이어하기에서 입력하면 닉네임과 프로필 사진, 방장 권한, 내 별과 밤하늘 목록이 그대로 복원됩니다. 이어받으면 이전 브라우저의 계정은 자동으로 초기화되고 새 브라우저에서만 유지됩니다">
             <defs>
               <linearGradient id="guideTransfer10" x1="0" y1="0" x2="0.6" y2="1">
                 <stop offset="0%" stop-color="#22326F"/>
@@ -4479,7 +4479,8 @@ input, textarea {
             <text x="74" y="301" font-size="8.8" fill="#FFFFFF">닉네임 · 프로필 사진</text>
             <text x="74" y="313" font-size="8" fill="rgba(226,232,255,0.86)">방장 권한 · 내 별 · 밤하늘 목록</text>
 
-            <text x="150" y="344" font-size="8.6" fill="#FCE8B4" text-anchor="middle">코드는 혼자만 간직하고, 다시 발급하면 이전 코드는 무효가 돼요</text>
+            <text x="150" y="334" font-size="8.4" fill="#FCE8B4" text-anchor="middle">이어받으면 이전 브라우저의 계정은 자동으로 초기화돼요</text>
+            <text x="150" y="347" font-size="7.6" fill="rgba(226,232,255,0.86)" text-anchor="middle">코드는 혼자만 간직하고, 다시 발급하면 이전 코드는 무효가 돼요</text>
           </svg>
         </section>
         <section class="guide-card" aria-label="11번 카드: 방장 전용 인원 내보내기와 차단">
@@ -4598,7 +4599,10 @@ input, textarea {
   const SB_KEY = 'sb_publishable_H4kVY17lyqMY77hlw0xCqg_oBpD1wwI';
   const PROFILE_KEY = '5tarwithMe_profile_v1';
   const CLIENT_ID_KEY = '5tarwithMe_client_id_v1';
+  const DEVICE_SESSION_KEY = '5tarwithMe_device_session_v1';
+  const SESSION_RESET_NOTICE = '다른 브라우저에서 계정을 이어받아 이 브라우저의 계정이 초기화되었어요.';
   let cachedClientId = '';
+  let cachedDeviceSessionId = '';
   function getClientId() {
     if (cachedClientId) return cachedClientId;
     let id = '';
@@ -4616,6 +4620,31 @@ input, textarea {
     }
     cachedClientId = id;
     return id;
+  }
+  // 브라우저 하나마다 고유한 세션 토큰 (clientId 와 별개, 이어하기로 복사되지 않음)
+  function makeDeviceSessionId() {
+    try {
+      if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+        return window.crypto.randomUUID();
+      }
+    } catch (e) {}
+    return 'ds-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 12);
+  }
+  function getDeviceSessionId() {
+    if (cachedDeviceSessionId) return cachedDeviceSessionId;
+    let sid = '';
+    try { sid = localStorage.getItem(DEVICE_SESSION_KEY) || ''; } catch (e) { sid = ''; }
+    if (!sid) {
+      sid = makeDeviceSessionId();
+      try { localStorage.setItem(DEVICE_SESSION_KEY, sid); } catch (e) {}
+    }
+    cachedDeviceSessionId = sid;
+    return sid;
+  }
+  function rotateDeviceSessionId() {
+    cachedDeviceSessionId = makeDeviceSessionId();
+    try { localStorage.setItem(DEVICE_SESSION_KEY, cachedDeviceSessionId); } catch (e) {}
+    return cachedDeviceSessionId;
   }
   const DEFAULT_TITLE = '우리의 종이별 일기';
   const MAIN_ROOM_TITLE = '모두의 밤하늘';
@@ -5723,6 +5752,12 @@ input, textarea {
     return sbErrCode(res) === 'removed';
   }
 
+  function isSessionTransferredRes(res) {
+    if (!res) return false;
+    if (sbErrCode(res) === 'session_transferred') return true;
+    return !!(res.data && res.data.ok === false && res.data.error === 'session_transferred');
+  }
+
   function getRoomPw(room) {
     try { return localStorage.getItem('sky_room_pw_' + (room || currentRoom)) || ''; } catch (e) { return ''; }
   }
@@ -5977,7 +6012,10 @@ input, textarea {
   }
 
   let toastTimer = null;
+  let sessionResetAt = 0;
   function showToast(msg) {
+    // 계정 초기화 직후 다른 오류 토스트가 초기화 안내를 덮지 않게 한다.
+    if (msg !== SESSION_RESET_NOTICE && sessionResetAt && Date.now() - sessionResetAt < 2200) return;
     toastMsg.textContent = msg;
     toastMsg.classList.add('show');
     clearTimeout(toastTimer);
@@ -6056,8 +6094,13 @@ input, textarea {
             p_pw: enteredPw,
             p_client_id: getClientId(),
             p_nickname: nick,
-            p_photo: selectedPhoto || ''
+            p_photo: selectedPhoto || '',
+            p_session_id: getDeviceSessionId()
           });
+          if (isSessionTransferredRes(chk)) {
+            handleSessionTransferred();
+            return;
+          }
           if (isBlockedRes(chk)) {
             roomStatusMsg.textContent = '이 밤하늘에서 차단되어 입장할 수 없어요.';
             roomStatusMsg.className = 'room-status-msg in-use';
@@ -6071,8 +6114,13 @@ input, textarea {
               p_pw: enteredPw,
               p_client_id: getClientId(),
               p_nickname: nick,
-              p_photo: selectedPhoto || ''
+              p_photo: selectedPhoto || '',
+              p_session_id: getDeviceSessionId()
             });
+            if (isSessionTransferredRes(rj)) {
+              handleSessionTransferred();
+              return;
+            }
             if (isBlockedRes(rj)) {
               roomStatusMsg.textContent = '이 밤하늘에서 차단되어 입장할 수 없어요.';
               roomStatusMsg.className = 'room-status-msg in-use';
@@ -6100,12 +6148,17 @@ input, textarea {
             return;
           }
         } else if (enteredPw) {
-          await sbRpc('upsert_room_meta', {
+          const metaRes = await sbRpc('upsert_room_meta', {
             p_room: nextRoom,
             p_pw: enteredPw,
             p_client_id: getClientId(),
-            p_payload: { kind: 'room_meta', pw: enteredPw, ownerId: getClientId(), managers: [] }
+            p_payload: { kind: 'room_meta', pw: enteredPw, ownerId: getClientId(), managers: [] },
+            p_session_id: getDeviceSessionId()
           });
+          if (isSessionTransferredRes(metaRes)) {
+            handleSessionTransferred();
+            return;
+          }
         }
         setRoomPwCache(nextRoom, enteredPw);
       } catch (e) {
@@ -6264,8 +6317,11 @@ input, textarea {
     transferRedeemSubmitBtn.disabled = true;
     transferRedeemSubmitBtn.textContent = '이어하는 중...';
     try {
-      const res = await sbRpc('redeem_transfer_code', { p_code: code });
+      const nextSessionId = makeDeviceSessionId();
+      const res = await sbRpc('redeem_transfer_code', { p_code: code, p_new_session_id: nextSessionId });
       if (res.ok && res.data && res.data.ok && res.data.payload) {
+        cachedDeviceSessionId = nextSessionId;
+        try { localStorage.setItem(DEVICE_SESSION_KEY, nextSessionId); } catch (e) {}
         try {
           applyTransferPayload(res.data);
           return;
@@ -6308,7 +6364,11 @@ input, textarea {
         roomPasswords: collectRoomPasswords(),
         lastRoom: currentRoom || 'main'
       };
-      const res = await sbRpc('create_transfer_code', { p_client_id: getClientId(), p_payload: payload });
+      const res = await sbRpc('create_transfer_code', { p_client_id: getClientId(), p_payload: payload, p_session_id: getDeviceSessionId() });
+      if (isSessionTransferredRes(res)) {
+        handleSessionTransferred();
+        return;
+      }
       if (res.ok && res.data && res.data.code) {
         issuedTransferCode = String(res.data.code);
         transferCodeValue.value = issuedTransferCode;
@@ -7570,7 +7630,8 @@ input, textarea {
         p_room: currentRoom,
         p_pw: getRoomPw(),
         p_client_id: getClientId(),
-        p_nickname: nick
+        p_nickname: nick,
+        p_session_id: getDeviceSessionId()
       });
     } catch (e) {}
     finally { legacyClaimBusy = false; }
@@ -7615,18 +7676,89 @@ input, textarea {
     showToast('이 밤하늘에서 내보내졌어요.');
   }
 
+  // 다른 브라우저에서 이어하기를 받은 경우: 이 브라우저의 계정 상태를 모두 지우고 첫 화면으로 돌린다.
+  function clearAccountStorageForSessionReset() {
+    try {
+      localStorage.removeItem(CLIENT_ID_KEY);
+      localStorage.removeItem(PROFILE_KEY);
+      localStorage.removeItem(ROOM_HISTORY_KEY);
+      localStorage.removeItem(LAST_ROOM_KEY);
+      const pwKeys = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.indexOf('sky_room_pw_') === 0) pwKeys.push(k);
+      }
+      pwKeys.forEach(k => localStorage.removeItem(k));
+    } catch (e) {}
+  }
+
+  function handleSessionTransferred() {
+    const nowMs = Date.now();
+    if (sessionResetAt && nowMs - sessionResetAt < 1500) return;
+    sessionResetAt = nowMs;
+    try { closeTopMenu(); } catch (e) {}
+    try { closeSheet(); } catch (e) {}
+    try { if (modalBackdrop && modalBackdrop.classList.contains('open')) closeModal(); } catch (e) {}
+    try {
+      document.querySelectorAll('.modal-backdrop.open').forEach(el => el.classList.remove('open'));
+    } catch (e) {}
+    clearAccountStorageForSessionReset();
+    cachedClientId = '';
+    rotateDeviceSessionId();
+    issuedTransferCode = '';
+    selectedPhoto = '';
+    profileEditMode = false;
+    justLaunchedTs = null;
+    activeStarDbId = null;
+    try { nickInput.value = ''; } catch (e) {}
+    try { roomInput.value = ''; } catch (e) {}
+    try { roomPwInput.value = ''; } catch (e) {}
+    try { photoPreview.removeAttribute('src'); photoPreview.classList.remove('has-photo'); } catch (e) {}
+    blockedPollRoom = '';
+    removedPollRoom = '';
+    resetRoomStateToMain();
+    showOnboard(null, { blankRoom: true, keepStatus: true });
+    roomStatusMsg.textContent = SESSION_RESET_NOTICE;
+    roomStatusMsg.className = 'room-status-msg in-use';
+    showToast(SESSION_RESET_NOTICE);
+  }
+
+  let sessionCheckBusy = false;
+  async function checkClientSessionAlive() {
+    if (sessionCheckBusy) return;
+    sessionCheckBusy = true;
+    const cid = getClientId();
+    const sid = getDeviceSessionId();
+    try {
+      const res = await sbRpc('verify_client_session', { p_client_id: cid, p_session_id: sid });
+      if (isSessionTransferredRes(res)) {
+        if (cid === getClientId() && sid === getDeviceSessionId()) handleSessionTransferred();
+      }
+    } catch (e) {
+    } finally { sessionCheckBusy = false; }
+  }
+
   async function syncFromCloud() {
     if (roomPwChanging) return;
     const roomAtReq = currentRoom;
+    const cidAtReq = getClientId();
+    const sidAtReq = getDeviceSessionId();
     try {
       const reqPw = getRoomPw(roomAtReq);
       const res = await sbRpc('get_room_data', {
         p_room: roomAtReq,
         p_pw: reqPw,
-        p_client_id: getClientId(),
+        p_client_id: cidAtReq,
         p_nickname: getProfileNick(),
-        p_photo: getProfilePhoto()
+        p_photo: getProfilePhoto(),
+        p_session_id: sidAtReq
       });
+      const sameSession = cidAtReq === getClientId() && sidAtReq === getDeviceSessionId();
+      if (isSessionTransferredRes(res)) {
+        if (roomAtReq === currentRoom && sameSession) handleSessionTransferred();
+        return;
+      }
+      if (!sameSession) return;
       if (isBlockedRes(res)) {
         if (roomAtReq === currentRoom) handleBlockedFromRoom(roomAtReq);
         return;
@@ -7641,6 +7773,7 @@ input, textarea {
       }
       if (!res.data) return;
       if (res.data.ok === false) {
+        if (roomAtReq === currentRoom && res.data.error === 'session_transferred') { handleSessionTransferred(); return; }
         if (roomAtReq === currentRoom && res.data.error === 'blocked') { handleBlockedFromRoom(roomAtReq); return; }
         if (roomAtReq === currentRoom && res.data.error === 'removed') { handleRemovedFromRoom(roomAtReq); return; }
         if (roomAtReq === currentRoom && res.data.error === 'invalid_password' && getRoomPw() === reqPw) handleInvalidRoomPw();
@@ -7750,20 +7883,25 @@ input, textarea {
     if (ownerClaimBusy) return;
     ownerClaimBusy = true;
     lastOwnerClaimAt = Date.now();
+    let sessionGone = false;
     try {
       const myId = getClientId();
       const res = await sbRpc('upsert_room_meta', {
         p_room: currentRoom,
         p_pw: getRoomPw(),
         p_client_id: myId,
-        p_payload: { kind: 'room_meta', pw: getRoomPw(), ownerId: myId, managers: [] }
+        p_payload: { kind: 'room_meta', pw: getRoomPw(), ownerId: myId, managers: [] },
+        p_session_id: getDeviceSessionId()
       });
-      if (res.ok && res.data && res.data.ownerId === myId) {
+      if (isSessionTransferredRes(res)) {
+        sessionGone = true;
+        handleSessionTransferred();
+      } else if (res.ok && res.data && res.data.ownerId === myId) {
         lastOwnerClaimAt = 0;
       }
     } catch (e) {}
     finally { ownerClaimBusy = false; }
-    syncFromCloud();
+    if (!sessionGone) syncFromCloud();
   }
 
   async function saveRoomMeta(patch) {
@@ -7785,8 +7923,13 @@ input, textarea {
         p_room: currentRoom,
         p_pw: getRoomPw(),
         p_client_id: getClientId(),
-        p_payload: nextP
+        p_payload: nextP,
+        p_session_id: getDeviceSessionId()
       });
+      if (isSessionTransferredRes(res)) {
+        handleSessionTransferred();
+        return false;
+      }
       ok = res.ok && !!res.data && res.data.ownerId === getClientId();
       if (ok) {
         roomMeta = {
@@ -7932,8 +8075,10 @@ input, textarea {
       p_pw: getRoomPw(),
       p_client_id: getClientId(),
       p_payload: patch,
-      p_nickname: getProfileNick() || null
+      p_nickname: getProfileNick() || null,
+      p_session_id: getDeviceSessionId()
     });
+    if (isSessionTransferredRes(res)) { handleSessionTransferred(); return null; }
     if (!res.ok || !res.data || res.data.ok === false) return null;
     return res.data.payload || null;
   }
@@ -8160,8 +8305,10 @@ input, textarea {
         p_room: currentRoom,
         p_pw: getRoomPw(),
         p_client_id: getClientId(),
-        p_nickname: getProfileNick() || null
+        p_nickname: getProfileNick() || null,
+        p_session_id: getDeviceSessionId()
       });
+      if (isSessionTransferredRes(res)) { handleSessionTransferred(); return false; }
       if (!res.ok || !res.data || !res.data.deleted) throw new Error('delete failed');
     } catch (e) {
       showToast('소멸시키지 못했어요. 다시 시도해 주세요.');
@@ -8355,7 +8502,8 @@ input, textarea {
 
         let created = null;
         try {
-          const res = await sbRpc('create_star', { p_room: currentRoom, p_pw: getRoomPw(), p_payload: item, p_client_id: getClientId() });
+          const res = await sbRpc('create_star', { p_room: currentRoom, p_pw: getRoomPw(), p_payload: item, p_client_id: getClientId(), p_session_id: getDeviceSessionId() });
+          if (isSessionTransferredRes(res)) { handleSessionTransferred(); return; }
           if (res.ok && res.data && res.data.id) created = res.data;
         } catch (e) {}
         if (created) {
@@ -8415,7 +8563,8 @@ input, textarea {
       if (titleRowId) {
         await patchStar(titleRowId, { kind: 'title', title: v2 });
       } else {
-        const res = await sbRpc('create_star', { p_room: currentRoom, p_pw: getRoomPw(), p_payload: { kind: 'title', title: v2 }, p_client_id: getClientId() });
+        const res = await sbRpc('create_star', { p_room: currentRoom, p_pw: getRoomPw(), p_payload: { kind: 'title', title: v2 }, p_client_id: getClientId(), p_session_id: getDeviceSessionId() });
+        if (isSessionTransferredRes(res)) { handleSessionTransferred(); return; }
         if (res.ok && res.data && res.data.id) titleRowId = res.data.id;
       }
     } catch (e) {}
@@ -8909,16 +9058,26 @@ input, textarea {
       p_pw: pw,
       p_client_id: getClientId(),
       p_nickname: getProfileNick(),
-      p_photo: getProfilePhoto()
+      p_photo: getProfilePhoto(),
+      p_session_id: getDeviceSessionId()
     });
+    if (isSessionTransferredRes(res)) {
+      handleSessionTransferred();
+      return { ok: false, invalid: false, blocked: false, networkError: false, sessionTransferred: true, status: res.status };
+    }
     if (isRemovedRes(res)) {
       const rj = await sbRpc('rejoin_room', {
         p_room: code,
         p_pw: pw,
         p_client_id: getClientId(),
         p_nickname: getProfileNick(),
-        p_photo: getProfilePhoto()
+        p_photo: getProfilePhoto(),
+        p_session_id: getDeviceSessionId()
       });
+      if (isSessionTransferredRes(rj)) {
+        handleSessionTransferred();
+        return { ok: false, invalid: false, blocked: false, networkError: false, sessionTransferred: true, status: rj.status };
+      }
       if (rj.ok && rj.data && rj.data.ok !== false) {
         removedPollRoom = '';
         return { ok: true, invalid: false, blocked: false, networkError: false, status: rj.status };
@@ -8971,6 +9130,7 @@ input, textarea {
       if (!info.hasPw) {
         setRoomSwitcherMsg('밤하늘 확인 중...');
         const chkNoPw = await verifyRoomPw(code, '');
+        if (chkNoPw.sessionTransferred) return;
         if (chkNoPw.ok) {
           setRoomPwCache(code, '');
           finishRoomSwitch(entry);
@@ -8995,6 +9155,7 @@ input, textarea {
       }
       setRoomSwitcherMsg('비밀번호 확인 중...');
       const chk = await verifyRoomPw(code, cachedPw);
+      if (chk.sessionTransferred) return;
       if (chk.ok) {
         finishRoomSwitch(entry);
         return;
@@ -9036,6 +9197,7 @@ input, textarea {
     roomSwitchPwError.textContent = '';
     try {
       const chk = await verifyRoomPw(pending.code, pw);
+      if (chk.sessionTransferred) return;
       if (chk.ok) {
         setRoomPwCache(pending.code, pw);
         finishRoomSwitch({ code: pending.code, title: pending.title });
@@ -9158,7 +9320,14 @@ input, textarea {
     let errMsg = '';
     let photoPaths = [];
     try {
-      const res = await sbRpc('delete_room', { p_room: room, p_pw: getRoomPw(room), p_client_id: getClientId() });
+      const res = await sbRpc('delete_room', { p_room: room, p_pw: getRoomPw(room), p_client_id: getClientId(), p_session_id: getDeviceSessionId() });
+      if (isSessionTransferredRes(res)) {
+        roomDeleteBusy = false;
+        roomDeleteConfirmBtn.disabled = false;
+        roomDeleteConfirmBtn.textContent = '완전 삭제';
+        handleSessionTransferred();
+        return;
+      }
       if (res.ok && res.data && res.data.deleted) {
         ok = true;
         photoPaths = Array.isArray(res.data.photos) ? res.data.photos : [];
@@ -9448,6 +9617,13 @@ input, textarea {
   const savedProf = loadProfile();
   (async function initApp() {
     if (savedProf && savedProf.nick) {
+      try {
+        const sres = await sbRpc('verify_client_session', { p_client_id: getClientId(), p_session_id: getDeviceSessionId() });
+        if (isSessionTransferredRes(sres)) {
+          handleSessionTransferred();
+          return;
+        }
+      } catch (e) {}
       if (currentRoom) {
         try {
           const info = await fetchRoomInfo(currentRoom);
@@ -9470,9 +9646,16 @@ input, textarea {
 
   setInterval(() => {
     if (!mainScreen.classList.contains('hidden')) syncFromCloud();
+    else if (profileEditMode) checkClientSessionAlive();
   }, 3500);
   window.addEventListener('focus', () => {
     if (!mainScreen.classList.contains('hidden')) syncFromCloud();
+    else if (savedProf && savedProf.nick && loadProfile()) checkClientSessionAlive();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    if (!mainScreen.classList.contains('hidden')) syncFromCloud();
+    else if (profileEditMode && loadProfile()) checkClientSessionAlive();
   });
 
 })();
