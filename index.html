@@ -1826,6 +1826,17 @@ input, textarea {
 .room-status-msg.in-use { color: #FDE68A; }
 .room-status-msg.available { color: #A7F3D0; }
 
+.nick-status-msg {
+  display: none;
+  margin: -4px 0 8px;
+  padding-left: 4px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  text-align: left;
+  color: #FDE68A;
+}
+.nick-status-msg.show { display: block; }
+
 
 .note-modal {
   max-height: 82vh;
@@ -3637,6 +3648,7 @@ input, textarea {
       <button class="photo-delete-btn hidden" id="photoDeleteBtn" type="button">사진 삭제</button>
     </div>
     <input class="nick-input" id="nickInput" type="text" maxlength="12" placeholder="내 닉네임 입력 (예: 홍길동)" style="margin-bottom:8px;">
+    <p class="nick-status-msg" id="nickStatusMsg" role="alert"></p>
     <div class="room-profile-box hidden" id="roomProfileBox">
       <label class="room-profile-toggle-row" for="roomProfileToggle">
         <span class="room-profile-toggle-copy">
@@ -4839,6 +4851,14 @@ input, textarea {
   const CLIENT_ID_KEY = '5tarwithMe_client_id_v1';
   const DEVICE_SESSION_KEY = '5tarwithMe_device_session_v1';
   const CREATOR_ID = '62e71fc0-c73f-4740-9e03-9902256698c3';
+  const RESERVED_MAIN_NICK = 'olabt';
+  const RESERVED_NICK_MSG = '사용할 수 없는 닉네임이에요. 다른 이름을 입력해 주세요.';
+  // 모두의 밤하늘(main)에서는 제작자 외에는 'olabt' 닉네임을 쓸 수 없다
+  function isReservedMainNick(room, nick) {
+    if (room !== 'main') return false;
+    if (getClientId() === CREATOR_ID) return false;
+    return String(nick || '').trim().toLowerCase() === RESERVED_MAIN_NICK;
+  }
   const PAPER_STAR_AVATAR_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.00 12.45 L9.33 8.77 L12.00 2.55 Z" fill="#FFF8E1"/><path d="M12.00 12.45 L12.00 2.55 L14.67 8.77 Z" fill="#F5DA93"/><path d="M12.00 12.45 L14.67 8.77 L21.42 9.39 Z" fill="#FDF1C7"/><path d="M12.00 12.45 L21.42 9.39 L16.33 13.86 Z" fill="#EBCB77"/><path d="M12.00 12.45 L16.33 13.86 L17.82 20.46 Z" fill="#FFF8E1"/><path d="M12.00 12.45 L17.82 20.46 L12.00 17.00 Z" fill="#F5DA93"/><path d="M12.00 12.45 L12.00 17.00 L6.18 20.46 Z" fill="#FDF1C7"/><path d="M12.00 12.45 L6.18 20.46 L7.67 13.86 Z" fill="#EBCB77"/><path d="M12.00 12.45 L7.67 13.86 L2.58 9.39 Z" fill="#FFF8E1"/><path d="M12.00 12.45 L2.58 9.39 L9.33 8.77 Z" fill="#F5DA93"/><line x1="12.00" y1="12.45" x2="14.67" y2="8.77" stroke="#D9B86A" stroke-width="0.45" stroke-opacity="0.55"/><line x1="12.00" y1="12.45" x2="16.33" y2="13.86" stroke="#D9B86A" stroke-width="0.45" stroke-opacity="0.55"/><line x1="12.00" y1="12.45" x2="12.00" y2="17.00" stroke="#D9B86A" stroke-width="0.45" stroke-opacity="0.55"/><line x1="12.00" y1="12.45" x2="7.67" y2="13.86" stroke="#D9B86A" stroke-width="0.45" stroke-opacity="0.55"/><line x1="12.00" y1="12.45" x2="9.33" y2="8.77" stroke="#D9B86A" stroke-width="0.45" stroke-opacity="0.55"/><polygon points="12.00 2.55 14.67 8.77 21.42 9.39 16.33 13.86 17.82 20.46 12.00 17.00 6.18 20.46 7.67 13.86 2.58 9.39 9.33 8.77" fill="none" stroke="#D9B86A" stroke-width="0.65" stroke-linejoin="round"/></svg>';
   let cachedClientId = '';
   let cachedDeviceSessionId = '';
@@ -5156,6 +5176,16 @@ input, textarea {
   const roomManageBtn = document.getElementById('roomManageBtn');
   const toastMsg = document.getElementById('toastMsg');
   const roomStatusMsg = document.getElementById('roomStatusMsg');
+  const nickStatusMsg = document.getElementById('nickStatusMsg');
+
+  function setNickError(msg) {
+    if (!nickStatusMsg) return;
+    nickStatusMsg.textContent = msg || '';
+    nickStatusMsg.classList.toggle('show', !!msg);
+  }
+  function effectiveFormRoom() {
+    return (roomInput.value || '').trim() || 'main';
+  }
 
   async function fetchRoomInfo(clean) {
     const res = await sbRpc('check_room_status', { p_room: clean });
@@ -6008,6 +6038,10 @@ input, textarea {
     return sbErrCode(res) === 'removed';
   }
 
+  function isReservedNickRes(res) {
+    return sbErrCode(res) === 'reserved_nickname';
+  }
+
   function getRoomPw(room) {
     try { return localStorage.getItem('sky_room_pw_' + (room || currentRoom)) || ''; } catch (e) { return ''; }
   }
@@ -6245,9 +6279,34 @@ input, textarea {
     if (!keepStatus) checkRoomUsage(roomInput.value);
     updateOnboardModeUI();
     renderRoomProfileToggle();
+    setNickError('');
     onboardScreen.classList.remove('hidden');
     mainScreen.classList.add('hidden');
   }
+
+  // 모두의 밤하늘에서 예약 닉네임(olabt)을 쓰려 할 때 프로필 수정 모달로 돌려보낸다
+  function openReservedNickGuard(msg) {
+    showOnboard(loadProfile(), { profileEdit: true, keepStatus: true });
+    setNickError(msg || RESERVED_NICK_MSG);
+    showToast(RESERVED_NICK_MSG);
+  }
+
+  // 다른 밤하늘에서 모두의 밤하늘로 옮겨올 때 예약 닉네임이면 프로필 변경을 요구한다
+  function showReservedMainEntryGuard(room) {
+    closeRoomSwitcher();
+    closeTopMenu();
+    if (room !== currentRoom) applyRoomSwitch(room);
+    openReservedNickGuard(RESERVED_NICK_MSG);
+  }
+
+  function refreshReservedNickHint() {
+    if (!nickStatusMsg) return;
+    if (isReservedMainNick(effectiveFormRoom(), nickInput.value)) setNickError(RESERVED_NICK_MSG);
+    else if (nickStatusMsg.classList.contains('show')) setNickError('');
+  }
+  [nickInput, roomInput].forEach(el => {
+    if (el) el.addEventListener('input', refreshReservedNickHint);
+  });
 
   function keepOnboardInputVisible(el) {
     setTimeout(() => {
@@ -6485,6 +6544,13 @@ input, textarea {
     if (!nick) { nickInput.focus(); return; }
     const nextRoom = (roomInput.value || '').trim() || 'main';
     const enteredPw = (roomPwInput.value || '').trim();
+
+    if (isReservedMainNick(nextRoom, nick)) {
+      setNickError(RESERVED_NICK_MSG);
+      nickInput.focus();
+      return;
+    }
+    setNickError('');
 
     if (nextRoom !== 'main') {
       enterSkyBtn.disabled = true;
@@ -8092,6 +8158,17 @@ input, textarea {
     return false;
   }
 
+  function handleReservedNickFromServer(room) {
+    if (room !== currentRoom) return;
+    try { closeSheet(); } catch (e) {}
+    try { if (modalBackdrop && modalBackdrop.classList.contains('open')) closeModal(); } catch (e) {}
+    if (!onboardScreen.classList.contains('hidden') && profileEditMode) {
+      setNickError(RESERVED_NICK_MSG);
+      return;
+    }
+    openReservedNickGuard(RESERVED_NICK_MSG);
+  }
+
   function handleBlockedFromRoom(room) {
     if (room !== currentRoom) return;
     if (blockedPollRoom === room) return;
@@ -8136,6 +8213,10 @@ input, textarea {
         if (roomAtReq === currentRoom) handleBlockedFromRoom(roomAtReq);
         return;
       }
+      if (isReservedNickRes(res)) {
+        if (roomAtReq === currentRoom) handleReservedNickFromServer(roomAtReq);
+        return;
+      }
       if (isRemovedRes(res)) {
         if (roomAtReq === currentRoom) handleRemovedFromRoom(roomAtReq);
         return;
@@ -8147,6 +8228,7 @@ input, textarea {
       if (!res.data) return;
       if (res.data.ok === false) {
         if (roomAtReq === currentRoom && res.data.error === 'blocked') { handleBlockedFromRoom(roomAtReq); return; }
+        if (roomAtReq === currentRoom && res.data.error === 'reserved_nickname') { handleReservedNickFromServer(roomAtReq); return; }
         if (roomAtReq === currentRoom && res.data.error === 'removed') { handleRemovedFromRoom(roomAtReq); return; }
         if (roomAtReq === currentRoom && res.data.error === 'invalid_password' && getRoomPw() === reqPw) handleInvalidRoomPw();
         return;
@@ -8464,6 +8546,10 @@ input, textarea {
     const star = remoteStars.find(s => s.dbId === activeStarDbId);
     if (!star) return;
     if (currentRoom === 'main' && star.allowReactions === false) return;
+    if (isReservedMainNick(currentRoom, myNick)) {
+      handleReservedNickFromServer(currentRoom);
+      return;
+    }
     const curLikes = Array.isArray(star.likes) ? star.likes.slice() : [];
     const pos = curLikes.indexOf(myNick);
     if (pos >= 0) curLikes.splice(pos, 1);
@@ -8530,6 +8616,10 @@ input, textarea {
     if (currentRoom === 'main' && star.allowReactions === false) {
       modalCommentInput.value = '';
       renderModalExtras(star);
+      return;
+    }
+    if (isReservedMainNick(currentRoom, getProfileNick())) {
+      handleReservedNickFromServer(currentRoom);
       return;
     }
     const txt = modalCommentInput.value.trim();
@@ -8894,6 +8984,10 @@ input, textarea {
         const text = stripInput.value.trim();
         const prof = loadProfile();
         const author = prof ? prof.nick : '친구';
+        if (isReservedMainNick(currentRoom, author)) {
+          handleReservedNickFromServer(currentRoom);
+          return;
+        }
         const photo = prof && prof.photo ? prof.photo : '';
         const pos = pickRandomPosition(remoteStars);
         const ts = Date.now();
@@ -8933,9 +9027,11 @@ input, textarea {
         renderSky();
 
         let created = null;
+        let reservedRejected = false;
         try {
           const res = await sbRpc('create_star', { p_room: currentRoom, p_pw: getRoomPw(), p_payload: item, p_client_id: getClientId(), p_session_id: getDeviceSessionId() });
           if (res.ok && res.data && res.data.id) created = res.data;
+          else if (isReservedNickRes(res)) reservedRejected = true;
         } catch (e) {}
         if (created) {
           item.dbId = created.id;
@@ -8949,7 +9045,11 @@ input, textarea {
           renderSky();
           stripInput.value = text;
           autoResizeStrip();
-          showToast('종이별을 띄우지 못했어요. 다시 시도해 주세요.');
+          if (reservedRejected) {
+            handleReservedNickFromServer(currentRoom);
+          } else {
+            showToast('종이별을 띄우지 못했어요. 다시 시도해 주세요.');
+          }
         }
       } finally {
         tapBtn.disabled = false;
@@ -9503,12 +9603,13 @@ input, textarea {
       });
       if (rj.ok && rj.data && rj.data.ok !== false) {
         removedPollRoom = '';
-        return { ok: true, invalid: false, blocked: false, networkError: false, status: rj.status };
+        return { ok: true, invalid: false, blocked: false, reserved: false, networkError: false, status: rj.status };
       }
       return {
         ok: false,
         invalid: isInvalidPwRes(rj),
         blocked: isBlockedRes(rj),
+        reserved: isReservedNickRes(rj),
         networkError: !!rj.networkError,
         status: rj.status
       };
@@ -9517,6 +9618,7 @@ input, textarea {
       ok: !!(res.ok && res.data && res.data.ok !== false),
       invalid: isInvalidPwRes(res),
       blocked: isBlockedRes(res),
+      reserved: isReservedNickRes(res),
       networkError: !!res.networkError,
       status: res.status
     };
@@ -9534,6 +9636,10 @@ input, textarea {
   async function attemptSwitchToRoom(entry) {
     if (roomSwitchBusy || roomSwitchSubmitting) return;
     const code = entry.code;
+    if (isReservedMainNick(code, getProfileNick(code))) {
+      showReservedMainEntryGuard(code);
+      return;
+    }
     roomSwitchBusy = true;
     setRoomSwitcherMsg('밤하늘 확인 중...');
     const rowEl = Array.prototype.slice.call(roomSwitcherList.children)
@@ -9558,6 +9664,10 @@ input, textarea {
           finishRoomSwitch(entry);
           return;
         }
+        if (chkNoPw.reserved) {
+          showReservedMainEntryGuard(code);
+          return;
+        }
         if (chkNoPw.blocked) {
           setRoomSwitcherMsg('이 밤하늘에서 차단되어 입장할 수 없어요.', true);
           return;
@@ -9579,6 +9689,10 @@ input, textarea {
       const chk = await verifyRoomPw(code, cachedPw);
       if (chk.ok) {
         finishRoomSwitch(entry);
+        return;
+      }
+      if (chk.reserved) {
+        showReservedMainEntryGuard(code);
         return;
       }
       if (chk.blocked) {
@@ -9621,6 +9735,10 @@ input, textarea {
       if (chk.ok) {
         setRoomPwCache(pending.code, pw);
         finishRoomSwitch({ code: pending.code, title: pending.title });
+        return;
+      }
+      if (chk.reserved) {
+        showReservedMainEntryGuard(pending.code);
         return;
       }
       if (chk.blocked) {
@@ -10049,6 +10167,10 @@ input, textarea {
             blockedPollRoom = '';
             removedPollRoom = '';
             recordRoomVisit(currentRoom);
+            if (isReservedMainNick(currentRoom, applied.profile && applied.profile.nick)) {
+              openReservedNickGuard(RESERVED_NICK_MSG);
+              return;
+            }
             showMain(applied.profile);
             syncFromCloud();
             showToast('이전 주소에서 계정을 자동으로 이어받았어요.');
@@ -10066,6 +10188,10 @@ input, textarea {
       }
     }
     if (savedProf && savedProf.nick) {
+      if (isReservedMainNick(currentRoom, savedProf.nick)) {
+        openReservedNickGuard(RESERVED_NICK_MSG);
+        return;
+      }
       if (currentRoom) {
         try {
           const info = await fetchRoomInfo(currentRoom);
