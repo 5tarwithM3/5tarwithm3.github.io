@@ -297,6 +297,99 @@ input, textarea {
   flex-shrink: 0;
 }
 
+/* 이 밤하늘에서만 다른 프로필 */
+.room-profile-box {
+  margin: -4px 0 12px;
+  padding: 11px 13px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  background: rgba(10, 26, 78, 0.34);
+  text-align: left;
+  transition: border-color .18s ease, background .18s ease;
+}
+.room-profile-box.is-on {
+  border-color: rgba(255, 255, 255, 0.68);
+  background: rgba(10, 26, 78, 0.58);
+}
+.room-profile-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.room-profile-toggle-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+.room-profile-toggle-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #FFFFFF;
+  word-break: keep-all;
+}
+.room-profile-toggle-sub {
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: rgba(226, 232, 255, 0.8);
+  word-break: keep-all;
+}
+.room-profile-switch {
+  position: relative;
+  width: 46px;
+  height: 28px;
+  flex-shrink: 0;
+  display: inline-flex;
+}
+.room-profile-switch input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 1;
+}
+.room-profile-switch-track {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: rgba(8, 11, 26, 0.48);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  transition: background .18s ease, border-color .18s ease;
+  pointer-events: none;
+}
+.room-profile-switch-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  transition: transform .18s ease;
+}
+.room-profile-switch input:checked + .room-profile-switch-track {
+  background: #FCE8B4;
+  border-color: #FFF6D6;
+}
+.room-profile-switch input:checked + .room-profile-switch-track .room-profile-switch-thumb {
+  transform: translateX(18px);
+  background: #4B659B;
+}
+.room-profile-switch input:focus-visible + .room-profile-switch-track {
+  outline: 2px solid #FFFFFF;
+  outline-offset: 2px;
+}
+
 .nick-input {
   width: 100%;
   min-height: 48px;
@@ -3544,6 +3637,18 @@ input, textarea {
       <button class="photo-delete-btn hidden" id="photoDeleteBtn" type="button">사진 삭제</button>
     </div>
     <input class="nick-input" id="nickInput" type="text" maxlength="12" placeholder="내 닉네임 입력 (예: 홍길동)" style="margin-bottom:8px;">
+    <div class="room-profile-box hidden" id="roomProfileBox">
+      <label class="room-profile-toggle-row" for="roomProfileToggle">
+        <span class="room-profile-toggle-copy">
+          <span class="room-profile-toggle-title">이 밤하늘에서만 다른 프로필 쓰기</span>
+          <span class="room-profile-toggle-sub" id="roomProfileToggleSub">모든 밤하늘의 기본 프로필이 바뀌어요.</span>
+        </span>
+        <span class="room-profile-switch">
+          <input type="checkbox" id="roomProfileToggle">
+          <span class="room-profile-switch-track" aria-hidden="true"><span class="room-profile-switch-thumb"></span></span>
+        </span>
+      </label>
+    </div>
     <div class="room-input-row">
       <input class="nick-input" id="roomInput" type="text" maxlength="24" placeholder="밤하늘 코드 (예: 우리의 별밭, 1234 · 비워두면 모두의 밤하늘)">
       <button class="room-random-btn" id="roomRandomBtn" type="button">랜덤</button>
@@ -4730,6 +4835,7 @@ input, textarea {
   const SB_URL = 'https://iwugnlvbnpvaurwpkldp.supabase.co';
   const SB_KEY = 'sb_publishable_H4kVY17lyqMY77hlw0xCqg_oBpD1wwI';
   const PROFILE_KEY = '5tarwithMe_profile_v1';
+  const ROOM_PROFILES_KEY = '5tarwithMe_room_profiles_v1';
   const CLIENT_ID_KEY = '5tarwithMe_client_id_v1';
   const DEVICE_SESSION_KEY = '5tarwithMe_device_session_v1';
   const CREATOR_ID = '62e71fc0-c73f-4740-9e03-9902256698c3';
@@ -5022,6 +5128,7 @@ input, textarea {
   let ownerClaimBusy = false;
   let lastOwnerClaimAt = 0;
   let profileEditMode = false;
+  let roomProfileMode = false;
   let issuedTransferCode = '';
   let transferIssueBusy = false;
   let transferRedeemBusy = false;
@@ -5034,6 +5141,9 @@ input, textarea {
   const photoFileInput = document.getElementById('photoFileInput');
   const photoDeleteBtn = document.getElementById('photoDeleteBtn');
   const photoStarPreview = document.getElementById('photoStarPreview');
+  const roomProfileBox = document.getElementById('roomProfileBox');
+  const roomProfileToggle = document.getElementById('roomProfileToggle');
+  const roomProfileToggleSub = document.getElementById('roomProfileToggleSub');
   const nickInput = document.getElementById('nickInput');
   const roomInput = document.getElementById('roomInput');
   const roomPwInput = document.getElementById('roomPwInput');
@@ -5909,22 +6019,140 @@ input, textarea {
     } catch (e) {}
   }
 
-  function getProfileNick() {
-    const prof = loadProfile();
+  function normalizeRoomCode(code) {
+    return (typeof code === 'string' && code.trim()) ? code.trim() : (currentRoom || 'main');
+  }
+
+  function loadBaseProfile() {
+    try {
+      const p = JSON.parse(localStorage.getItem(PROFILE_KEY));
+      return (p && typeof p === 'object') ? p : null;
+    } catch (e) { return null; }
+  }
+
+  // 기본 프로필 저장 (5tarwithMe_profile_v1)
+  function saveProfile(prof) {
+    try { localStorage.setItem(PROFILE_KEY, JSON.stringify(prof)); } catch (e) {}
+  }
+
+  function loadRoomProfiles() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(ROOM_PROFILES_KEY));
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+      const out = {};
+      Object.keys(raw).forEach(code => {
+        const e = raw[code];
+        if (!e || typeof e !== 'object') return;
+        const nick = typeof e.nick === 'string' ? e.nick : '';
+        const photo = typeof e.photo === 'string' ? e.photo : '';
+        if (!nick && !photo) return;
+        out[code] = { nick: nick, photo: photo };
+      });
+      return out;
+    } catch (e) { return {}; }
+  }
+
+  function saveRoomProfiles(map) {
+    try { localStorage.setItem(ROOM_PROFILES_KEY, JSON.stringify(map || {})); } catch (e) {}
+  }
+
+  function getRoomProfile(roomCode) {
+    const code = normalizeRoomCode(roomCode);
+    const map = loadRoomProfiles();
+    const p = map[code];
+    if (p && (p.nick || p.photo)) return { nick: p.nick || '', photo: p.photo || '' };
+    return null;
+  }
+
+  function setRoomProfile(roomCode, prof) {
+    const code = normalizeRoomCode(roomCode);
+    if (!code) return;
+    const map = loadRoomProfiles();
+    map[code] = {
+      nick: (prof && typeof prof.nick === 'string') ? prof.nick : '',
+      photo: (prof && typeof prof.photo === 'string') ? prof.photo : ''
+    };
+    saveRoomProfiles(map);
+  }
+
+  function removeRoomProfile(roomCode) {
+    const code = normalizeRoomCode(roomCode);
+    if (!code) return;
+    const map = loadRoomProfiles();
+    if (!Object.prototype.hasOwnProperty.call(map, code)) return;
+    delete map[code];
+    saveRoomProfiles(map);
+  }
+
+  // 밤하늘별 프로필이 있으면 그것을, 없으면 기본 프로필을 돌려준다
+  function loadProfile(roomCode) {
+    const code = normalizeRoomCode(roomCode);
+    const override = getRoomProfile(code);
+    if (override) return override;
+    return loadBaseProfile();
+  }
+
+  function getProfileNick(roomCode) {
+    const prof = loadProfile(roomCode);
     return (prof && prof.nick) ? prof.nick : '';
   }
 
-  function getProfilePhoto() {
-    const prof = loadProfile();
+  function getProfilePhoto(roomCode) {
+    const prof = loadProfile(roomCode);
     return (prof && prof.photo) ? prof.photo : '';
   }
 
-  function loadProfile() {
-    try { return JSON.parse(localStorage.getItem(PROFILE_KEY)); } catch (e) { return null; }
+  function applyProfileFields(prof) {
+    selectedPhoto = (prof && prof.photo) || '';
+    if (selectedPhoto) {
+      photoPreview.src = selectedPhoto;
+      photoPreview.classList.add('has-photo');
+    } else {
+      photoPreview.removeAttribute('src');
+      photoPreview.classList.remove('has-photo');
+    }
+    try { photoFileInput.value = ''; } catch (e) {}
+    updatePhotoDeleteBtn();
+    nickInput.value = (prof && prof.nick) || '';
   }
 
-  function saveProfile(prof) {
-    try { localStorage.setItem(PROFILE_KEY, JSON.stringify(prof)); } catch (e) {}
+  function currentRoomDisplayName() {
+    if (currentRoom === 'main') return MAIN_ROOM_TITLE;
+    const shown = (skyTitleText && skyTitleText.textContent ? skyTitleText.textContent : '').trim();
+    if (shown && shown !== DEFAULT_TITLE) return shown;
+    const list = loadRoomHistory();
+    const hit = list.find(e => e.code === currentRoom);
+    if (hit && hit.title) return hit.title;
+    return shown || currentRoom;
+  }
+
+  function renderRoomProfileToggle() {
+    if (!roomProfileBox || !roomProfileToggle) return;
+    const show = profileEditMode;
+    roomProfileBox.classList.toggle('hidden', !show);
+    if (!show) return;
+    roomProfileToggle.checked = roomProfileMode;
+    roomProfileBox.classList.toggle('is-on', roomProfileMode);
+    if (roomProfileToggleSub) {
+      roomProfileToggleSub.textContent = roomProfileMode
+        ? '지금 있는 밤하늘(' + currentRoomDisplayName() + ')에만 적용돼요.'
+        : '모든 밤하늘의 기본 프로필이 바뀌어요.';
+    }
+  }
+
+  if (roomProfileToggle) {
+    roomProfileToggle.addEventListener('change', () => {
+      if (roomProfileToggle.checked) {
+        roomProfileMode = true;
+        const existing = getRoomProfile(currentRoom);
+        if (existing) applyProfileFields(existing);
+        renderRoomProfileToggle();
+        return;
+      }
+      roomProfileMode = false;
+      applyProfileFields(loadBaseProfile());
+      renderRoomProfileToggle();
+    });
   }
 
   function updatePhotoDeleteBtn() {
@@ -6002,24 +6230,21 @@ input, textarea {
     const blankRoom = !!(opts && opts.blankRoom);
     const keepStatus = !!(opts && opts.keepStatus);
     profileEditMode = !!(opts && opts.profileEdit);
-    if (prefill) {
-      selectedPhoto = prefill.photo || '';
-      if (selectedPhoto) {
-        photoPreview.src = selectedPhoto;
-        photoPreview.classList.add('has-photo');
-      } else {
-        photoPreview.removeAttribute('src');
-        photoPreview.classList.remove('has-photo');
-      }
-      updatePhotoDeleteBtn();
-      nickInput.value = prefill.nick || '';
+    if (profileEditMode) {
+      const override = getRoomProfile(currentRoom);
+      roomProfileMode = !!override;
+      if (override) prefill = override;
+    } else {
+      roomProfileMode = false;
     }
+    if (prefill) applyProfileFields(prefill);
     roomInput.value = (blankRoom || currentRoom === 'main') ? '' : currentRoom;
     try {
       roomPwInput.value = (!blankRoom && currentRoom && currentRoom !== 'main') ? (localStorage.getItem('sky_room_pw_' + currentRoom) || '') : '';
     } catch (e) { roomPwInput.value = ''; }
     if (!keepStatus) checkRoomUsage(roomInput.value);
     updateOnboardModeUI();
+    renderRoomProfileToggle();
     onboardScreen.classList.remove('hidden');
     mainScreen.classList.add('hidden');
   }
@@ -6248,6 +6473,7 @@ input, textarea {
       updateTitleEditAvailability();
       renderSky();
     }
+    renderMenuProfile(loadProfile());
     syncFromCloud();
   }
 
@@ -6336,11 +6562,27 @@ input, textarea {
     }
 
     const prof = { nick: nick, photo: selectedPhoto };
-    saveProfile(prof);
+    if (profileEditMode) {
+      // 이 밤하늘에서만 다른 프로필 쓰기 ON → 현재 밤하늘 전용 프로필로 저장 (기본 프로필은 그대로)
+      // OFF → 기본 프로필을 바꾸고, 이 밤하늘에 남아 있던 전용 프로필은 지운다
+      if (roomProfileMode) {
+        setRoomProfile(currentRoom, prof);
+      } else {
+        saveProfile(prof);
+        removeRoomProfile(currentRoom);
+      }
+    } else {
+      saveProfile(prof);
+    }
     blockedPollRoom = '';
     removedPollRoom = '';
     applyRoomSwitch(nextRoom);
-    showMain(prof);
+    const effective = loadProfile();
+    showMain(effective);
+    if (profileEditMode) {
+      renderSky();
+      syncFromCloud();
+    }
   });
 
   menuProfileBtn.addEventListener('click', () => {
@@ -6402,6 +6644,23 @@ input, textarea {
     return out.slice(0, ROOM_HISTORY_MAX);
   }
 
+  function cleanTransferRoomProfiles(obj) {
+    const out = {};
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return out;
+    Object.keys(obj).slice(0, 40).forEach(rawCode => {
+      const code = typeof rawCode === 'string' ? rawCode.trim() : '';
+      if (!code || code.length > 40) return;
+      const entry = obj[rawCode];
+      if (!entry || typeof entry !== 'object') return;
+      const nick = typeof entry.nick === 'string' ? entry.nick.trim().slice(0, 24) : '';
+      let photo = typeof entry.photo === 'string' ? entry.photo : '';
+      if (photo.length > 200000) photo = '';
+      if (!nick) return;
+      out[code] = { nick: nick, photo: photo };
+    });
+    return out;
+  }
+
   function applyTransferPayload(data, opts) {
     const p = (data && data.payload) || {};
     const clientId = String((data && data.clientId) || p.clientId || '').trim();
@@ -6410,6 +6669,7 @@ input, textarea {
     cachedClientId = clientId;
     try { localStorage.setItem(CLIENT_ID_KEY, clientId); } catch (e) {}
     saveProfile({ nick: nick, photo: typeof p.photo === 'string' ? p.photo : '' });
+    saveRoomProfiles(cleanTransferRoomProfiles(p.roomProfiles));
 
     const cleanHist = cleanTransferRoomHistory(p.roomHistory);
     saveRoomHistory(cleanHist);
@@ -6435,7 +6695,7 @@ input, textarea {
       : (cleanHist[0] && cleanHist[0].code ? cleanHist[0].code : 'main');
     try { localStorage.setItem(LAST_ROOM_KEY, target); } catch (e) {}
     if (opts && opts.skipRedirect) {
-      return { profile: { nick: nick, photo: typeof p.photo === 'string' ? p.photo : '' }, target: target };
+      return { profile: loadProfile(target), target: target };
     }
     try {
       const u = new URL(window.location.href);
@@ -6525,9 +6785,27 @@ input, textarea {
     transferIssueMsg.textContent = '';
     transferIssueMsg.className = 'transfer-issue-msg';
     try {
+      // 기본 프로필과 밤하늘별 프로필을 현재 입력값에 맞춰 함께 넘긴다
+      const formPhoto = selectedPhoto || '';
+      let baseNick = nick;
+      let basePhoto = formPhoto;
+      let transferRoomProfiles = Object.assign({}, loadRoomProfiles());
+      if (profileEditMode) {
+        if (roomProfileMode) {
+          const baseProf = loadBaseProfile() || {};
+          if (baseProf.nick) {
+            baseNick = baseProf.nick;
+            basePhoto = typeof baseProf.photo === 'string' ? baseProf.photo : '';
+          }
+          transferRoomProfiles[currentRoom] = { nick: nick, photo: formPhoto };
+        } else {
+          delete transferRoomProfiles[currentRoom];
+        }
+      }
       const payload = {
-        nick: nick,
-        photo: selectedPhoto || getProfilePhoto() || '',
+        nick: baseNick,
+        photo: basePhoto,
+        roomProfiles: cleanTransferRoomProfiles(transferRoomProfiles),
         roomHistory: cleanTransferRoomHistory(loadRoomHistory()),
         roomPasswords: collectRoomPasswords(),
         lastRoom: currentRoom || 'main'
@@ -7777,7 +8055,7 @@ input, textarea {
   let lastMembersSig = '';
 
   function handleInvalidRoomPw() {
-    const prof = loadProfile();
+    const prof = loadBaseProfile() || loadProfile();
     if (prof && prof.nick) {
       showOnboard(prof);
       roomStatusMsg.textContent = '비밀번호가 설정된 밤하늘입니다. 비밀번호를 입력해 주세요.';
@@ -7820,7 +8098,7 @@ input, textarea {
     blockedPollRoom = room;
     try { closeSheet(); } catch (e) {}
     try { if (modalBackdrop && modalBackdrop.classList.contains('open')) closeModal(); } catch (e) {}
-    const prof = loadProfile();
+    const prof = loadBaseProfile() || loadProfile();
     showOnboard(prof, { keepStatus: true });
     roomStatusMsg.textContent = '이 밤하늘에서 차단되어 입장할 수 없어요.';
     roomStatusMsg.className = 'room-status-msg in-use';
@@ -7833,7 +8111,7 @@ input, textarea {
     removedPollRoom = room;
     try { closeSheet(); } catch (e) {}
     try { if (modalBackdrop && modalBackdrop.classList.contains('open')) closeModal(); } catch (e) {}
-    const prof = loadProfile();
+    const prof = loadBaseProfile() || loadProfile();
     showOnboard(prof, { keepStatus: true });
     roomStatusMsg.textContent = '이 밤하늘에서 내보내졌어요. 다시 들어가려면 밤하늘 코드와 비밀번호를 입력해 주세요.';
     roomStatusMsg.className = 'room-status-msg in-use';
@@ -9205,12 +9483,13 @@ input, textarea {
   }
 
   async function verifyRoomPw(code, pw) {
+    // 아직 currentRoom은 옮기기 전이므로, 옮겨갈 밤하늘(code)의 프로필을 쓴다
     const res = await sbRpc('get_room_data', {
       p_room: code,
       p_pw: pw,
       p_client_id: getClientId(),
-      p_nickname: getProfileNick(),
-      p_photo: getProfilePhoto(),
+      p_nickname: getProfileNick(code),
+      p_photo: getProfilePhoto(code),
       p_session_id: getDeviceSessionId()
     });
     if (isRemovedRes(res)) {
@@ -9218,8 +9497,8 @@ input, textarea {
         p_room: code,
         p_pw: pw,
         p_client_id: getClientId(),
-        p_nickname: getProfileNick(),
-        p_photo: getProfilePhoto(),
+        p_nickname: getProfileNick(code),
+        p_photo: getProfilePhoto(code),
         p_session_id: getDeviceSessionId()
       });
       if (rj.ok && rj.data && rj.data.ok !== false) {
@@ -9368,7 +9647,7 @@ input, textarea {
   document.getElementById('roomSwitcherNewBtn').addEventListener('click', () => {
     closeRoomSwitcher();
     closeTopMenu();
-    showOnboard(loadProfile(), { blankRoom: true });
+    showOnboard(loadBaseProfile() || loadProfile(), { blankRoom: true });
   });
   roomSwitchPwToggle.addEventListener('click', () => {
     const show = roomSwitchPwInput.type === 'password';
@@ -9491,7 +9770,7 @@ input, textarea {
     setRoomPwCache(room, '');
     try { localStorage.removeItem(LAST_ROOM_KEY); } catch (e) {}
     resetRoomStateToMain();
-    showOnboard(loadProfile(), { blankRoom: true });
+    showOnboard(loadBaseProfile() || loadProfile(), { blankRoom: true });
     showToast('밤하늘을 완전히 삭제했어요!');
   }
 
@@ -9792,7 +10071,7 @@ input, textarea {
           const info = await fetchRoomInfo(currentRoom);
           const cachedPw = getRoomPw(currentRoom);
           if (info.exists && info.hasPw && !cachedPw) {
-            showOnboard(savedProf);
+            showOnboard(loadBaseProfile() || savedProf);
             roomStatusMsg.textContent = '비밀번호가 설정된 밤하늘입니다. 비밀번호를 입력해 주세요.';
             roomStatusMsg.className = 'room-status-msg in-use';
             return;
