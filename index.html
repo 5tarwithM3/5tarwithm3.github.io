@@ -4853,6 +4853,7 @@ input, textarea {
   let transferIssueBusy = false;
   let transferRedeemBusy = false;
   let blockedPollRoom = '';
+  let removedPollRoom = '';
 
   const onboardScreen = document.getElementById('onboardScreen');
   const mainScreen = document.getElementById('mainScreen');
@@ -5718,6 +5719,10 @@ input, textarea {
     return sbErrCode(res) === 'blocked';
   }
 
+  function isRemovedRes(res) {
+    return sbErrCode(res) === 'removed';
+  }
+
   function getRoomPw(room) {
     try { return localStorage.getItem('sky_room_pw_' + (room || currentRoom)) || ''; } catch (e) { return ''; }
   }
@@ -6021,6 +6026,7 @@ input, textarea {
       lastMembersSig = '';
       lastOwnerClaimAt = 0;
       blockedPollRoom = '';
+      removedPollRoom = '';
       updateRoomMetaUI();
       updateDeletedBadge();
       skyTitleText.textContent = displayRoomTitle(nextRoom, '');
@@ -6059,6 +6065,32 @@ input, textarea {
             enterSkyBtn.textContent = enterBtnLabel();
             return;
           }
+          if (isRemovedRes(chk)) {
+            const rj = await sbRpc('rejoin_room', {
+              p_room: nextRoom,
+              p_pw: enteredPw,
+              p_client_id: getClientId(),
+              p_nickname: nick,
+              p_photo: selectedPhoto || ''
+            });
+            if (isBlockedRes(rj)) {
+              roomStatusMsg.textContent = '이 밤하늘에서 차단되어 입장할 수 없어요.';
+              roomStatusMsg.className = 'room-status-msg in-use';
+              enterSkyBtn.disabled = false;
+              enterSkyBtn.textContent = enterBtnLabel();
+              return;
+            }
+            if (!rj.ok || !rj.data || rj.data.ok === false) {
+              roomStatusMsg.textContent = '비밀번호가 맞지 않습니다.';
+              roomStatusMsg.className = 'room-status-msg in-use';
+              if (info.hasPw) roomPwInput.focus();
+              enterSkyBtn.disabled = false;
+              enterSkyBtn.textContent = enterBtnLabel();
+              return;
+            }
+            chk.ok = true;
+            chk.data = { ok: true };
+          }
           if (!chk.ok || !chk.data || chk.data.ok === false) {
             roomStatusMsg.textContent = '비밀번호가 맞지 않습니다.';
             roomStatusMsg.className = 'room-status-msg in-use';
@@ -6088,6 +6120,7 @@ input, textarea {
     const prof = { nick: nick, photo: selectedPhoto };
     saveProfile(prof);
     blockedPollRoom = '';
+    removedPollRoom = '';
     applyRoomSwitch(nextRoom);
     showMain(prof);
   });
@@ -7569,6 +7602,19 @@ input, textarea {
     showToast('이 밤하늘에서 차단되어 입장할 수 없어요.');
   }
 
+  function handleRemovedFromRoom(room) {
+    if (room !== currentRoom) return;
+    if (removedPollRoom === room || blockedPollRoom === room) return;
+    removedPollRoom = room;
+    try { closeSheet(); } catch (e) {}
+    try { if (modalBackdrop && modalBackdrop.classList.contains('open')) closeModal(); } catch (e) {}
+    const prof = loadProfile();
+    showOnboard(prof, { keepStatus: true });
+    roomStatusMsg.textContent = '이 밤하늘에서 내보내졌어요. 다시 들어가려면 밤하늘 코드와 비밀번호를 입력해 주세요.';
+    roomStatusMsg.className = 'room-status-msg in-use';
+    showToast('이 밤하늘에서 내보내졌어요.');
+  }
+
   async function syncFromCloud() {
     if (roomPwChanging) return;
     const roomAtReq = currentRoom;
@@ -7585,6 +7631,10 @@ input, textarea {
         if (roomAtReq === currentRoom) handleBlockedFromRoom(roomAtReq);
         return;
       }
+      if (isRemovedRes(res)) {
+        if (roomAtReq === currentRoom) handleRemovedFromRoom(roomAtReq);
+        return;
+      }
       if (!res.ok) {
         if (roomAtReq === currentRoom && res.data && res.data.message === 'invalid_password' && getRoomPw() === reqPw) handleInvalidRoomPw();
         return;
@@ -7592,6 +7642,7 @@ input, textarea {
       if (!res.data) return;
       if (res.data.ok === false) {
         if (roomAtReq === currentRoom && res.data.error === 'blocked') { handleBlockedFromRoom(roomAtReq); return; }
+        if (roomAtReq === currentRoom && res.data.error === 'removed') { handleRemovedFromRoom(roomAtReq); return; }
         if (roomAtReq === currentRoom && res.data.error === 'invalid_password' && getRoomPw() === reqPw) handleInvalidRoomPw();
         return;
       }
@@ -8860,6 +8911,26 @@ input, textarea {
       p_nickname: getProfileNick(),
       p_photo: getProfilePhoto()
     });
+    if (isRemovedRes(res)) {
+      const rj = await sbRpc('rejoin_room', {
+        p_room: code,
+        p_pw: pw,
+        p_client_id: getClientId(),
+        p_nickname: getProfileNick(),
+        p_photo: getProfilePhoto()
+      });
+      if (rj.ok && rj.data && rj.data.ok !== false) {
+        removedPollRoom = '';
+        return { ok: true, invalid: false, blocked: false, networkError: false, status: rj.status };
+      }
+      return {
+        ok: false,
+        invalid: isInvalidPwRes(rj),
+        blocked: isBlockedRes(rj),
+        networkError: !!rj.networkError,
+        status: rj.status
+      };
+    }
     return {
       ok: !!(res.ok && res.data && res.data.ok !== false),
       invalid: isInvalidPwRes(res),
@@ -9056,6 +9127,7 @@ input, textarea {
     lastMembersSig = '';
     lastOwnerClaimAt = 0;
     blockedPollRoom = '';
+    removedPollRoom = '';
     updateRoomMetaUI();
     updateDeletedBadge();
     skyTitleText.textContent = MAIN_ROOM_TITLE;
