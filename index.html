@@ -15,6 +15,7 @@
 <meta property="og:url" content="https://5tarwithm3.github.io/">
 <meta property="og:image" content="https://5tarwithm3.github.io/night-sky.png">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="preload" as="image" href="night-sky.webp" type="image/webp">
 <style>
 @font-face {
   font-family: 'Gellyroll';
@@ -51,7 +52,8 @@ html, body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #090D1F url("night-sky.png") center / cover no-repeat fixed;
+  /* 배경 이미지는 파노라마 섹터(.sky-band-bg)에서만 그린다 (본문에 고정 배경으로 한 장 더 디코딩하지 않음) */
+  background: #090D1F;
   color: var(--text);
   font-family: 'Gellyroll', 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
 }
@@ -74,11 +76,22 @@ html, body {
   overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-x: contain;
+  touch-action: pan-x;
   scrollbar-width: none;
   cursor: grab;
   -webkit-user-select: none;
   user-select: none;
   background: var(--sky-base);
+}
+
+/* 스크롤 중에는 화면에 고정된 유리 알약들의 backdrop-filter(블러)를 잠시 꺼서
+   매 프레임 배경을 다시 흐리게 합성하는 비용을 없앤다. (멈추면 원래 유리 효과로 복귀) */
+.sky-scroll-area.is-scrolling ~ #mainScreen .count-pill,
+.sky-scroll-area.is-scrolling ~ #mainScreen .menu-toggle-btn,
+.sky-scroll-area.is-scrolling ~ #mainScreen .profile-pill-btn,
+.sky-scroll-area.is-scrolling ~ #mainScreen .fab-fold {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 .sky-scroll-area.is-dragging {
   cursor: grabbing;
@@ -119,43 +132,45 @@ html, body {
   position: absolute;
   top: 0;
   bottom: 0;
+  contain: layout style paint;
+  --band-tint: rgba(0, 0, 0, 0);
 }
 
 /*
-  One continuous Milky Way panorama: every sector shows the same night-sky.png.
-  Each sector's layer bleeds 16% of a panel into its neighbours on both sides. The layer stays fully
-  opaque for the first ~76% of its width and then fades 1 → 0 across the shared 32% overlap. Because
-  the next sector sits on a lower stacking layer and is fully opaque underneath, adjacent sectors
-  cross-fade directly with no dark gap or base-colour band at any seam.
+  One continuous Milky Way panorama, made cheap to scroll on phones.
+  Every sector shows the same night-sky.webp (lossy WebP, ~158KB instead of a 1.46MB PNG).
   Odd sectors show the photo as-is and even sectors mirror it (scaleX(-1)): a mirrored panel's visual
   left edge samples exactly the same source column as the previous panel's visual right edge, so
-  1 ↔ 2 ↔ 3 ↔ 4 ↔ 1 reads as one huge continuous starry sky instead of a repeating tile.
-  For mirrored panels the mask gradient is reversed locally so that, once mirrored, it still fades
-  out toward the visual right edge exactly like the normal panels.
+  1 ↔ 2 ↔ 3 ↔ 4 ↔ 1 meets pixel-for-pixel at every seam with NO mask-image cross-fade and NO
+  real-time CSS filter on the huge image layers.
+  The subtle per-sector mood (nebula / aurora / dawn) is a tiny gradient tint overlay (.sky-band::after)
+  that fades to transparent at both seams, so palette changes stay soft without touching pixel filters.
 */
 .sky-band-bg {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: -16%;
-  right: -16%;
-  background-image: url("night-sky.png");
+  inset: 0;
+  background-image: url("night-sky.webp");
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(var(--sky-mask-angle, 90deg), #000 0%, #000 75.8%, rgba(0, 0, 0, 0) 100%);
-  mask-image: linear-gradient(var(--sky-mask-angle, 90deg), #000 0%, #000 75.8%, rgba(0, 0, 0, 0) 100%);
 }
 .sky-band-bg.is-flipped {
   transform: scaleX(-1);
-  --sky-mask-angle: 270deg;
 }
-/* 섹터별 아주 은은한 색감 변동: 같은 은하수 사진에 살짝씩 다른 밤하늘 분위기를 준다 */
-.sky-band-palette-milky .sky-band-bg { filter: none; }
-.sky-band-palette-nebula .sky-band-bg { filter: hue-rotate(16deg) saturate(1.08); }
-.sky-band-palette-aurora .sky-band-bg { filter: hue-rotate(-14deg) brightness(1.04); }
-.sky-band-palette-dawn .sky-band-bg { filter: hue-rotate(8deg) contrast(1.05); }
+/* 섹터별 아주 은은한 색감 변동: 같은 은하수 사진 위에 아주 옅은 색감만 겹친다 (필터 없음) */
+.sky-band::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, var(--band-tint) 20%, var(--band-tint) 80%, rgba(0, 0, 0, 0) 100%);
+}
+.sky-band-palette-milky { --band-tint: rgba(0, 0, 0, 0); }
+.sky-band-palette-nebula { --band-tint: rgba(160, 104, 214, 0.14); }
+.sky-band-palette-aurora { --band-tint: rgba(76, 198, 184, 0.13); }
+.sky-band-palette-dawn { --band-tint: rgba(222, 148, 118, 0.14); }
 
 /* Onboarding Profile Screen */
 .onboard-wrap {
@@ -3425,42 +3440,24 @@ input, textarea {
 }
 .const-halo { fill: rgba(206, 224, 255, 0.11); }
 .const-star {
-  fill: rgba(228, 239, 255, 0.72);
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: constTwinkle var(--dur, 5.6s) ease-in-out infinite;
-  animation-delay: var(--d, 0s);
+  /* 별자리 점은 정적으로 둔다: 거대한 SVG 안 수백 개 원에 CSS 애니메이션을 걸면
+     매 프레임 SVG 전체가 다시 계산·페인트되어 모바일 스크롤이 끊긴다.
+     반짝임은 아래 단일 캔버스 별빛(.sky-twinkle-canvas)이 한 레이어에서 처리한다. */
+  fill: rgba(228, 239, 255, 0.78);
 }
-.const-star.bright { fill: rgba(244, 249, 255, 0.88); }
-.const-star.warm { fill: rgba(255, 233, 206, 0.9); }
-@keyframes constTwinkle {
-  0%, 100% { opacity: 0.42; transform: scale(0.8); }
-  50% { opacity: 1; transform: scale(1.22); }
-}
+.const-star.bright { fill: rgba(244, 249, 255, 0.92); }
+.const-star.warm { fill: rgba(255, 233, 206, 0.92); }
 
-.sky-twinkles { position: absolute; inset: 0; }
-.sky-twinkle {
-  position: absolute;
-  left: var(--x, 50%);
-  top: var(--y, 50%);
-  width: var(--s, 1.5px);
-  height: var(--s, 1.5px);
-  border-radius: 50%;
-  background: rgba(226, 238, 255, 1);
-  box-shadow: 0 0 4px rgba(190, 216, 255, 0.55);
-  opacity: 0.2;
-  transform: translate(-50%, -50%);
-  animation: skyTwinkle var(--dur, 4s) ease-in-out infinite;
-  animation-delay: var(--delay, 0s);
-  will-change: opacity, transform;
-}
-.sky-twinkle.warm {
-  background: rgba(255, 245, 224, 1);
-  box-shadow: 0 0 4px rgba(255, 236, 200, 0.5);
-}
-@keyframes skyTwinkle {
-  0%, 100% { opacity: var(--min, 0.12); transform: translate(-50%, -50%) scale(0.72); }
-  50% { opacity: var(--max, 0.8); transform: translate(-50%, -50%) scale(1.18); }
+/* 반짝이는 배경 별빛: 수백 개 DOM/box-shadow/애니메이션 대신 뷰포트 크기의 단일 캔버스 한 장.
+   스크롤 위치에 맞춰 보이는 섹터의 별빛만 그린다 (배경 별자리 위, 종이별 아래 z-index 1). */
+.sky-twinkle-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+  z-index: 1;
+  pointer-events: none;
 }
 
 /* ── Panorama meteor layer: 별똥별이 섹터 경계(1↔2↔3↔4↔1)에서 잘리지 않고
@@ -3488,7 +3485,7 @@ input, textarea {
   transform: translate(var(--x, 0px), var(--y, 0px)) rotate(var(--rot, 150deg)) translateX(0px);
   animation: meteorFall var(--dur, 1.5s) linear var(--delay, 0s) forwards;
   will-change: transform, opacity;
-  filter: drop-shadow(0 0 3px rgba(190, 215, 255, 0.55));
+  box-shadow: 0 0 5px rgba(190, 215, 255, 0.35);
 }
 .sky-meteor::after {
   content: '';
@@ -3509,13 +3506,7 @@ input, textarea {
   100% { opacity: 0; transform: translate(var(--x, 0px), var(--y, 0px)) rotate(var(--rot, 150deg)) translateX(var(--travel, 480px)); }
 }
 
-@media (max-width: 640px) {
-  .sky-meteor { filter: drop-shadow(0 0 2.5px rgba(190, 215, 255, 0.5)); }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .const-star { animation: none; opacity: 0.8; }
-  .sky-twinkle { animation: none; opacity: 0.45; }
   .sky-meteor { animation: none; opacity: 0; }
 }
 
@@ -3544,7 +3535,13 @@ input, textarea {
   stroke-width: 1;
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
-  filter: drop-shadow(0 0 2.5px rgba(255, 240, 190, 0.42));
+}
+/* drop-shadow 필터 대신 아주 옅은 넓은 선을 하나 깔아 은은한 빛무리를 낸다 (필터 없음) */
+.user-constellation-svg .user-const-glow {
+  stroke: rgba(255, 240, 190, 0.085);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
 }
 .star-lines-state {
   padding: 0 7px;
@@ -3577,6 +3574,8 @@ input, textarea {
     <div class="sky-stars-layer" id="skyStarsLayer"></div>
   </div>
 </div>
+<!-- 반짝이는 배경 별빛: 뷰포트 크기의 단일 캔버스 (스크롤 위치에 맞춰 그린다) -->
+<canvas class="sky-twinkle-canvas" id="skyTwinkleCanvas" aria-hidden="true"></canvas>
 
 <!-- Template for per-panel ambient constellations (cloned into each panel by JS) -->
 <template id="skyConstellationTemplate">
@@ -5916,26 +5915,158 @@ input, textarea {
     });
   }
 
-  function buildBandTwinkles(layer, band, count, palette) {
-    let seed = (20261219 + (band - 1) * 7919) >>> 0;
-    const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
-    const warmChance = palette === 'dawn' ? 0.58 : palette === 'aurora' ? 0.18 : palette === 'nebula' ? 0.34 : 0.32;
-    const frag = document.createDocumentFragment();
-    for (let i = 0; i < count; i++) {
-      const dot = document.createElement('span');
-      dot.className = 'sky-twinkle' + (rand() < warmChance ? ' warm' : '');
-      const size = (1 + Math.floor(rand() * 4) * 0.5).toFixed(1);
-      dot.style.setProperty('--x', (rand() * 100).toFixed(2) + '%');
-      dot.style.setProperty('--y', (rand() * 100).toFixed(2) + '%');
-      dot.style.setProperty('--s', size + 'px');
-      dot.style.setProperty('--dur', (2.8 + rand() * 4.4).toFixed(2) + 's');
-      dot.style.setProperty('--delay', (-rand() * 7).toFixed(2) + 's');
-      dot.style.setProperty('--min', (0.08 + rand() * 0.16).toFixed(2));
-      dot.style.setProperty('--max', (0.55 + rand() * 0.4).toFixed(2));
-      frag.appendChild(dot);
+  // ── 반짝이는 배경 별빛 (단일 경량 canvas) ──
+  // 예전에는 섹터마다 46~76개의 span.sky-twinkle(DOM + box-shadow + animation + will-change)을 깔아
+  // 모바일에서 276개의 합성 레이어가 생겼다. 지금은 뷰포트 크기의 캔버스 한 장에
+  // 현재 보이는 섹터의 별빛만 미리 만든 스프라이트로 그린다 (약 15fps로 반짝임, 스크롤 중엔 매 프레임 위치 동기화).
+  const skyTwinkleCanvas = document.getElementById('skyTwinkleCanvas');
+  const skyTwinkleCtx = (skyTwinkleCanvas && skyTwinkleCanvas.getContext) ? skyTwinkleCanvas.getContext('2d') : null;
+  const twinkleReducedMq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  let skyTwinkleByBand = {};
+  let skyTwinkleCount = 0;
+  let skyTwinkleSprites = null;
+  let skyTwinkleW = 0, skyTwinkleH = 0, skyTwinkleDpr = 1;
+  let skyTwinkleLastScroll = NaN, skyTwinkleLastDraw = -1, skyTwinkleDrawnOnce = false;
+  let skyTwinkleRaf = 0;
+
+  function rebuildSkyTwinkles() {
+    const n = Math.max(BASE_SKY_PANELS, currentSkyPanels || BASE_SKY_PANELS);
+    const narrow = window.innerWidth < 640;
+    const count = narrow ? 46 : 76;
+    const byBand = {};
+    let total = 0;
+    for (let band = 1; band <= n; band++) {
+      const palette = paletteForPanel(band);
+      let seed = (20261219 + (band - 1) * 7919) >>> 0;
+      const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+      const warmChance = palette === 'dawn' ? 0.58 : palette === 'aurora' ? 0.18 : palette === 'nebula' ? 0.34 : 0.32;
+      const list = [];
+      for (let i = 0; i < count; i++) {
+        const warm = rand() < warmChance;
+        const size = 1 + Math.floor(rand() * 4) * 0.5;
+        const x = rand();
+        const y = rand();
+        const dur = 2.8 + rand() * 4.4;
+        const delay = rand() * 7;
+        const min = 0.08 + rand() * 0.16;
+        const max = 0.55 + rand() * 0.4;
+        list.push({ x: x, y: y, size: size, dur: dur, delay: delay, min: min, max: max, warm: warm });
+      }
+      byBand[band] = list;
+      total += list.length;
     }
-    layer.appendChild(frag);
+    skyTwinkleByBand = byBand;
+    skyTwinkleCount = total;
+    skyTwinkleDrawnOnce = false;
   }
+
+  function makeSkyTwinkleSprite(warm) {
+    const c = document.createElement('canvas');
+    const S = 32;
+    c.width = S; c.height = S;
+    const g = c.getContext('2d');
+    const grad = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+    if (warm) {
+      grad.addColorStop(0, 'rgba(255,248,232,1)');
+      grad.addColorStop(0.22, 'rgba(255,244,220,0.95)');
+      grad.addColorStop(0.42, 'rgba(255,236,200,0.34)');
+      grad.addColorStop(0.68, 'rgba(255,232,190,0.08)');
+      grad.addColorStop(1, 'rgba(255,228,180,0)');
+    } else {
+      grad.addColorStop(0, 'rgba(238,246,255,1)');
+      grad.addColorStop(0.22, 'rgba(224,238,255,0.95)');
+      grad.addColorStop(0.42, 'rgba(196,220,255,0.34)');
+      grad.addColorStop(0.68, 'rgba(186,214,255,0.08)');
+      grad.addColorStop(1, 'rgba(170,205,255,0)');
+    }
+    g.fillStyle = grad;
+    g.fillRect(0, 0, S, S);
+    return c;
+  }
+
+  function resizeSkyTwinkleCanvas() {
+    if (!skyTwinkleCanvas || !skyTwinkleCtx) return;
+    const w = (skyScrollArea && skyScrollArea.clientWidth) || window.innerWidth || 1;
+    const h = (skyScrollArea && skyScrollArea.clientHeight) || window.innerHeight || 1;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    skyTwinkleW = w; skyTwinkleH = h; skyTwinkleDpr = dpr;
+    const cw = Math.max(1, Math.round(w * dpr)), ch = Math.max(1, Math.round(h * dpr));
+    if (skyTwinkleCanvas.width !== cw || skyTwinkleCanvas.height !== ch) {
+      skyTwinkleCanvas.width = cw;
+      skyTwinkleCanvas.height = ch;
+    }
+    skyTwinkleCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    skyTwinkleLastScroll = NaN;
+    skyTwinkleDrawnOnce = false;
+  }
+
+  function drawSkyTwinkles(now) {
+    if (!skyTwinkleCtx || !skyScrollContent) return;
+    const P = skyTwinkleW;
+    const h = skyTwinkleH;
+    if (!P || !h) return;
+    if (!skyTwinkleSprites) skyTwinkleSprites = [makeSkyTwinkleSprite(false), makeSkyTwinkleSprite(true)];
+    const N = Math.max(BASE_SKY_PANELS, currentSkyPanels || BASE_SKY_PANELS);
+    const sl = (skyScrollArea && skyScrollArea.scrollLeft) || P;
+    const ctx = skyTwinkleCtx;
+    ctx.clearRect(0, 0, P, h);
+    const reduced = !!(twinkleReducedMq && twinkleReducedMq.matches);
+    const t = now / 1000;
+    const firstSlot = Math.max(0, Math.floor(sl / P));
+    const lastSlot = Math.min(N + 1, Math.floor((sl + P) / P));
+    for (let slot = firstSlot; slot <= lastSlot; slot++) {
+      const band = slot === 0 ? N : (slot === N + 1 ? 1 : slot);
+      const list = skyTwinkleByBand[band];
+      if (!list) continue;
+      const baseX = slot * P - sl;
+      for (let i = 0; i < list.length; i++) {
+        const tw = list[i];
+        const x = baseX + tw.x * P;
+        if (x < -8 || x > P + 8) continue;
+        const y = tw.y * h;
+        let alpha, scale;
+        if (reduced) {
+          alpha = 0.45; scale = 1;
+        } else {
+          const sw = 0.5 - 0.5 * Math.cos(((t + tw.delay) / tw.dur) * Math.PI * 2);
+          alpha = tw.min + (tw.max - tw.min) * sw;
+          scale = 0.72 + 0.46 * sw;
+        }
+        const s = tw.size * 4.0 * scale;
+        ctx.globalAlpha = alpha < 0 ? 0 : (alpha > 1 ? 1 : alpha);
+        ctx.drawImage(skyTwinkleSprites[tw.warm ? 1 : 0], x - s / 2, y - s / 2, s, s);
+      }
+    }
+    ctx.globalAlpha = 1;
+    skyTwinkleLastScroll = sl;
+    skyTwinkleLastDraw = now;
+    skyTwinkleDrawnOnce = true;
+  }
+
+  function skyTwinkleTick(now) {
+    skyTwinkleRaf = 0;
+    if (!skyTwinkleCtx) return;
+    const ms = document.getElementById('mainScreen');
+    const active = !document.hidden && ms && !ms.classList.contains('hidden');
+    if (active) {
+      if (!skyTwinkleW) resizeSkyTwinkleCanvas();
+      const sl = (skyScrollArea && skyScrollArea.scrollLeft) || 0;
+      const moved = sl !== skyTwinkleLastScroll;
+      const reduced = !!(twinkleReducedMq && twinkleReducedMq.matches);
+      const due = !reduced && (now - skyTwinkleLastDraw >= 62);
+      if (!skyTwinkleDrawnOnce || moved || due) drawSkyTwinkles(now);
+    }
+    skyTwinkleRaf = requestAnimationFrame(skyTwinkleTick);
+  }
+  if (skyTwinkleCtx) {
+    resizeSkyTwinkleCanvas();
+    skyTwinkleRaf = requestAnimationFrame(skyTwinkleTick);
+  }
+  window.__skyTwinkles = {
+    count: () => skyTwinkleCount,
+    isCanvas: () => !!skyTwinkleCtx,
+    canvas: skyTwinkleCanvas
+  };
 
   function renderSkyBands(panelCount) {
     if (!skyBandsEl || !skyScrollContent) return;
@@ -5948,6 +6079,7 @@ input, textarea {
     if (currentSkyPanels === n && currentSkyNarrow === narrow && skyBandsEl.childElementCount === slotCount) return;
     currentSkyPanels = n;
     currentSkyNarrow = narrow;
+    rebuildSkyTwinkles();
     skyBandsEl.innerHTML = '';
     // slot 0: clone of sector N | slots 1..N: sectors 1..N | slot N+1: clone of sector 1
     const slots = [{ sector: n, copy: 'before' }];
@@ -5975,17 +6107,6 @@ input, textarea {
       bgLayer.classList.toggle('is-flipped', flipped);
       bgLayer.dataset.flip = flipped ? 'mirror' : 'normal';
       panelEl.appendChild(bgLayer);
-
-      const amb = document.createElement('div');
-      amb.className = 'sky-band-ambient sky-ambient';
-      amb.dataset.band = String(b);
-      amb.setAttribute('aria-hidden', 'true');
-
-      const tw = document.createElement('div');
-      tw.className = 'sky-twinkles';
-      buildBandTwinkles(tw, b, narrow ? 46 : 76, palette);
-      amb.appendChild(tw);
-      panelEl.appendChild(amb);
       skyBandsEl.appendChild(panelEl);
     });
   }
@@ -6201,6 +6322,14 @@ input, textarea {
         const x1 = l.x1 + off, x2 = l.x2 + off;
         const minx = Math.min(x1, x2), maxx = Math.max(x1, x2);
         if (minx < -0.01 || maxx > contentW + 0.01) return;
+        // 은은한 빛무리용 넓은 반투명 선 + 본선 (drop-shadow 필터 대신)
+        const glow = document.createElementNS(SVG_NS, 'line');
+        glow.setAttribute('class', 'user-const-glow');
+        glow.setAttribute('x1', (x1 / contentW * 100).toFixed(3));
+        glow.setAttribute('y1', (l.y1 / h * 100).toFixed(3));
+        glow.setAttribute('x2', (x2 / contentW * 100).toFixed(3));
+        glow.setAttribute('y2', (l.y2 / h * 100).toFixed(3));
+        frag.appendChild(glow);
         const el = document.createElementNS(SVG_NS, 'line');
         el.setAttribute('class', 'user-const-line');
         el.setAttribute('x1', (x1 / contentW * 100).toFixed(3));
@@ -6215,6 +6344,10 @@ input, textarea {
 
   // 360° 무한 루프: 복제 버퍼 영역에 들어가면 같은 위치의 실제 섹터로 순간 이동시킨다.
   let skyScrollInitialized = false;
+  let skyScrollRaf = 0;
+  let skyScrollIdleTimer = 0;
+  let skyIsScrolling = false;
+  let skyRenderPending = false;
   function ensureSkyScrollStart() {
     if (!skyScrollArea) return;
     if (!skyScrollInitialized) {
@@ -6233,7 +6366,31 @@ input, textarea {
     if (sl < P * 0.5) skyScrollArea.scrollLeft = sl + W;
     else if (sl > (N + 0.5) * P) skyScrollArea.scrollLeft = sl - W;
   }
-  if (skyScrollArea) skyScrollArea.addEventListener('scroll', handleSkyWrap, { passive: true });
+  // scroll 핸들러에서는 읽기/쓰기를 바로 하지 않고 rAF 한 번으로 모아 처리한다.
+  // 스크롤이 멈추면 'is-scrolling'을 해제하고, 그동안 미뤄 둔 밤하늘 재렌더가 있으면 그때 한 번 그린다.
+  function markSkyScrollIdle() {
+    skyIsScrolling = false;
+    if (skyScrollArea) skyScrollArea.classList.remove('is-scrolling');
+    if (skyRenderPending) {
+      skyRenderPending = false;
+      renderSky();
+    }
+  }
+  function onSkyScroll() {
+    if (!skyIsScrolling) {
+      skyIsScrolling = true;
+      if (skyScrollArea) skyScrollArea.classList.add('is-scrolling');
+    }
+    clearTimeout(skyScrollIdleTimer);
+    skyScrollIdleTimer = setTimeout(markSkyScrollIdle, 140);
+    if (!skyScrollRaf) {
+      skyScrollRaf = requestAnimationFrame(() => {
+        skyScrollRaf = 0;
+        handleSkyWrap();
+      });
+    }
+  }
+  if (skyScrollArea) skyScrollArea.addEventListener('scroll', onSkyScroll, { passive: true });
 
   // 마우스로 잡고 옆으로 끌어도 부드럽게 넘어가게 (터치 스와이프는 네이티브 스크롤 사용)
   let skyDrag = null;
@@ -6281,6 +6438,7 @@ input, textarea {
     clearTimeout(starLinesResizeTimer);
     starLinesResizeTimer = setTimeout(() => {
       syncSkyPanelWidth();
+      resizeSkyTwinkleCanvas();
       renderSky();
       handleSkyWrap();
     }, 120);
@@ -8427,6 +8585,8 @@ input, textarea {
   }
 
   function renderSky() {
+    window.__skyPerf = window.__skyPerf || { renderCount: 0 };
+    window.__skyPerf.renderCount++;
     const stars = remoteStars;
     starCountBadge.textContent = '✦ ' + stars.length;
     const layout = computeSkyLayout(stars);
@@ -8437,6 +8597,7 @@ input, textarea {
       const oldW = prevN * P;
       prevCanonicalCenter = (((skyScrollArea.scrollLeft + P / 2 - P) % oldW) + oldW) % oldW;
     }
+    resizeSkyTwinkleCanvas();
     renderSkyBands(layout.panels);
     renderPanoramaConstellations(layout);
     const N = layout.panels;
@@ -8712,7 +8873,9 @@ input, textarea {
         lastRenderSig = sig;
         remoteStars = nextStars;
         remoteDeleted = nextDeleted;
-        renderSky();
+        // 스크롤 중에는 밤하늘 전체를 다시 그리지 않고 멈춘 직후 한 번만 그린다.
+        if (skyIsScrolling) skyRenderPending = true;
+        else renderSky();
         updateDeletedBadge();
         if (deletedBackdrop.classList.contains('open')) renderDeletedModal();
         if (activeStarDbId) {
