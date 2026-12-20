@@ -1341,10 +1341,10 @@ input, textarea {
   --note-scale: 1;
   --note-lh: calc(22px * var(--note-scale) * 1.5);
   --note-rule: rgba(30, 27, 58, 0.10);
-  width: min(calc(360px * var(--note-scale)), 100%);
+  width: min(360px, 100%);
   max-width: 100%;
-  border-radius: min(calc(24px * var(--note-scale)), 34px);
-  padding: calc(20px * var(--note-scale));
+  border-radius: 24px;
+  padding: 20px;
   color: #1E1B3A;
   background-color: var(--note-paper, #FDFFFF);
   box-shadow: 0 24px 50px rgba(0,0,0,0.45);
@@ -1360,19 +1360,19 @@ input, textarea {
 
 .note-date {
   min-width: 0;
-  font-size: calc(13px * var(--note-scale, 1));
+  font-size: 13px;
   font-weight: 700;
   line-height: 1.45;
   color: rgba(30, 27, 58, 0.72);
   overflow-wrap: anywhere;
 }
 .note-date .modal-avatar-img {
-  width: calc(24px * var(--note-scale, 1));
-  height: calc(24px * var(--note-scale, 1));
+  width: 24px;
+  height: 24px;
 }
 .note-modal .first-star-badge,
 .note-modal .creator-badge {
-  font-size: calc(10px * var(--note-scale, 1));
+  font-size: 10px;
 }
 
 .note-edited-mark {
@@ -1384,7 +1384,7 @@ input, textarea {
   white-space: nowrap;
 }
 
-/* 펼침 노트 크기 조절 (10% 단위 · 개인 설정) */
+/* 펼침 노트 글씨 크기 조절 (10% 단위 · 개인 설정) */
 .note-scale-row {
   display: flex;
   align-items: center;
@@ -1586,7 +1586,7 @@ input, textarea {
   line-height: 1.5;
   white-space: pre-wrap;
   word-break: break-word;
-  margin: calc(6px * var(--note-scale, 1)) 0 calc(18px * var(--note-scale, 1));
+  margin: 6px 0 18px;
   min-height: calc(var(--note-lh, 33px) * 2);
   padding: 0 1px;
   background-image: repeating-linear-gradient(
@@ -1601,8 +1601,8 @@ input, textarea {
 }
 
 .note-photo-wrap {
-  margin: calc(2px * var(--note-scale, 1)) 0 calc(14px * var(--note-scale, 1));
-  border-radius: calc(16px * var(--note-scale, 1));
+  margin: 2px 0 14px;
+  border-radius: 16px;
   overflow: hidden;
   background: rgba(15, 23, 42, 0.06);
   box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
@@ -1613,7 +1613,7 @@ input, textarea {
   width: 100%;
   max-height: 46vh;
   object-fit: contain;
-  border-radius: calc(16px * var(--note-scale, 1));
+  border-radius: 16px;
   background: rgba(15, 23, 42, 0.05);
 }
 
@@ -1679,7 +1679,7 @@ input, textarea {
   background-color: rgba(255, 255, 255, 0.38);
   color: #1E1B3A;
   font-family: 'Gellyroll', 'Pretendard', sans-serif;
-  font-size: calc(20px * var(--note-scale, 1));
+  font-size: calc(22px * var(--note-scale, 1));
   font-weight: 700;
   line-height: 1.5;
   resize: none;
@@ -2151,8 +2151,8 @@ input, textarea {
   color: rgba(248, 250, 252, 0.85);
 }
 .note-interact {
-  margin-top: calc(16px * var(--note-scale, 1));
-  padding-top: calc(12px * var(--note-scale, 1));
+  margin-top: 16px;
+  padding-top: 12px;
   border-top: 1px dashed rgba(15, 23, 42, 0.18);
 }
 .note-modal.is-dark .note-interact {
@@ -2163,7 +2163,7 @@ input, textarea {
   padding: 10px 12px;
   border-radius: 12px;
   background: rgba(15, 23, 42, 0.08);
-  font-size: calc(12px * var(--note-scale, 1));
+  font-size: 12px;
   line-height: 1.5;
   text-align: center;
   opacity: 0.8;
@@ -2175,19 +2175,19 @@ input, textarea {
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-  margin-bottom: calc(10px * var(--note-scale, 1));
+  margin-bottom: 10px;
 }
 .like-btn {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: calc(5px * var(--note-scale, 1)) calc(12px * var(--note-scale, 1));
+  padding: 5px 12px;
   border-radius: 999px;
   border: 1px solid rgba(15, 23, 42, 0.18);
   background: rgba(255, 255, 255, 0.45);
   color: #1E293B;
   font-family: inherit;
-  font-size: calc(13px * var(--note-scale, 1));
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -2207,14 +2207,14 @@ input, textarea {
   color: #FECACA;
 }
 .like-names {
-  font-size: calc(11.5px * var(--note-scale, 1));
+  font-size: 11.5px;
   opacity: 0.72;
 }
 .comments-list {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  margin-bottom: calc(10px * var(--note-scale, 1));
+  margin-bottom: 10px;
   max-height: 160px;
   overflow-y: auto;
 }
@@ -2223,10 +2223,10 @@ input, textarea {
   align-items: flex-start;
   justify-content: space-between;
   gap: 6px;
-  padding: calc(6px * var(--note-scale, 1)) calc(9px * var(--note-scale, 1));
+  padding: 6px 9px;
   border-radius: 10px;
   background: rgba(15, 23, 42, 0.06);
-  font-size: calc(12.5px * var(--note-scale, 1));
+  font-size: 12.5px;
   line-height: 1.45;
 }
 .note-modal.is-dark .comment-item {
@@ -2241,8 +2241,8 @@ input, textarea {
   word-break: break-word;
 }
 .comment-avatar {
-  width: calc(18px * var(--note-scale, 1));
-  height: calc(18px * var(--note-scale, 1));
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   object-fit: cover;
   flex-shrink: 0;
@@ -2258,7 +2258,7 @@ input, textarea {
   color: inherit;
   opacity: 0.45;
   cursor: pointer;
-  font-size: calc(12px * var(--note-scale, 1));
+  font-size: 12px;
   padding: 0 3px;
   flex-shrink: 0;
 }
@@ -2270,13 +2270,13 @@ input, textarea {
 .comment-input {
   flex: 1;
   min-width: 0;
-  padding: calc(7px * var(--note-scale, 1)) calc(10px * var(--note-scale, 1));
+  padding: 7px 10px;
   border-radius: 10px;
   border: 1px solid rgba(15, 23, 42, 0.18);
   background: rgba(255, 255, 255, 0.65);
   color: #0F172A;
   font-family: inherit;
-  font-size: calc(12.5px * var(--note-scale, 1));
+  font-size: 12.5px;
   outline: none;
 }
 .note-modal.is-dark .comment-input {
@@ -2294,7 +2294,7 @@ input, textarea {
   background: #4B659B;
   color: #FFFFFF;
   font-family: inherit;
-  font-size: calc(12.5px * var(--note-scale, 1));
+  font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
   flex-shrink: 0;
@@ -4064,12 +4064,12 @@ input, textarea {
       <span class="note-date" id="modalDate"></span>
       <button class="note-close" id="modalCloseBtn" type="button" aria-label="닫기">✕</button>
     </div>
-    <div class="note-scale-row" role="group" aria-label="노트 크기 조절">
-      <span class="note-scale-label">노트 크기</span>
+    <div class="note-scale-row" role="group" aria-label="글씨 크기 조절">
+      <span class="note-scale-label">글씨 크기</span>
       <div class="note-scale-ctrl">
-        <button class="note-scale-btn" id="noteScaleMinusBtn" type="button" aria-label="노트 크기 10% 줄이기">−</button>
-        <button class="note-scale-val" id="noteScaleValueBtn" type="button" aria-label="노트 크기 100%로 되돌리기" title="눌러서 100%로 되돌리기">100%</button>
-        <button class="note-scale-btn" id="noteScalePlusBtn" type="button" aria-label="노트 크기 10% 키우기">+</button>
+        <button class="note-scale-btn" id="noteScaleMinusBtn" type="button" aria-label="글씨 크기 10% 줄이기">−</button>
+        <button class="note-scale-val" id="noteScaleValueBtn" type="button" aria-label="글씨 크기 100%로 되돌리기" title="눌러서 100%로 되돌리기">100%</button>
+        <button class="note-scale-btn" id="noteScalePlusBtn" type="button" aria-label="글씨 크기 10% 키우기">+</button>
       </div>
     </div>
     <div class="note-photo-wrap hidden" id="modalPhotoWrap">
@@ -6476,7 +6476,7 @@ input, textarea {
   const modalEditBtn = document.getElementById('modalEditBtn');
   const noteInteractEl = noteModal.querySelector('.note-interact');
 
-  /* 펼침 노트 크기 (10% 단위 · 기본 100% · 기기별 localStorage 저장) */
+  /* 펼침 노트 글씨 크기 (10% 단위 · 기본 100% · 기기별 localStorage 저장) */
   const NOTE_SCALE_KEY = '5tarwithMe_note_scale_v1';
   const NOTE_SCALE_MIN = 70;
   const NOTE_SCALE_MAX = 150;
@@ -6509,7 +6509,7 @@ input, textarea {
     noteModal.dataset.noteScale = String(noteScalePct);
     if (noteScaleValueBtn) {
       noteScaleValueBtn.textContent = noteScalePct + '%';
-      noteScaleValueBtn.setAttribute('aria-label', '노트 크기 ' + noteScalePct + '%. 눌러서 100%로 되돌리기');
+      noteScaleValueBtn.setAttribute('aria-label', '글씨 크기 ' + noteScalePct + '%. 눌러서 100%로 되돌리기');
       noteScaleValueBtn.title = noteScalePct === NOTE_SCALE_DEFAULT ? '기본 크기 100%' : '눌러서 100%로 되돌리기';
     }
     if (noteScaleMinusBtn) noteScaleMinusBtn.disabled = noteScalePct <= NOTE_SCALE_MIN;
@@ -6527,7 +6527,7 @@ input, textarea {
   if (noteScaleValueBtn) noteScaleValueBtn.addEventListener('click', () => {
     if (noteScalePct === NOTE_SCALE_DEFAULT) return;
     setNoteScale(NOTE_SCALE_DEFAULT);
-    showToast('노트 크기를 100%로 되돌렸어');
+    showToast('글씨 크기를 100%로 되돌렸어');
   });
   applyNoteScale();
 
