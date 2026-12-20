@@ -6287,6 +6287,8 @@ input, textarea {
   // 모두의 밤하늘에서 예약 닉네임(olabt)을 쓰려 할 때 프로필 수정 모달로 돌려보낸다
   function openReservedNickGuard(msg) {
     showOnboard(loadProfile(), { profileEdit: true, keepStatus: true });
+    roomStatusMsg.textContent = '';
+    roomStatusMsg.className = 'room-status-msg';
     setNickError(msg || RESERVED_NICK_MSG);
     showToast(RESERVED_NICK_MSG);
   }
