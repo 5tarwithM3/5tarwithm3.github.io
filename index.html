@@ -1323,11 +1323,15 @@ input, textarea {
 .modal-backdrop.open { display: flex; }
 
 .note-modal {
-  width: 100%;
-  max-width: 360px;
-  border-radius: 24px;
-  padding: 20px;
+  --note-scale: 1;
+  --note-lh: calc(22px * var(--note-scale) * 1.5);
+  --note-rule: rgba(30, 27, 58, 0.10);
+  width: min(calc(360px * var(--note-scale)), 100%);
+  max-width: 100%;
+  border-radius: min(calc(24px * var(--note-scale)), 34px);
+  padding: calc(20px * var(--note-scale));
   color: #1E1B3A;
+  background-color: var(--note-paper, #FDFFFF);
   box-shadow: 0 24px 50px rgba(0,0,0,0.45);
 }
 
@@ -1335,14 +1339,105 @@ input, textarea {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 10px;
+  gap: 6px;
+  margin-bottom: 8px;
 }
 
 .note-date {
-  font-size: 13px;
+  min-width: 0;
+  font-size: calc(13px * var(--note-scale, 1));
   font-weight: 700;
+  line-height: 1.45;
   color: rgba(30, 27, 58, 0.72);
+  overflow-wrap: anywhere;
 }
+.note-date .modal-avatar-img {
+  width: calc(24px * var(--note-scale, 1));
+  height: calc(24px * var(--note-scale, 1));
+}
+.note-modal .first-star-badge,
+.note-modal .creator-badge {
+  font-size: calc(10px * var(--note-scale, 1));
+}
+
+.note-edited-mark {
+  margin-left: 4px;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 10.5px;
+  font-weight: 600;
+  opacity: 0.55;
+  white-space: nowrap;
+}
+
+/* 펼침 노트 크기 조절 (10% 단위 · 개인 설정) */
+.note-scale-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-family: 'Pretendard', sans-serif;
+}
+.note-scale-label {
+  margin-right: auto;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: rgba(30, 27, 58, 0.58);
+  white-space: nowrap;
+}
+.note-modal.is-dark .note-scale-label { color: rgba(248, 250, 252, 0.72); }
+.note-scale-ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.06);
+  border: 1px solid rgba(15, 23, 42, 0.10);
+}
+.note-modal.is-dark .note-scale-ctrl {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+.note-scale-btn {
+  width: 30px;
+  height: 30px;
+  padding: 0 0 2px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.72);
+  color: #1E1B3A;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+}
+.note-modal.is-dark .note-scale-btn { background: rgba(255, 255, 255, 0.16); color: #F8FAFC; }
+.note-scale-btn:active:not(:disabled) { transform: scale(0.94); }
+.note-scale-btn:disabled { opacity: 0.32; cursor: default; }
+.note-scale-val {
+  min-width: 56px;
+  height: 30px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: #1E1B3A;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  cursor: pointer;
+}
+.note-modal.is-dark .note-scale-val { color: #F8FAFC; }
+.note-scale-val:active { transform: scale(0.95); }
 
 .first-star-badge {
   display: inline-flex;
@@ -1458,6 +1553,7 @@ input, textarea {
 .note-close {
   width: 38px;
   height: 38px;
+  flex-shrink: 0;
   border: none;
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.55);
@@ -1467,20 +1563,31 @@ input, textarea {
   cursor: pointer;
 }
 
+/* 펼친 종이별의 은은한 줄노트 무늬 — 텍스트 line-height(--note-lh)와 줄선 간격이 일치한다 */
 .note-body {
   font-family: 'Gellyroll', 'Pretendard', sans-serif;
-  font-size: 22px;
+  font-size: calc(22px * var(--note-scale, 1));
   font-weight: 700;
-  line-height: 1.45;
+  line-height: 1.5;
   white-space: pre-wrap;
   word-break: break-word;
-  margin: 6px 0 18px;
-  min-height: 54px;
+  margin: calc(6px * var(--note-scale, 1)) 0 calc(18px * var(--note-scale, 1));
+  min-height: calc(var(--note-lh, 33px) * 2);
+  padding: 0 1px;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--note-lh, 33px) - 1px),
+    var(--note-rule, rgba(30, 27, 58, 0.10)) calc(var(--note-lh, 33px) - 1px),
+    var(--note-rule, rgba(30, 27, 58, 0.10)) var(--note-lh, 33px)
+  );
+  background-repeat: repeat-y;
+  background-position: 0 0;
 }
 
 .note-photo-wrap {
-  margin: 2px 0 14px;
-  border-radius: 16px;
+  margin: calc(2px * var(--note-scale, 1)) 0 calc(14px * var(--note-scale, 1));
+  border-radius: calc(16px * var(--note-scale, 1));
   overflow: hidden;
   background: rgba(15, 23, 42, 0.06);
   box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
@@ -1491,7 +1598,7 @@ input, textarea {
   width: 100%;
   max-height: 46vh;
   object-fit: contain;
-  border-radius: 16px;
+  border-radius: calc(16px * var(--note-scale, 1));
   background: rgba(15, 23, 42, 0.05);
 }
 
@@ -1511,6 +1618,180 @@ input, textarea {
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
+}
+
+.note-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+.note-edit-btn {
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 1px solid rgba(30, 27, 58, 0.16);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.65);
+  color: #1E3A8A;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.note-modal.is-dark .note-edit-btn {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.12);
+  color: #DBEAFE;
+}
+
+/* 별 내용 수정 모드 (인라인 편집) */
+.note-edit {
+  margin: 2px 0 4px;
+  font-family: 'Pretendard', sans-serif;
+}
+.note-edit-textarea {
+  display: block;
+  width: 100%;
+  min-height: 96px;
+  max-height: 240px;
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  box-sizing: border-box;
+  border: 1.5px dashed rgba(30, 27, 58, 0.28);
+  border-radius: 14px;
+  background-color: rgba(255, 255, 255, 0.38);
+  color: #1E1B3A;
+  font-family: 'Gellyroll', 'Pretendard', sans-serif;
+  font-size: calc(20px * var(--note-scale, 1));
+  font-weight: 700;
+  line-height: 1.5;
+  resize: none;
+  outline: none;
+}
+.note-modal.is-dark .note-edit-textarea {
+  border-color: rgba(255, 255, 255, 0.32);
+  background-color: rgba(15, 23, 42, 0.18);
+  color: #F8FAFC;
+}
+.note-edit-textarea::placeholder { color: rgba(30, 27, 58, 0.42); }
+.note-modal.is-dark .note-edit-textarea::placeholder { color: rgba(248, 250, 252, 0.5); }
+.note-edit-textarea:focus { border-style: solid; border-color: #4B659B; }
+.note-edit-photo-area {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.note-edit-photo-btn {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1.5px dashed rgba(30, 27, 58, 0.35);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+  color: #1E1B3A;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.note-modal.is-dark .note-edit-photo-btn {
+  border-color: rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.14);
+  color: #F8FAFC;
+}
+.note-edit-photo-wrap {
+  position: relative;
+  width: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  background: rgba(15, 23, 42, 0.08);
+}
+.note-edit-photo {
+  display: block;
+  width: 100%;
+  max-height: 220px;
+  object-fit: contain;
+}
+.note-edit-photo-remove {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: rgba(10, 26, 78, 0.78);
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.note-edit-photo-hint {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  opacity: 0.72;
+  word-break: keep-all;
+}
+.note-edit-reaction {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  border: 1px solid rgba(30, 27, 58, 0.14);
+  background: rgba(255, 255, 255, 0.45);
+  color: #1E1B3A;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.note-edit-reaction .reaction-toggle-sub { color: rgba(30, 27, 58, 0.62); }
+.note-modal.is-dark .note-edit-reaction {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.10);
+  color: #F8FAFC;
+}
+.note-modal.is-dark .note-edit-reaction .reaction-toggle-sub { color: rgba(248, 250, 252, 0.66); }
+.note-edit-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+.note-edit-cancel,
+.note-edit-save {
+  flex: 1;
+  min-height: 42px;
+  border-radius: 13px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.note-edit-cancel {
+  border: 1px solid rgba(30, 27, 58, 0.18);
+  background: rgba(255, 255, 255, 0.55);
+  color: #1E1B3A;
+}
+.note-edit-save {
+  border: none;
+  background: #4B659B;
+  color: #FFFFFF;
+}
+.note-edit-save:disabled { opacity: 0.55; cursor: default; }
+.note-modal.is-dark .note-edit-cancel {
+  border-color: rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.12);
+  color: #F8FAFC;
 }
 
 .sky-title-btn {
@@ -1839,10 +2120,14 @@ input, textarea {
 
 
 .note-modal {
-  max-height: 82vh;
+  max-height: min(calc(100vh - 40px), 900px);
+  max-height: min(calc(100dvh - 40px), 900px);
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 .note-modal.is-dark {
+  --note-rule: rgba(255, 255, 255, 0.16);
   color: #F8FAFC;
 }
 .note-modal.is-dark .note-date,
@@ -1851,8 +2136,8 @@ input, textarea {
   color: rgba(248, 250, 252, 0.85);
 }
 .note-interact {
-  margin-top: 16px;
-  padding-top: 12px;
+  margin-top: calc(16px * var(--note-scale, 1));
+  padding-top: calc(12px * var(--note-scale, 1));
   border-top: 1px dashed rgba(15, 23, 42, 0.18);
 }
 .note-modal.is-dark .note-interact {
@@ -1863,7 +2148,7 @@ input, textarea {
   padding: 10px 12px;
   border-radius: 12px;
   background: rgba(15, 23, 42, 0.08);
-  font-size: 12px;
+  font-size: calc(12px * var(--note-scale, 1));
   line-height: 1.5;
   text-align: center;
   opacity: 0.8;
@@ -1875,19 +2160,19 @@ input, textarea {
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-  margin-bottom: 10px;
+  margin-bottom: calc(10px * var(--note-scale, 1));
 }
 .like-btn {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 5px 12px;
+  padding: calc(5px * var(--note-scale, 1)) calc(12px * var(--note-scale, 1));
   border-radius: 999px;
   border: 1px solid rgba(15, 23, 42, 0.18);
   background: rgba(255, 255, 255, 0.45);
   color: #1E293B;
   font-family: inherit;
-  font-size: 13px;
+  font-size: calc(13px * var(--note-scale, 1));
   font-weight: 600;
   cursor: pointer;
 }
@@ -1907,14 +2192,14 @@ input, textarea {
   color: #FECACA;
 }
 .like-names {
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--note-scale, 1));
   opacity: 0.72;
 }
 .comments-list {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  margin-bottom: 10px;
+  margin-bottom: calc(10px * var(--note-scale, 1));
   max-height: 160px;
   overflow-y: auto;
 }
@@ -1923,10 +2208,10 @@ input, textarea {
   align-items: flex-start;
   justify-content: space-between;
   gap: 6px;
-  padding: 6px 9px;
+  padding: calc(6px * var(--note-scale, 1)) calc(9px * var(--note-scale, 1));
   border-radius: 10px;
   background: rgba(15, 23, 42, 0.06);
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--note-scale, 1));
   line-height: 1.45;
 }
 .note-modal.is-dark .comment-item {
@@ -1941,8 +2226,8 @@ input, textarea {
   word-break: break-word;
 }
 .comment-avatar {
-  width: 18px;
-  height: 18px;
+  width: calc(18px * var(--note-scale, 1));
+  height: calc(18px * var(--note-scale, 1));
   border-radius: 50%;
   object-fit: cover;
   flex-shrink: 0;
@@ -1958,7 +2243,7 @@ input, textarea {
   color: inherit;
   opacity: 0.45;
   cursor: pointer;
-  font-size: 12px;
+  font-size: calc(12px * var(--note-scale, 1));
   padding: 0 3px;
   flex-shrink: 0;
 }
@@ -1970,13 +2255,13 @@ input, textarea {
 .comment-input {
   flex: 1;
   min-width: 0;
-  padding: 7px 10px;
+  padding: calc(7px * var(--note-scale, 1)) calc(10px * var(--note-scale, 1));
   border-radius: 10px;
   border: 1px solid rgba(15, 23, 42, 0.18);
   background: rgba(255, 255, 255, 0.65);
   color: #0F172A;
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--note-scale, 1));
   outline: none;
 }
 .note-modal.is-dark .comment-input {
@@ -1994,7 +2279,7 @@ input, textarea {
   background: #4B659B;
   color: #FFFFFF;
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--note-scale, 1));
   font-weight: 600;
   cursor: pointer;
   flex-shrink: 0;
@@ -3780,10 +4065,41 @@ input, textarea {
       <span class="note-date" id="modalDate"></span>
       <button class="note-close" id="modalCloseBtn" type="button" aria-label="닫기">✕</button>
     </div>
+    <div class="note-scale-row" role="group" aria-label="노트 크기 조절">
+      <span class="note-scale-label">노트 크기</span>
+      <div class="note-scale-ctrl">
+        <button class="note-scale-btn" id="noteScaleMinusBtn" type="button" aria-label="노트 크기 10% 줄이기">−</button>
+        <button class="note-scale-val" id="noteScaleValueBtn" type="button" aria-label="노트 크기 100%로 되돌리기" title="눌러서 100%로 되돌리기">100%</button>
+        <button class="note-scale-btn" id="noteScalePlusBtn" type="button" aria-label="노트 크기 10% 키우기">+</button>
+      </div>
+    </div>
     <div class="note-photo-wrap hidden" id="modalPhotoWrap">
       <img class="note-photo" id="modalPhoto" alt="종이별에 붙인 사진">
     </div>
     <div class="note-body" id="modalBody"></div>
+    <div class="note-edit hidden" id="noteEditForm">
+      <textarea class="note-edit-textarea" id="noteEditText" rows="3" maxlength="500" placeholder="종이별에 적을 글을 써 주세요"></textarea>
+      <div class="note-edit-photo-area">
+        <input type="file" id="noteEditPhotoInput" accept="image/*" style="display:none;">
+        <button class="note-edit-photo-btn" id="noteEditPhotoBtn" type="button">사진 붙이기</button>
+        <div class="note-edit-photo-wrap hidden" id="noteEditPhotoWrap">
+          <img class="note-edit-photo" id="noteEditPhotoPreview" alt="붙인 사진 미리보기">
+          <button class="note-edit-photo-remove" id="noteEditPhotoRemoveBtn" type="button" aria-label="사진 빼기" title="사진 빼기">✕</button>
+        </div>
+        <p class="note-edit-photo-hint hidden" id="noteEditPhotoRemovedHint">사진을 뺐어요. 저장하면 사진 없이 남아요.</p>
+      </div>
+      <label class="note-edit-reaction hidden" id="noteEditReactionRow" for="noteEditReactionInput">
+        <span class="reaction-toggle-main">
+          <input type="checkbox" id="noteEditReactionInput" checked>
+          <span>공감 · 댓글 허용</span>
+        </span>
+        <span class="reaction-toggle-sub">끄면 친구가 이 종이별에 공감과 댓글을 남길 수 없어요.</span>
+      </label>
+      <div class="note-edit-actions">
+        <button class="note-edit-cancel" id="noteEditCancelBtn" type="button">취소</button>
+        <button class="note-edit-save" id="noteEditSaveBtn" type="button">수정 저장</button>
+      </div>
+    </div>
     <div class="note-interact">
       <p class="note-reactions-off hidden" id="modalReactionsOff">작성자가 공감과 댓글을 꺼 둔 종이별이에요.</p>
       <div class="like-row">
@@ -3796,7 +4112,10 @@ input, textarea {
         <button class="comment-send-btn" id="modalCommentSendBtn" type="button">등록</button>
       </div>
     </div>
-    <button class="note-del-btn" id="modalDeleteBtn" type="button">이 별 지우기</button>
+    <div class="note-actions">
+      <button class="note-edit-btn hidden" id="modalEditBtn" type="button">✎ 수정</button>
+      <button class="note-del-btn" id="modalDeleteBtn" type="button">이 별 지우기</button>
+    </div>
   </div>
 </div>
 
@@ -5996,6 +6315,83 @@ input, textarea {
   const modalPhoto = document.getElementById('modalPhoto');
   const modalBody = document.getElementById('modalBody');
   const modalDeleteBtn = document.getElementById('modalDeleteBtn');
+  const modalEditBtn = document.getElementById('modalEditBtn');
+  const noteInteractEl = noteModal.querySelector('.note-interact');
+
+  /* 펼침 노트 크기 (10% 단위 · 기본 100% · 기기별 localStorage 저장) */
+  const NOTE_SCALE_KEY = '5tarwithMe_note_scale_v1';
+  const NOTE_SCALE_MIN = 70;
+  const NOTE_SCALE_MAX = 150;
+  const NOTE_SCALE_STEP = 10;
+  const NOTE_SCALE_DEFAULT = 100;
+  const noteScaleMinusBtn = document.getElementById('noteScaleMinusBtn');
+  const noteScalePlusBtn = document.getElementById('noteScalePlusBtn');
+  const noteScaleValueBtn = document.getElementById('noteScaleValueBtn');
+
+  function clampNoteScale(v) {
+    const n = Math.round(Number(v) / NOTE_SCALE_STEP) * NOTE_SCALE_STEP;
+    if (!isFinite(n)) return NOTE_SCALE_DEFAULT;
+    return Math.max(NOTE_SCALE_MIN, Math.min(NOTE_SCALE_MAX, n));
+  }
+  function loadNoteScale() {
+    try {
+      const raw = localStorage.getItem(NOTE_SCALE_KEY);
+      if (raw == null || raw === '') return NOTE_SCALE_DEFAULT;
+      const n = parseInt(raw, 10);
+      if (!isFinite(n)) return NOTE_SCALE_DEFAULT;
+      return clampNoteScale(n);
+    } catch (e) { return NOTE_SCALE_DEFAULT; }
+  }
+  let noteScalePct = loadNoteScale();
+  function saveNoteScale() {
+    try { localStorage.setItem(NOTE_SCALE_KEY, String(noteScalePct)); } catch (e) {}
+  }
+  function applyNoteScale() {
+    noteModal.style.setProperty('--note-scale', String(noteScalePct / 100));
+    noteModal.dataset.noteScale = String(noteScalePct);
+    if (noteScaleValueBtn) {
+      noteScaleValueBtn.textContent = noteScalePct + '%';
+      noteScaleValueBtn.setAttribute('aria-label', '노트 크기 ' + noteScalePct + '%. 눌러서 100%로 되돌리기');
+      noteScaleValueBtn.title = noteScalePct === NOTE_SCALE_DEFAULT ? '기본 크기 100%' : '눌러서 100%로 되돌리기';
+    }
+    if (noteScaleMinusBtn) noteScaleMinusBtn.disabled = noteScalePct <= NOTE_SCALE_MIN;
+    if (noteScalePlusBtn) noteScalePlusBtn.disabled = noteScalePct >= NOTE_SCALE_MAX;
+  }
+  function setNoteScale(next) {
+    const clamped = clampNoteScale(next);
+    if (clamped === noteScalePct) { applyNoteScale(); return; }
+    noteScalePct = clamped;
+    saveNoteScale();
+    applyNoteScale();
+  }
+  if (noteScaleMinusBtn) noteScaleMinusBtn.addEventListener('click', () => setNoteScale(noteScalePct - NOTE_SCALE_STEP));
+  if (noteScalePlusBtn) noteScalePlusBtn.addEventListener('click', () => setNoteScale(noteScalePct + NOTE_SCALE_STEP));
+  if (noteScaleValueBtn) noteScaleValueBtn.addEventListener('click', () => {
+    if (noteScalePct === NOTE_SCALE_DEFAULT) return;
+    setNoteScale(NOTE_SCALE_DEFAULT);
+    showToast('노트 크기를 100%로 되돌렸어');
+  });
+  applyNoteScale();
+
+  /* 별 내용 수정 (작성자 본인만) */
+  const noteEditForm = document.getElementById('noteEditForm');
+  const noteEditText = document.getElementById('noteEditText');
+  const noteEditPhotoInput = document.getElementById('noteEditPhotoInput');
+  const noteEditPhotoBtn = document.getElementById('noteEditPhotoBtn');
+  const noteEditPhotoWrap = document.getElementById('noteEditPhotoWrap');
+  const noteEditPhotoPreview = document.getElementById('noteEditPhotoPreview');
+  const noteEditPhotoRemoveBtn = document.getElementById('noteEditPhotoRemoveBtn');
+  const noteEditPhotoRemovedHint = document.getElementById('noteEditPhotoRemovedHint');
+  const noteEditReactionRow = document.getElementById('noteEditReactionRow');
+  const noteEditReactionInput = document.getElementById('noteEditReactionInput');
+  const noteEditCancelBtn = document.getElementById('noteEditCancelBtn');
+  const noteEditSaveBtn = document.getElementById('noteEditSaveBtn');
+  let editingStarDbId = null;
+  let editPhotoExisting = '';
+  let editPhotoDataUrl = '';
+  let editPhotoBlob = null;
+  let editPhotoRemoved = false;
+  let editSaving = false;
 
   const skyTitleText = document.getElementById('skyTitleText');
   const titleModalBackdrop = document.getElementById('titleModalBackdrop');
@@ -6461,6 +6857,7 @@ input, textarea {
     mainScreen.classList.remove('hidden');
     if (currentRoom === 'main') skyTitleText.textContent = MAIN_ROOM_TITLE;
     updateTitleEditAvailability();
+    updateFriendsMenuVisibility();
     renderMenuProfile(profile);
     maybeOpenGuideOnFirstEntry();
   }
@@ -8323,7 +8720,7 @@ input, textarea {
           if (updatedStar) {
             renderModalExtras(updatedStar);
             renderModalHeader(updatedStar);
-            modalDeleteBtn.classList.toggle('hidden', !canDeleteStar(updatedStar));
+            updateModalActionButtons(updatedStar);
           } else {
             const goneStar = remoteDeleted.find(s => s.dbId === activeStarDbId);
             if (goneStar) {
@@ -8401,6 +8798,7 @@ input, textarea {
 
   function updateRoomMetaUI() {
     if (roomManageBtn) roomManageBtn.classList.toggle('hidden', !isRoomOwner());
+    updateFriendsMenuVisibility();
     const prof = loadProfile();
     if (prof) renderMenuProfile(prof);
     if (activeStarDbId) {
@@ -8408,7 +8806,7 @@ input, textarea {
       if (star) {
         renderModalHeader(star);
         renderModalExtras(star);
-        modalDeleteBtn.classList.toggle('hidden', !canDeleteStar(star));
+        updateModalActionButtons(star);
       }
     }
     if (roomManageBackdrop.classList.contains('open')) renderRoomManage();
@@ -8701,17 +9099,25 @@ input, textarea {
       badge.textContent = '첫 종이별';
       modalDate.appendChild(badge);
     }
+    if (star.updatedAt) {
+      const edited = document.createElement('span');
+      edited.className = 'note-edited-mark';
+      edited.textContent = '(수정됨)';
+      modalDate.appendChild(edited);
+    }
   }
 
-  function openModal(star) {
-    activeStarDbId = star.dbId || null;
-    const c = getColorObj(star.color);
-    noteModal.style.background = c.strip;
-    const alpha = typeof c.alpha === 'number' ? c.alpha : 1;
-    const rgb = hexToRgb(c.bg);
-    const effLum = (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) * alpha + 20 * (1 - alpha);
-    noteModal.classList.toggle('is-dark', !!c.dark || effLum < 140);
-    renderModalHeader(star);
+  function canEditStar(star) {
+    return !!(star && star.dbId && star.authorId && star.authorId === getClientId());
+  }
+
+  function updateModalActionButtons(star) {
+    const editing = !!editingStarDbId;
+    if (modalEditBtn) modalEditBtn.classList.toggle('hidden', editing || !canEditStar(star));
+    modalDeleteBtn.classList.toggle('hidden', editing || !canDeleteStar(star));
+  }
+
+  function renderModalContent(star) {
     if (star.image) {
       modalPhoto.src = star.image;
       modalPhotoWrap.classList.remove('hidden');
@@ -8722,15 +9128,243 @@ input, textarea {
     modalBody.style.whiteSpace = 'pre-wrap';
     modalBody.textContent = star.text || '';
     modalBody.classList.toggle('is-photo-only', !star.text && !!star.image);
-    modalBody.style.display = (!star.text && star.image) ? 'none' : '';
+    if (editingStarDbId) {
+      modalBody.classList.add('hidden');
+      modalPhotoWrap.classList.add('hidden');
+    } else {
+      modalBody.classList.remove('hidden');
+      modalBody.style.display = (!star.text && star.image) ? 'none' : '';
+    }
+  }
+
+  /* ---------- 별 내용 수정 모드 (작성자 본인만) ---------- */
+  function autoResizeEditText() {
+    noteEditText.style.height = 'auto';
+    noteEditText.style.height = Math.min(240, Math.max(96, noteEditText.scrollHeight)) + 'px';
+  }
+
+  function resetEditFields() {
+    editingStarDbId = null;
+    editPhotoExisting = '';
+    editPhotoDataUrl = '';
+    editPhotoBlob = null;
+    editPhotoRemoved = false;
+    noteEditPhotoInput.value = '';
+    noteEditPhotoPreview.removeAttribute('src');
+    noteEditForm.classList.add('hidden');
+  }
+
+  function showEditPhotoPreview() {
+    const src = editPhotoDataUrl || (editPhotoRemoved ? '' : editPhotoExisting);
+    if (src) {
+      noteEditPhotoPreview.src = src;
+      noteEditPhotoWrap.classList.remove('hidden');
+      noteEditPhotoBtn.classList.add('hidden');
+    } else {
+      noteEditPhotoPreview.removeAttribute('src');
+      noteEditPhotoWrap.classList.add('hidden');
+      noteEditPhotoBtn.classList.remove('hidden');
+    }
+    noteEditPhotoBtn.textContent = (editPhotoExisting && !editPhotoRemoved) ? '사진 바꾸기' : '사진 붙이기';
+    noteEditPhotoRemovedHint.classList.toggle('hidden', !(editPhotoRemoved && !!editPhotoExisting && !editPhotoDataUrl));
+  }
+
+  function enterEditMode(star) {
+    if (!canEditStar(star)) return;
+    editingStarDbId = star.dbId;
+    editPhotoExisting = star.image || '';
+    editPhotoDataUrl = '';
+    editPhotoBlob = null;
+    editPhotoRemoved = false;
+    noteEditText.value = star.text || '';
+    noteEditPhotoInput.value = '';
+    noteEditReactionRow.classList.toggle('hidden', currentRoom !== 'main');
+    noteEditReactionInput.checked = !(star.allowReactions === false);
+    showEditPhotoPreview();
+    modalPhotoWrap.classList.add('hidden');
+    modalBody.classList.add('hidden');
+    noteInteractEl.classList.add('hidden');
+    noteEditForm.classList.remove('hidden');
+    updateModalActionButtons(star);
+    autoResizeEditText();
+    setTimeout(() => { try { noteEditText.focus(); } catch (e) {} }, 40);
+  }
+
+  function exitEditMode(star) {
+    resetEditFields();
+    noteEditForm.classList.add('hidden');
+    noteInteractEl.classList.remove('hidden');
+    modalBody.classList.remove('hidden');
+    const target = star || (activeStarDbId ? remoteStars.find(s => s.dbId === activeStarDbId) : null);
+    if (target) {
+      renderModalContent(target);
+      updateModalActionButtons(target);
+    }
+  }
+
+  async function saveStarEdit() {
+    if (!activeStarDbId || editingStarDbId !== activeStarDbId || editSaving) return;
+    const dbId = activeStarDbId;
+    const star = remoteStars.find(s => s.dbId === dbId);
+    if (!star || !canEditStar(star)) return;
+    const text = noteEditText.value.trim();
+    const willHavePhoto = !!editPhotoDataUrl || (!editPhotoRemoved && !!editPhotoExisting);
+    if (!text && !willHavePhoto) {
+      showToast('글을 쓰거나 사진을 붙여 주세요.');
+      try { noteEditText.focus(); } catch (e) {}
+      return;
+    }
+    if (isReservedMainNick(currentRoom, getProfileNick())) {
+      handleReservedNickFromServer(currentRoom);
+      return;
+    }
+    editSaving = true;
+    if (noteEditSaveBtn) { noteEditSaveBtn.disabled = true; noteEditSaveBtn.textContent = '저장 중...'; }
+    try {
+      const patch = { text: text, updatedAt: new Date().toISOString() };
+      if (editPhotoDataUrl) {
+        const blob = editPhotoBlob || dataUrlToBlob(editPhotoDataUrl);
+        let imageUrl = '';
+        try { imageUrl = await uploadStarPhoto(blob); } catch (e) { imageUrl = editPhotoDataUrl; }
+        if (imageUrl) patch.image = imageUrl;
+      } else if (editPhotoRemoved) {
+        patch.image = null;
+      }
+      if (currentRoom === 'main') patch.allowReactions = !!noteEditReactionInput.checked;
+
+      // author/authorId/photo는 보내지 않는다 — 서버의 author 검증(olabt 사칭 방지)과 충돌하지 않게 본문·사진·옵션만 부분 패치
+      const res = await sbRpc('patch_star', {
+        p_id: dbId,
+        p_room: currentRoom,
+        p_pw: getRoomPw(),
+        p_client_id: getClientId(),
+        p_payload: patch,
+        p_nickname: getProfileNick() || null,
+        p_session_id: getDeviceSessionId()
+      });
+      if (!res.ok || !res.data || res.data.ok === false) {
+        if (isReservedNickRes(res)) {
+          handleReservedNickFromServer(currentRoom);
+          return;
+        }
+        showToast('수정한 내용을 저장하지 못했어요. 다시 시도해 주세요.');
+        return;
+      }
+      const payload = (res.data && res.data.payload && typeof res.data.payload === 'object') ? res.data.payload : null;
+      const cur = remoteStars.find(s => s.dbId === dbId) || star;
+      const nextStar = Object.assign({}, cur, payload || patch, { dbId: dbId });
+      if (payload) {
+        if (!Object.prototype.hasOwnProperty.call(payload, 'image')) delete nextStar.image;
+      } else if (patch.image === null) {
+        delete nextStar.image;
+      }
+      const idx = remoteStars.findIndex(s => s.dbId === dbId);
+      if (idx !== -1) remoteStars[idx] = nextStar;
+      lastRenderSig = computeSkySig(remoteStars, remoteDeleted);
+      exitEditMode(nextStar);
+      renderModalHeader(nextStar);
+      renderModalContent(nextStar);
+      renderModalExtras(nextStar);
+      updateModalActionButtons(nextStar);
+      renderSky();
+      updateDeletedBadge();
+      showToast('별을 수정했어!');
+    } catch (e) {
+      showToast('수정한 내용을 저장하지 못했어요. 다시 시도해 주세요.');
+    } finally {
+      editSaving = false;
+      if (noteEditSaveBtn) { noteEditSaveBtn.disabled = false; noteEditSaveBtn.textContent = '수정 저장'; }
+    }
+  }
+
+  if (modalEditBtn) modalEditBtn.addEventListener('click', () => {
+    if (!activeStarDbId) return;
+    const star = remoteStars.find(s => s.dbId === activeStarDbId);
+    if (!star || !canEditStar(star)) return;
+    enterEditMode(star);
+  });
+  if (noteEditCancelBtn) noteEditCancelBtn.addEventListener('click', () => exitEditMode());
+  if (noteEditSaveBtn) noteEditSaveBtn.addEventListener('click', saveStarEdit);
+  if (noteEditText) noteEditText.addEventListener('input', autoResizeEditText);
+  if (noteEditPhotoBtn) noteEditPhotoBtn.addEventListener('click', () => noteEditPhotoInput.click());
+  if (noteEditPhotoRemoveBtn) noteEditPhotoRemoveBtn.addEventListener('click', () => {
+    editPhotoDataUrl = '';
+    editPhotoBlob = null;
+    editPhotoRemoved = true;
+    noteEditPhotoInput.value = '';
+    showEditPhotoPreview();
+  });
+  if (noteEditPhotoInput) noteEditPhotoInput.addEventListener('change', e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    if (file.type && !file.type.startsWith('image/')) {
+      noteEditPhotoInput.value = '';
+      return;
+    }
+    const objUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        if (!editingStarDbId) return;
+        const MAX_SIDE = 900;
+        const longSide = Math.max(img.width || 1, img.height || 1);
+        const scale = Math.min(1, MAX_SIDE / longSide);
+        const w = Math.max(1, Math.round((img.width || 1) * scale));
+        const h = Math.max(1, Math.round((img.height || 1) * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        editPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+        editPhotoBlob = null;
+        try {
+          canvas.toBlob(blob => { if (blob) editPhotoBlob = blob; }, 'image/jpeg', 0.78);
+        } catch (err) {}
+        editPhotoRemoved = false;
+        noteEditPhotoInput.value = '';
+        showEditPhotoPreview();
+      } finally {
+        URL.revokeObjectURL(objUrl);
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objUrl);
+      noteEditPhotoInput.value = '';
+    };
+    img.src = objUrl;
+  });
+
+  function openModal(star) {
+    activeStarDbId = star.dbId || null;
+    resetEditFields();
+    noteInteractEl.classList.remove('hidden');
+    modalBody.classList.remove('hidden');
+    const c = getColorObj(star.color);
+    noteModal.style.setProperty('--note-paper', c.strip);
+    const alpha = typeof c.alpha === 'number' ? c.alpha : 1;
+    const rgb = hexToRgb(c.bg);
+    const effLum = (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) * alpha + 20 * (1 - alpha);
+    noteModal.classList.toggle('is-dark', !!c.dark || effLum < 140);
+    renderModalHeader(star);
+    renderModalContent(star);
     modalCommentInput.value = '';
     renderModalExtras(star);
-    modalDeleteBtn.classList.toggle('hidden', !canDeleteStar(star));
+    updateModalActionButtons(star);
     modalBackdrop.classList.add('open');
+    applyNoteScale();
+    try { noteModal.scrollTop = 0; } catch (e) {}
     try { modalCommentsList.scrollTop = modalCommentsList.scrollHeight; } catch (e) {}
   }
 
   function closeModal() {
+    if (editingStarDbId) {
+      resetEditFields();
+      noteInteractEl.classList.remove('hidden');
+      modalBody.classList.remove('hidden');
+    }
     modalBackdrop.classList.remove('open');
     activeStarDbId = null;
   }
@@ -9899,10 +10533,29 @@ input, textarea {
   roomDeleteConfirmBackdrop.addEventListener('click', e => { if (e.target === roomDeleteConfirmBackdrop) closeRoomDeleteConfirm(); });
   roomDeleteConfirmBtn.addEventListener('click', confirmRoomDelete);
 
-  /* 밤하늘에 있는 친구 */
+  /* 밤하늘에 있는 친구 — 모두의 밤하늘(main)에서는 메뉴를 숨기고 열리지 않게 한다 */
   const friendsBackdrop = document.getElementById('friendsModalBackdrop');
   const friendsList = document.getElementById('friendsList');
+  const friendsBtn = document.getElementById('friendsBtn');
   const ONLINE_WINDOW_MS = 60 * 1000;
+
+  function isFriendsMenuAvailable() {
+    return currentRoom !== 'main';
+  }
+
+  function updateFriendsMenuVisibility() {
+    const show = isFriendsMenuAvailable();
+    if (friendsBtn) {
+      friendsBtn.classList.toggle('hidden', !show);
+      friendsBtn.setAttribute('aria-hidden', show ? 'false' : 'true');
+      friendsBtn.tabIndex = show ? 0 : -1;
+    }
+    if (!show) {
+      const badge = document.getElementById('friendsOnlineBadge');
+      if (badge) badge.classList.add('hidden');
+      if (friendsBackdrop && friendsBackdrop.classList.contains('open')) friendsBackdrop.classList.remove('open');
+    }
+  }
 
   function getFriendsList() {
     const ownerId = roomMeta.ownerId || '';
@@ -10007,6 +10660,10 @@ input, textarea {
   function updateFriendsOnlineBadge() {
     const badge = document.getElementById('friendsOnlineBadge');
     if (!badge) return;
+    if (!isFriendsMenuAvailable()) {
+      badge.classList.add('hidden');
+      return;
+    }
     const now = Date.now();
     const n = getFriendsList().filter(f => f.lastSeenMs > 0 && (now - f.lastSeenMs) <= ONLINE_WINDOW_MS).length;
     badge.textContent = String(n);
@@ -10040,6 +10697,7 @@ input, textarea {
   }
 
   document.getElementById('friendsBtn').addEventListener('click', () => {
+    if (currentRoom === 'main') { updateFriendsMenuVisibility(); return; }
     closeTopMenu();
     renderFriendsModal();
     friendsBackdrop.classList.add('open');
@@ -10048,6 +10706,11 @@ input, textarea {
   document.getElementById('friendsModalDoneBtn').addEventListener('click', () => friendsBackdrop.classList.remove('open'));
   friendsBackdrop.addEventListener('click', e => { if (e.target === friendsBackdrop) friendsBackdrop.classList.remove('open'); });
   setInterval(() => {
+    if (currentRoom === 'main') {
+      if (friendsBackdrop.classList.contains('open')) friendsBackdrop.classList.remove('open');
+      updateFriendsOnlineBadge();
+      return;
+    }
     if (friendsBackdrop.classList.contains('open')) renderFriendsModal();
     updateFriendsOnlineBadge();
   }, 10000);
