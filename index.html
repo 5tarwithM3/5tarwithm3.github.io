@@ -2531,6 +2531,22 @@ input, textarea {
   color: #FCA5A5;
   word-break: keep-all;
 }
+.transfer-merge-warning {
+  margin: 0 0 12px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  border: 1px solid rgba(253, 224, 71, 0.52);
+  background: rgba(253, 224, 71, 0.12);
+  color: #FEF3C7;
+  font-size: 11.6px;
+  line-height: 1.55;
+  text-align: left;
+  word-break: keep-all;
+}
+.transfer-merge-warning b {
+  color: #FDE68A;
+  font-weight: 700;
+}
 .transfer-issue-msg {
   min-height: 16px;
   margin: 5px 1px 0;
@@ -3711,6 +3727,7 @@ input, textarea {
       <button class="sheet-close" id="transferRedeemCloseBtn" type="button" aria-label="닫기">✕</button>
     </div>
     <p class="transfer-desc">다른 브라우저에서 발급받은 계정 이어하기 코드를 입력해 주세요. 내 닉네임·프로필 사진·방장 권한·내 별·밤하늘 목록을 그대로 불러와요.</p>
+    <p class="transfer-merge-warning" id="transferRedeemWarning"><b>이어하기 코드를 발급한 쪽의 계정으로 통합돼요.</b> 현재 브라우저의 기존 계정은 덮어써지고, 코드를 발급한 이전 브라우저는 자동으로 초기화돼요.</p>
     <input class="title-input transfer-code-input" id="transferRedeemInput" type="text" maxlength="20" placeholder="STAR-XXXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
     <p class="transfer-msg" id="transferRedeemMsg" role="alert"></p>
     <div class="title-btn-row">
@@ -3729,6 +3746,7 @@ input, textarea {
         <button class="guide-cancel-btn" id="transferHelpCancelBtn" type="button">취소</button>
       </div>
     </div>
+    <p class="transfer-merge-warning" id="transferHelpMergeWarning"><b>이어하기 코드를 발급한 쪽의 계정으로 통합돼요.</b> 현재 브라우저의 기존 계정은 덮어써지고, 코드를 발급한 이전 브라우저는 자동으로 초기화돼요.</p>
     <svg class="transfer-help-svg" viewBox="0 0 300 420" role="img" aria-label="계정 이어하기 순서: 원래 브라우저의 프로필 수정에서 계정 이어하기 코드를 발급한 뒤, 새 브라우저 첫 화면의 이어하기에서 그 코드를 입력하면 닉네임과 프로필 사진, 방장 권한, 내 별과 밤하늘 목록이 그대로 복원됩니다">
       <defs>
         <linearGradient id="transferHelpSky" x1="0" y1="0" x2="0.6" y2="1">
@@ -4431,7 +4449,7 @@ input, textarea {
           </svg>
         </section>
         <section class="guide-card" aria-label="10번 카드: 계정 이어하기">
-          <svg class="guide-svg" viewBox="0 0 300 350" role="img" aria-label="계정 이어하기 안내: 원래 브라우저의 프로필 수정에서 계정 이어하기 코드를 발급받아 새 브라우저 첫 화면의 이어하기에서 입력하면 닉네임과 프로필 사진, 방장 권한, 내 별과 밤하늘 목록이 그대로 복원됩니다. 이어받으면 이전 브라우저의 계정은 자동으로 초기화되고 새 브라우저에서만 유지됩니다">
+          <svg class="guide-svg" viewBox="0 0 300 350" role="img" aria-label="계정 이어하기 안내: 원래 브라우저의 프로필 수정에서 계정 이어하기 코드를 발급받아 새 브라우저 첫 화면의 이어하기에서 입력하면 닉네임과 프로필 사진, 방장 권한, 내 별과 밤하늘 목록이 그대로 복원됩니다. 이어하기 코드를 발급한 쪽의 계정으로 통합돼요. 현재 브라우저의 기존 계정은 덮어써지고, 코드를 발급한 이전 브라우저는 자동으로 초기화돼요.">
             <defs>
               <linearGradient id="guideTransfer10" x1="0" y1="0" x2="0.6" y2="1">
                 <stop offset="0%" stop-color="#22326F"/>
@@ -4442,45 +4460,47 @@ input, textarea {
                 <stop offset="100%" stop-color="#4B659B" stop-opacity="0.2"/>
               </linearGradient>
             </defs>
-            <text x="150" y="22" font-size="15" fill="#FFFFFF" text-anchor="middle">계정 이어하기</text>
-            <text x="150" y="38" font-size="8.8" fill="rgba(226,232,255,0.85)" text-anchor="middle">다른 브라우저에서도 내 밤하늘을 그대로 이어가요</text>
+            <text x="150" y="21" font-size="14.5" fill="#FFFFFF" text-anchor="middle">계정 이어하기</text>
+            <text x="150" y="36" font-size="8.6" fill="rgba(226,232,255,0.85)" text-anchor="middle">다른 브라우저에서도 내 밤하늘을 그대로 이어가요</text>
 
-            <rect x="24" y="50" width="252" height="82" rx="18" fill="url(#guideTransfer10)" stroke="rgba(255,255,255,0.55)" stroke-width="1.5"/>
-            <text x="38" y="69" font-size="9.4" fill="#FFFFFF">1 · 원래 브라우저</text>
-            <text x="262" y="69" font-size="7.4" fill="rgba(226,232,255,0.72)" text-anchor="end">≡ 메뉴 › 내 프로필</text>
-            <rect x="38" y="78" width="224" height="42" rx="10" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.22)" stroke-width="0.9"/>
-            <text x="48" y="92" font-size="7.8" fill="#FFFFFF">계정 이어하기 코드</text>
-            <rect x="48" y="98" width="116" height="17" rx="6" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.3)" stroke-width="0.8"/>
-            <text x="56" y="110" font-size="8.4" fill="#FCE8B4" letter-spacing="1">STAR-7K2M9Q</text>
-            <rect x="170" y="99" width="36" height="16" rx="5" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.38)" stroke-width="0.8"/>
-            <text x="188" y="110" font-size="6.4" fill="#FFFFFF" text-anchor="middle">복사</text>
-            <rect x="211" y="99" width="44" height="16" rx="5" fill="#4B659B"/>
-            <text x="233" y="110" font-size="6.4" fill="#FFFFFF" text-anchor="middle">코드 발급</text>
+            <rect x="24" y="46" width="252" height="76" rx="18" fill="url(#guideTransfer10)" stroke="rgba(255,255,255,0.55)" stroke-width="1.5"/>
+            <text x="38" y="64" font-size="9.2" fill="#FFFFFF">1 · 원래 브라우저</text>
+            <text x="262" y="64" font-size="7.2" fill="rgba(226,232,255,0.72)" text-anchor="end">≡ 메뉴 › 내 프로필</text>
+            <rect x="38" y="73" width="224" height="42" rx="10" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.22)" stroke-width="0.9"/>
+            <text x="48" y="86" font-size="7.6" fill="#FFFFFF">계정 이어하기 코드</text>
+            <rect x="48" y="92" width="116" height="17" rx="6" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.3)" stroke-width="0.8"/>
+            <text x="56" y="104" font-size="8.4" fill="#FCE8B4" letter-spacing="1">STAR-7K2M9Q</text>
+            <rect x="170" y="93" width="36" height="16" rx="5" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.38)" stroke-width="0.8"/>
+            <text x="188" y="104" font-size="6.4" fill="#FFFFFF" text-anchor="middle">복사</text>
+            <rect x="211" y="93" width="44" height="16" rx="5" fill="#4B659B"/>
+            <text x="233" y="104" font-size="6.4" fill="#FFFFFF" text-anchor="middle">코드 발급</text>
 
-            <path d="M150 136 L150 146 M146 142 L150 146 L154 142" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M150 128 L150 137 M146 133 L150 137 L154 133" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
 
-            <rect x="24" y="154" width="252" height="92" rx="18" fill="url(#guideTransfer10)" stroke="rgba(255,255,255,0.55)" stroke-width="1.5"/>
-            <text x="38" y="173" font-size="9.4" fill="#FFFFFF">2 · 새 브라우저 첫 화면</text>
-            <rect x="48" y="181" width="204" height="18" rx="6" fill="rgba(255,255,255,0.09)" stroke="rgba(255,255,255,0.24)" stroke-width="0.8"/>
-            <text x="58" y="193" font-size="7" fill="rgba(226,232,255,0.66)">내 닉네임</text>
-            <rect x="48" y="203" width="204" height="18" rx="6" fill="rgba(255,255,255,0.09)" stroke="rgba(255,255,255,0.24)" stroke-width="0.8"/>
-            <text x="58" y="215" font-size="7" fill="rgba(226,232,255,0.66)">밤하늘 코드 · 비밀번호</text>
-            <rect x="106" y="226" width="60" height="15" rx="7.5" fill="url(#guideTransferRow10)" stroke="rgba(203,213,225,0.55)" stroke-width="0.8"/>
-            <text x="136" y="236" font-size="7" fill="rgba(226,232,240,0.84)" text-anchor="middle">이어하기</text>
-            <circle cx="176" cy="233.5" r="7.5" fill="rgba(148,163,184,0.14)" stroke="rgba(203,213,225,0.5)" stroke-width="0.8"/>
-            <text x="176" y="236.5" font-size="7.2" fill="rgba(226,232,240,0.84)" text-anchor="middle">?</text>
+            <rect x="24" y="144" width="252" height="86" rx="18" fill="url(#guideTransfer10)" stroke="rgba(255,255,255,0.55)" stroke-width="1.5"/>
+            <text x="38" y="162" font-size="9.2" fill="#FFFFFF">2 · 새 브라우저 첫 화면</text>
+            <rect x="48" y="169" width="204" height="17" rx="6" fill="rgba(255,255,255,0.09)" stroke="rgba(255,255,255,0.24)" stroke-width="0.8"/>
+            <text x="58" y="181" font-size="6.8" fill="rgba(226,232,255,0.66)">내 닉네임</text>
+            <rect x="48" y="190" width="204" height="17" rx="6" fill="rgba(255,255,255,0.09)" stroke="rgba(255,255,255,0.24)" stroke-width="0.8"/>
+            <text x="58" y="202" font-size="6.8" fill="rgba(226,232,255,0.66)">밤하늘 코드 · 비밀번호</text>
+            <rect x="106" y="212" width="60" height="15" rx="7.5" fill="url(#guideTransferRow10)" stroke="rgba(203,213,225,0.55)" stroke-width="0.8"/>
+            <text x="136" y="222" font-size="7" fill="rgba(226,232,240,0.84)" text-anchor="middle">이어하기</text>
+            <circle cx="176" cy="219.5" r="7.5" fill="rgba(148,163,184,0.14)" stroke="rgba(203,213,225,0.5)" stroke-width="0.8"/>
+            <text x="176" y="222.5" font-size="7.2" fill="rgba(226,232,240,0.84)" text-anchor="middle">?</text>
 
-            <path d="M150 250 L150 260 M146 256 L150 260 L154 256" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M150 234 L150 243 M146 239 L150 243 L154 239" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
 
-            <rect x="24" y="266" width="252" height="60" rx="18" fill="url(#guideTransfer10)" stroke="rgba(255,255,255,0.55)" stroke-width="1.5"/>
-            <text x="38" y="285" font-size="9.4" fill="#FFFFFF">3 · 그대로 복원</text>
-            <circle cx="55" cy="304" r="11" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.55)" stroke-width="1"/>
-            <text x="55" y="307.5" font-size="8" fill="#FFFFFF" text-anchor="middle">영</text>
-            <text x="74" y="301" font-size="8.8" fill="#FFFFFF">닉네임 · 프로필 사진</text>
-            <text x="74" y="313" font-size="8" fill="rgba(226,232,255,0.86)">방장 권한 · 내 별 · 밤하늘 목록</text>
+            <rect x="24" y="250" width="252" height="56" rx="18" fill="url(#guideTransfer10)" stroke="rgba(255,255,255,0.55)" stroke-width="1.5"/>
+            <text x="38" y="267" font-size="9.2" fill="#FFFFFF">3 · 그대로 복원</text>
+            <circle cx="55" cy="287" r="10" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.55)" stroke-width="1"/>
+            <text x="55" y="290.5" font-size="7.6" fill="#FFFFFF" text-anchor="middle">영</text>
+            <text x="74" y="283.5" font-size="8.4" fill="#FFFFFF">닉네임 · 프로필 사진</text>
+            <text x="74" y="295.5" font-size="7.6" fill="rgba(226,232,255,0.86)">방장 권한 · 내 별 · 밤하늘 목록</text>
 
-            <text x="150" y="334" font-size="8.4" fill="#FCE8B4" text-anchor="middle">이어받으면 이전 브라우저의 계정은 자동으로 초기화돼요</text>
-            <text x="150" y="347" font-size="7.6" fill="rgba(226,232,255,0.86)" text-anchor="middle">코드는 혼자만 간직하고, 다시 발급하면 이전 코드는 무효가 돼요</text>
+            <rect x="24" y="312" width="252" height="34" rx="10" fill="rgba(253,224,71,0.14)" stroke="rgba(253,224,71,0.55)" stroke-width="0.9"/>
+            <text x="150" y="323" font-size="7.8" fill="#FDE68A" text-anchor="middle">이어하기 코드를 발급한 쪽의 계정으로 통합돼요</text>
+            <text x="150" y="332.5" font-size="7.4" fill="rgba(254,243,199,0.92)" text-anchor="middle">현재 브라우저의 기존 계정은 덮어써지고,</text>
+            <text x="150" y="342" font-size="7.4" fill="rgba(254,243,199,0.92)" text-anchor="middle">코드를 발급한 이전 브라우저는 자동으로 초기화돼요</text>
           </svg>
         </section>
         <section class="guide-card" aria-label="11번 카드: 방장 전용 인원 내보내기와 차단">
