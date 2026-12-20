@@ -162,9 +162,12 @@ html, body {
   position: fixed;
   inset: 0;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   padding: 20px;
+  padding: max(20px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   z-index: 60;
   background: rgba(6, 9, 24, 0.45);
   backdrop-filter: blur(8px);
@@ -174,12 +177,20 @@ html, body {
 .onboard-card {
   width: 100%;
   max-width: 380px;
+  margin: auto 0;
+  flex-shrink: 0;
   background: var(--glass-heavy);
   border: 1px solid var(--glass-border);
   border-radius: 28px;
   padding: 28px 22px;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
   text-align: center;
+}
+
+input, textarea {
+  user-select: text;
+  -webkit-user-select: text;
+  touch-action: manipulation;
 }
 
 .onboard-card h1 {
@@ -278,6 +289,9 @@ html, body {
   color: #FFFFFF;
   font-family: inherit;
   font-size: 16px;
+  user-select: text;
+  -webkit-user-select: text;
+  touch-action: manipulation;
   font-weight: 700;
   text-align: center;
   padding: 10px 14px;
@@ -579,6 +593,29 @@ html, body {
   pointer-events: none;
 }
 
+/* 첫 종이별(커스텀 방 전용): 은은한 고리가 도는 작은 빛무리 */
+.first-star-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: firstStarRing 3.6s ease-in-out infinite;
+  pointer-events: none;
+}
+.first-star-sparkle {
+  animation: firstStarSparkle 2.1s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes firstStarRing {
+  0%, 100% { opacity: 0.34; transform: scale(0.96); }
+  50% { opacity: 0.78; transform: scale(1.045); }
+}
+@keyframes firstStarSparkle {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 0.95; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .first-star-ring, .first-star-sparkle { animation: none; }
+}
+
 @keyframes starTwinkle {
   0% { opacity: 0.78; transform: translate(-50%, -50%) scale(0.95); }
   100% { opacity: 1; transform: translate(-50%, -50%) scale(1.07); }
@@ -831,6 +868,42 @@ html, body {
   flex-direction: column;
   gap: 8px;
   margin-bottom: 14px;
+}
+
+.reaction-toggle-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: #FFFFFF;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.reaction-toggle-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.reaction-toggle-main input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: #4B659B;
+  cursor: pointer;
+}
+.reaction-toggle-sub {
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--text-sub);
+  word-break: keep-all;
 }
 
 .attach-btn {
@@ -1161,6 +1234,29 @@ html, body {
   color: rgba(30, 27, 58, 0.72);
 }
 
+.first-star-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 5px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(201, 139, 46, 0.55);
+  background: rgba(252, 232, 180, 0.72);
+  color: #7A4E06;
+  font-family: 'Gellyroll', 'Pretendard', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.note-modal.is-dark .first-star-badge {
+  border-color: rgba(252, 232, 180, 0.58);
+  background: rgba(252, 232, 180, 0.16);
+  color: #FCE8B4;
+}
+
 .note-close {
   width: 38px;
   height: 38px;
@@ -1237,6 +1333,9 @@ html, body {
   text-align: left;
 }
 .sky-title-btn:active { opacity: 0.7; }
+.sky-title-btn:disabled { cursor: default; }
+.sky-title-btn.title-readonly:active { opacity: 1; }
+.sky-title-btn.title-readonly .title-edit-hint { display: none; }
 .title-edit-hint {
   font-size: 15px;
   line-height: 1;
@@ -1550,6 +1649,18 @@ html, body {
 .note-modal.is-dark .note-interact {
   border-top-color: rgba(255, 255, 255, 0.22);
 }
+.note-reactions-off {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.08);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+  opacity: 0.8;
+  word-break: keep-all;
+}
+.note-modal.is-dark .note-reactions-off { background: rgba(255, 255, 255, 0.12); }
 .like-row {
   display: flex;
   align-items: center;
@@ -2231,6 +2342,255 @@ html, body {
 }
 .rm-danger-btn:active { opacity: 0.75; }
 .rm-danger-btn:disabled { opacity: 0.6; }
+
+/* 방 관리 · 인원 내보내기 / 차단 */
+.rm-member-row {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+}
+.rm-member-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.rm-member-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.rm-action-btn {
+  min-height: 30px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.07);
+  color: rgba(255, 255, 255, 0.82);
+  font-family: inherit;
+  font-size: 10.8px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.rm-action-btn:active { opacity: 0.7; }
+.rm-action-btn.kick { color: #FDE68A; border-color: rgba(253, 224, 71, 0.42); }
+.rm-action-btn.ban { color: #FECACA; border-color: rgba(248, 113, 113, 0.55); background: rgba(185, 28, 28, 0.2); }
+.rm-blocked-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.rm-blocked-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 12px;
+  background: rgba(185, 28, 28, 0.12);
+  border: 1px solid rgba(248, 113, 113, 0.22);
+}
+.rm-unblock-btn {
+  flex-shrink: 0;
+  min-height: 32px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(147, 197, 253, 0.55);
+  background: rgba(75, 101, 155, 0.35);
+  color: #DBEAFE;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.rm-unblock-btn:active { opacity: 0.75; }
+
+/* 계정 이어하기 / 프로필 편집 */
+.transfer-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 2px 0 10px;
+}
+.transfer-link-btn {
+  min-height: 36px;
+  padding: 0 15px;
+  border-radius: 999px;
+  border: 1px solid rgba(203, 213, 225, 0.34);
+  background: rgba(148, 163, 184, 0.13);
+  color: rgba(226, 232, 240, 0.72);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.transfer-link-btn:active { opacity: 0.75; }
+.transfer-help-icon {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(203, 213, 225, 0.4);
+  background: rgba(148, 163, 184, 0.11);
+  color: rgba(226, 232, 240, 0.72);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.transfer-help-icon:active { opacity: 0.75; }
+.transfer-issue-section {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  text-align: left;
+}
+.transfer-issue-label {
+  margin: 0 0 4px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+.transfer-issue-desc {
+  margin: 0 0 9px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--text-sub);
+  word-break: keep-all;
+}
+.transfer-code-box {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 5px 8px 5px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  margin-bottom: 8px;
+}
+.transfer-code-value {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: #FCE8B4;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  outline: none;
+  padding: 0;
+}
+.transfer-code-value::placeholder {
+  color: rgba(226, 232, 255, 0.48);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.transfer-copy-btn {
+  flex-shrink: 0;
+  min-height: 32px;
+  padding: 0 11px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  background: rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.transfer-copy-btn:disabled { opacity: 0.4; cursor: default; }
+.transfer-issue-btn {
+  width: 100%;
+  min-height: 42px;
+  border-radius: 13px;
+  border: 1px solid rgba(147, 197, 253, 0.55);
+  background: rgba(75, 101, 155, 0.55);
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.transfer-issue-btn:active { opacity: 0.75; }
+.transfer-issue-btn:disabled { opacity: 0.6; }
+.transfer-warning {
+  margin: 7px 1px 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #FCA5A5;
+  word-break: keep-all;
+}
+.transfer-issue-msg {
+  min-height: 16px;
+  margin: 5px 1px 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--text-sub);
+  word-break: keep-all;
+}
+.transfer-issue-msg.error { color: #FCA5A5; }
+.transfer-issue-msg.ok { color: #A7F3D0; }
+.transfer-modal,
+.transfer-help-modal {
+  max-width: 360px;
+  max-height: 88vh;
+  overflow-y: auto;
+}
+#transferHelpBackdrop,
+#transferRedeemBackdrop { z-index: 65; }
+.transfer-desc {
+  margin: 0 0 12px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--text-sub);
+  word-break: keep-all;
+}
+.transfer-code-input {
+  width: 100%;
+  font-size: 16px;
+  letter-spacing: 1px;
+  text-align: center;
+  text-transform: uppercase;
+}
+.transfer-msg {
+  min-height: 17px;
+  margin: 6px 2px 10px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #FCA5A5;
+  word-break: keep-all;
+}
+.transfer-msg.ok { color: #A7F3D0; }
+.transfer-help-svg {
+  display: block;
+  width: 100%;
+  max-width: 330px;
+  height: auto;
+  margin: 0 auto 10px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.transfer-help-svg text {
+  font-family: 'Gellyroll', 'Pretendard', sans-serif;
+}
+.transfer-help-note {
+  margin: 0 2px 12px;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--text-sub);
+  word-break: keep-all;
+}
 
 /* 다른 밤하늘 (방 전환) */
 .room-switch-modal {
@@ -3051,8 +3411,8 @@ html, body {
 
 <div class="onboard-wrap" id="onboardScreen">
   <div class="onboard-card">
-    <h1>우리의 종이별 일기</h1>
-    <p>프로필 사진이랑 닉네임을 설정해줘</p>
+    <h1 id="onboardTitle">우리의 종이별 일기</h1>
+    <p id="onboardSub">프로필 사진이랑 닉네임을 설정해줘</p>
     <div class="photo-upload-row">
       <img class="photo-preview" id="photoPreview" alt="프로필 사진 미리보기">
       <label class="photo-upload-btn">
@@ -3066,9 +3426,24 @@ html, body {
       <button class="room-random-btn" id="roomRandomBtn" type="button">랜덤</button>
     </div>
     <input class="nick-input" id="roomPwInput" type="password" maxlength="30" placeholder="비밀번호 (선택 · 없으면 비워두기)" style="margin-bottom:6px;">
+    <div class="transfer-row">
+      <button class="transfer-link-btn" id="transferOpenBtn" type="button">이어하기</button>
+      <button class="transfer-help-icon" id="transferHelpBtn" type="button" aria-label="이어하기 도움말">?</button>
+    </div>
     <p class="onboard-guide" id="onboardGuide">새 코드를 쓰면 새 밤하늘이 만들어지고, 친구와 같은 코드·비밀번호를 쓰면 그 밤하늘로 들어가요.</p>
     <p class="room-status-msg" id="roomStatusMsg"></p>
     <button class="primary-btn" id="enterSkyBtn" type="button">우리의 밤하늘 생성하기</button>
+    <div class="transfer-issue-section hidden" id="transferIssueSection">
+      <div class="transfer-issue-label">계정 이어하기 코드</div>
+      <p class="transfer-issue-desc">다른 브라우저에서 내 닉네임·프로필 사진·방장 권한·내 별·밤하늘 목록을 그대로 이어갈 수 있어요.</p>
+      <div class="transfer-code-box">
+        <input class="transfer-code-value" id="transferCodeValue" type="text" readonly placeholder="코드 발급하기를 눌러 주세요">
+        <button class="transfer-copy-btn" id="transferCopyBtn" type="button" disabled>복사하기</button>
+      </div>
+      <button class="transfer-issue-btn" id="transferIssueBtn" type="button">코드 발급하기</button>
+      <p class="transfer-warning">이 코드는 나만 쓰는 열쇠예요. 혼자만 간직하세요. 다시 발급하면 이전 코드는 사용할 수 없게 돼요.</p>
+      <p class="transfer-issue-msg" id="transferIssueMsg" role="status" aria-live="polite"></p>
+    </div>
   </div>
 </div>
 
@@ -3133,6 +3508,13 @@ html, body {
           <button class="attach-remove" id="attachRemoveBtn" type="button" aria-label="사진 빼기" title="사진 빼기">✕</button>
         </div>
       </div>
+      <label class="reaction-toggle-row hidden" id="reactionToggleRow" for="reactionToggleInput">
+        <span class="reaction-toggle-main">
+          <input type="checkbox" id="reactionToggleInput" checked>
+          <span>공감 · 댓글 허용</span>
+        </span>
+        <span class="reaction-toggle-sub">끄면 친구가 이 종이별에 공감과 댓글을 남길 수 없어요.</span>
+      </label>
       <button class="primary-btn" id="startFoldBtn" type="button">별 접으러 가기</button>
     </div>
 
@@ -3163,6 +3545,7 @@ html, body {
     </div>
     <div class="note-body" id="modalBody"></div>
     <div class="note-interact">
+      <p class="note-reactions-off hidden" id="modalReactionsOff">작성자가 공감과 댓글을 꺼 둔 종이별이에요.</p>
       <div class="like-row">
         <button class="like-btn" id="modalLikeBtn" type="button">♡ 공감 0</button>
         <span class="like-names" id="modalLikeNames"></span>
@@ -3231,9 +3614,14 @@ html, body {
       <p class="rm-hint" id="roomPwStateMsg"></p>
     </div>
     <div class="rm-section">
-      <div class="rm-label">지울 권한 부여</div>
-      <p class="rm-desc">권한을 받은 친구는 이 방의 모든 종이별과 댓글을 지울 수 있어요. 종이별이나 댓글을 남긴 친구의 버튼을 누르면 바로 적용돼요.</p>
+      <div class="rm-label">친구 권한 · 인원 관리</div>
+      <p class="rm-desc">권한을 받은 친구는 이 방의 모든 종이별과 댓글을 지울 수 있어요. 내보내기와 차단은 친구의 종이별은 그대로 둔 채 입장만 관리해요.</p>
       <div class="rm-members" id="roomMembersList"></div>
+    </div>
+    <div class="rm-section" id="roomBlockedSection">
+      <div class="rm-label">차단된 목록</div>
+      <p class="rm-desc">차단된 친구는 이 밤하늘에 들어오거나 종이별·댓글을 남길 수 없어요. 차단을 해제하면 다시 들어올 수 있어요.</p>
+      <div class="rm-blocked-list" id="roomBlockedList"></div>
     </div>
     <div class="rm-section rm-danger-section" id="roomDeleteSection">
       <div class="rm-label rm-danger-label">이 밤하늘 삭제</div>
@@ -3316,6 +3704,96 @@ html, body {
   </div>
 </div>
 
+<div class="modal-backdrop" id="transferRedeemBackdrop">
+  <div class="title-modal transfer-modal" role="dialog" aria-modal="true" aria-labelledby="transferRedeemTitle">
+    <div class="rm-head">
+      <h3 id="transferRedeemTitle">이어하기</h3>
+      <button class="sheet-close" id="transferRedeemCloseBtn" type="button" aria-label="닫기">✕</button>
+    </div>
+    <p class="transfer-desc">다른 브라우저에서 발급받은 계정 이어하기 코드를 입력해 주세요. 내 닉네임·프로필 사진·방장 권한·내 별·밤하늘 목록을 그대로 불러와요.</p>
+    <input class="title-input transfer-code-input" id="transferRedeemInput" type="text" maxlength="20" placeholder="STAR-XXXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <p class="transfer-msg" id="transferRedeemMsg" role="alert"></p>
+    <div class="title-btn-row">
+      <button class="title-cancel-btn" id="transferRedeemCancelBtn" type="button">취소</button>
+      <button class="title-save-btn" id="transferRedeemSubmitBtn" type="button">이어하기</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="transferHelpBackdrop">
+  <div class="guide-modal transfer-help-modal" role="dialog" aria-modal="true" aria-labelledby="transferHelpTitle">
+    <div class="guide-head">
+      <h3 id="transferHelpTitle">이어하기 도움말</h3>
+      <div class="guide-close-wrap">
+        <button class="guide-close" id="transferHelpCloseBtn" type="button" aria-label="닫기">✕</button>
+        <button class="guide-cancel-btn" id="transferHelpCancelBtn" type="button">취소</button>
+      </div>
+    </div>
+    <svg class="transfer-help-svg" viewBox="0 0 300 420" role="img" aria-label="계정 이어하기 순서: 원래 브라우저의 프로필 수정에서 계정 이어하기 코드를 발급한 뒤, 새 브라우저 첫 화면의 이어하기에서 그 코드를 입력하면 닉네임과 프로필 사진, 방장 권한, 내 별과 밤하늘 목록이 그대로 복원됩니다">
+      <defs>
+        <linearGradient id="transferHelpSky" x1="0" y1="0" x2="0.6" y2="1">
+          <stop offset="0%" stop-color="#22326F"/>
+          <stop offset="100%" stop-color="#0B1234"/>
+        </linearGradient>
+        <linearGradient id="transferHelpRow" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#93C5FD" stop-opacity="0.24"/>
+          <stop offset="100%" stop-color="#4B659B" stop-opacity="0.2"/>
+        </linearGradient>
+      </defs>
+      <text x="150" y="19" font-size="15" fill="#FFFFFF" text-anchor="middle">계정 이어하기</text>
+      <text x="150" y="34" font-size="8.4" fill="rgba(226,232,255,0.78)" text-anchor="middle">다른 브라우저에서도 내 밤하늘을 그대로 이어가요</text>
+
+      <rect x="20" y="46" width="260" height="100" rx="18" fill="url(#transferHelpSky)" stroke="rgba(255,255,255,0.5)" stroke-width="1.3"/>
+      <text x="34" y="66" font-size="9.6" fill="#FFFFFF">1 · 원래 브라우저</text>
+      <text x="266" y="66" font-size="7.6" fill="rgba(226,232,255,0.72)" text-anchor="end">≡ 메뉴 › 내 프로필</text>
+      <line x1="34" y1="72" x2="266" y2="72" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
+      <rect x="34" y="80" width="232" height="52" rx="12" fill="rgba(255,255,255,0.07)" stroke="rgba(255,255,255,0.2)" stroke-width="0.9"/>
+      <text x="46" y="95" font-size="8.3" fill="#FFFFFF">계정 이어하기 코드</text>
+      <rect x="46" y="101" width="132" height="22" rx="7" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.3)" stroke-width="0.8"/>
+      <text x="56" y="115.5" font-size="9.4" fill="#FCE8B4" letter-spacing="1.1">STAR-7K2M9Q</text>
+      <rect x="185" y="102" width="38" height="20" rx="6" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.38)" stroke-width="0.8"/>
+      <text x="204" y="115.5" font-size="7" fill="#FFFFFF" text-anchor="middle">복사</text>
+      <rect x="227" y="102" width="34" height="20" rx="6" fill="#4B659B"/>
+      <text x="244" y="115.5" font-size="6.6" fill="#FFFFFF" text-anchor="middle">발급</text>
+      <text x="150" y="142" font-size="7.8" fill="rgba(226,232,255,0.86)" text-anchor="middle">프로필 수정 아래에서 코드를 발급하고 복사해요</text>
+
+      <path d="M150 152 L150 160 M146 156 L150 160 L154 156" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+
+      <rect x="20" y="168" width="260" height="100" rx="18" fill="url(#transferHelpSky)" stroke="rgba(255,255,255,0.5)" stroke-width="1.3"/>
+      <text x="34" y="188" font-size="9.6" fill="#FFFFFF">2 · 새 브라우저 첫 화면</text>
+      <line x1="34" y1="194" x2="266" y2="194" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
+      <rect x="46" y="202" width="208" height="20" rx="7" fill="rgba(255,255,255,0.09)" stroke="rgba(255,255,255,0.24)" stroke-width="0.8"/>
+      <text x="58" y="215.5" font-size="7.4" fill="rgba(226,232,255,0.66)">내 닉네임</text>
+      <rect x="46" y="226" width="208" height="20" rx="7" fill="rgba(255,255,255,0.09)" stroke="rgba(255,255,255,0.24)" stroke-width="0.8"/>
+      <text x="58" y="239.5" font-size="7.4" fill="rgba(226,232,255,0.66)">밤하늘 코드  ·  비밀번호</text>
+      <rect x="102" y="250" width="64" height="15" rx="7.5" fill="url(#transferHelpRow)" stroke="rgba(203,213,225,0.55)" stroke-width="0.8"/>
+      <text x="134" y="260" font-size="7.4" fill="rgba(226,232,240,0.82)" text-anchor="middle">이어하기</text>
+      <circle cx="178" cy="257.5" r="7.5" fill="rgba(148,163,184,0.14)" stroke="rgba(203,213,225,0.5)" stroke-width="0.8"/>
+      <text x="178" y="260.5" font-size="7.6" fill="rgba(226,232,240,0.82)" text-anchor="middle">?</text>
+      <text x="150" y="288" font-size="7.8" fill="rgba(226,232,255,0.86)" text-anchor="middle">첫 화면 아래 이어하기를 누르고 코드를 입력해요</text>
+
+      <path d="M150 274 L150 282 M146 278 L150 282 L154 278" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+
+      <rect x="20" y="290" width="260" height="112" rx="18" fill="url(#transferHelpSky)" stroke="rgba(255,255,255,0.5)" stroke-width="1.3"/>
+      <text x="34" y="310" font-size="9.6" fill="#FFFFFF">3 · 그대로 복원</text>
+      <line x1="34" y1="316" x2="266" y2="316" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
+      <circle cx="63" cy="344" r="16" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.55)" stroke-width="1.2"/>
+      <text x="63" y="348.5" font-size="11" fill="#FFFFFF" text-anchor="middle">영</text>
+      <text x="90" y="341" font-size="10.5" fill="#FFFFFF">영주</text>
+      <rect x="90" y="347" width="34" height="14" rx="7" fill="rgba(253,224,71,0.18)" stroke="rgba(253,224,71,0.65)" stroke-width="0.8"/>
+      <text x="107" y="357" font-size="6.8" fill="#FEF08A" text-anchor="middle">방장</text>
+      <rect x="130" y="347" width="40" height="14" rx="7" fill="rgba(147,197,253,0.18)" stroke="rgba(147,197,253,0.55)" stroke-width="0.8"/>
+      <text x="150" y="357" font-size="6.8" fill="#DBEAFE" text-anchor="middle">내 별</text>
+      <rect x="176" y="347" width="62" height="14" rx="7" fill="rgba(147,197,253,0.18)" stroke="rgba(147,197,253,0.55)" stroke-width="0.8"/>
+      <text x="207" y="357" font-size="6.8" fill="#DBEAFE" text-anchor="middle">밤하늘 목록</text>
+      <line x1="46" y1="372" x2="254" y2="372" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+      <text x="150" y="386" font-size="7.8" fill="#FCE8B4" text-anchor="middle">닉네임·프로필 사진·방장 권한·내 별·밤하늘 목록이</text>
+      <text x="150" y="398" font-size="7.8" fill="#FCE8B4" text-anchor="middle">그대로 돌아와요</text>
+    </svg>
+    <p class="transfer-help-note">코드는 한 번 이어하기를 마치면 다시 쓸 수 없어요. 다른 기기에서 또 이어갈 때는 원래 브라우저의 내 프로필에서 새 코드를 발급해 주세요. 받은 코드는 혼자만 간직하세요.</p>
+  </div>
+</div>
+
 <div class="modal-backdrop" id="creditsModalBackdrop">
   <div class="title-modal">
     <h3>크레딧</h3>
@@ -3338,6 +3816,64 @@ html, body {
   </div>
 </div>
 
+<template id="mainNoticeTemplate">
+  <section class="guide-card" aria-label="모두의 밤하늘 환영 공지">
+    <svg class="guide-svg" viewBox="0 0 300 350" role="img" aria-label="모두의 밤하늘에 오신 것을 환영합니다! 부담 없이 종이별을 써 주세요. 모두가 함께 보는 밤하늘인 만큼 서로를 배려하는 따뜻한 한 줄을 남겨 주세요. 내가 접은 종이별은 언제든 내가 지울 수 있어요.">
+      <title>모두의 밤하늘에 오신 것을 환영합니다!</title>
+      <desc>부담 없이 종이별을 써 주세요. 모두가 함께 보는 밤하늘인 만큼 서로를 배려하는 따뜻한 한 줄을 남겨 주세요. 내가 접은 종이별은 언제든 내가 지울 수 있어요.</desc>
+      <defs>
+        <linearGradient id="mainWelcomeSky" x1="0" y1="0" x2="0.6" y2="1">
+          <stop offset="0%" stop-color="#263B80"/>
+          <stop offset="100%" stop-color="#0B1234"/>
+        </linearGradient>
+        <radialGradient id="mainWelcomeGlow" cx="50%" cy="45%" r="55%">
+          <stop offset="0%" stop-color="#FCE8B4" stop-opacity="0.32"/>
+          <stop offset="100%" stop-color="#4B659B" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="mainWelcomePaper" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#FDFFFF" stop-opacity="0.96"/>
+          <stop offset="100%" stop-color="#FCE8B4" stop-opacity="0.9"/>
+        </linearGradient>
+      </defs>
+      <text x="150" y="24" font-size="14" fill="#FFFFFF" text-anchor="middle">모두의 밤하늘에</text>
+      <text x="150" y="43" font-size="16" fill="#FCE8B4" text-anchor="middle">오신 것을 환영합니다!</text>
+
+      <rect x="24" y="58" width="252" height="166" rx="20" fill="url(#mainWelcomeSky)" stroke="rgba(255,255,255,0.55)" stroke-width="1.5"/>
+      <circle cx="150" cy="136" r="96" fill="url(#mainWelcomeGlow)"/>
+      <circle cx="54" cy="94" r="1.4" fill="#FFFFFF" opacity="0.7"/>
+      <circle cx="84" cy="124" r="1" fill="#FFFFFF" opacity="0.5"/>
+      <circle cx="236" cy="88" r="1.2" fill="#FFFFFF" opacity="0.65"/>
+      <circle cx="208" cy="112" r="1" fill="#FFFFFF" opacity="0.45"/>
+      <circle cx="252" cy="152" r="1.3" fill="#FFFFFF" opacity="0.5"/>
+      <circle cx="42" cy="178" r="1" fill="#FFFFFF" opacity="0.45"/>
+      <circle cx="112" cy="78" r="1" fill="#FFFFFF" opacity="0.45"/>
+
+      <g transform="rotate(-8 100 135)">
+        <polygon points="100,102 106,126 130,128 111,143 117,166 100,151 83,166 89,143 70,128 94,126" fill="#FDFFFF" stroke="#E2E8F0" stroke-width="0.8"/>
+        <path d="M91 132 Q100 126 109 132" fill="none" stroke="#7991C2" stroke-width="1"/>
+      </g>
+      <g transform="rotate(9 200 148)">
+        <polygon points="200,116 206,140 230,142 211,157 217,180 200,165 183,180 189,157 170,142 194,140" fill="#FCE8B4" stroke="#F5B02E" stroke-width="0.8"/>
+        <path d="M191 146 Q200 140 209 146" fill="none" stroke="#C98B2E" stroke-width="1"/>
+      </g>
+      <g transform="rotate(2 150 112)">
+        <polygon points="150,88 154,105 171,107 158,118 162,134 150,124 138,134 142,118 129,107 146,105" fill="#FFFFFF" stroke="#93C5FD" stroke-width="0.8"/>
+      </g>
+
+      <rect x="48" y="190" width="124" height="22" rx="11" fill="rgba(10,26,78,0.62)" stroke="rgba(255,255,255,0.28)" stroke-width="0.8"/>
+      <text x="110" y="205" font-size="8" fill="#FFFFFF" text-anchor="middle">서로를 배려하는 따뜻한 한 줄</text>
+      <rect x="178" y="190" width="76" height="22" rx="11" fill="rgba(252,232,180,0.16)" stroke="rgba(252,232,180,0.55)" stroke-width="0.8"/>
+      <text x="216" y="205" font-size="8" fill="#FCE8B4" text-anchor="middle">부담 없이 한 줄</text>
+
+      <text x="150" y="248" font-size="11" fill="#FFFFFF" text-anchor="middle">부담 없이 종이별을 써 주세요</text>
+      <text x="150" y="268" font-size="9.2" fill="rgba(226,232,255,0.92)" text-anchor="middle">모두가 함께 보는 밤하늘인 만큼</text>
+      <text x="150" y="285" font-size="9.2" fill="rgba(226,232,255,0.92)" text-anchor="middle">서로를 배려하는 따뜻한 한 줄을 남겨 주세요</text>
+      <line x1="54" y1="304" x2="246" y2="304" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
+      <text x="150" y="324" font-size="8.8" fill="#93C5FD" text-anchor="middle">내가 접은 종이별은 언제든 내가 지울 수 있어요</text>
+    </svg>
+  </section>
+</template>
+
 <div class="modal-backdrop notice-backdrop" id="noticeModalBackdrop">
   <div class="guide-modal notice-modal" id="noticeModal" role="dialog" aria-modal="true" aria-labelledby="noticeTitle">
     <div class="guide-head">
@@ -3347,109 +3883,20 @@ html, body {
         <button class="guide-cancel-btn" id="noticeCancelBtn" type="button">취소</button>
       </div>
     </div>
-    <div class="guide-viewport" id="noticeViewport">
-      <div class="guide-track" id="noticeTrack">
-        <section class="guide-card" aria-label="1번 공지: 다른 밤하늘 목록 전환과 비밀번호 확인">
-          <svg class="guide-svg" viewBox="0 0 300 350" role="img" aria-label="새 업데이트 안내: 메뉴의 다른 밤하늘에서 기억해 둔 밤하늘로 옮겨가고, 비밀번호가 있는 밤하늘은 비밀번호를 확인한 뒤 들어갑니다">
-            <defs>
-              <linearGradient id="noticeSky1" x1="0" y1="0" x2="0.6" y2="1">
-                <stop offset="0%" stop-color="#22326F"/>
-                <stop offset="100%" stop-color="#0B1234"/>
-              </linearGradient>
-              <linearGradient id="noticeRow1" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#93C5FD" stop-opacity="0.26"/>
-                <stop offset="100%" stop-color="#4B659B" stop-opacity="0.22"/>
-              </linearGradient>
-            </defs>
-            <text x="150" y="22" font-size="16" fill="#FFFFFF" text-anchor="middle">새 업데이트</text>
-            <text x="150" y="39" font-size="9.3" fill="rgba(226,232,255,0.85)" text-anchor="middle">다른 밤하늘로 옮겨가 보세요</text>
-
-            <rect x="22" y="50" width="256" height="176" rx="18" fill="url(#noticeSky1)" stroke="rgba(255,255,255,0.55)" stroke-width="1.5"/>
-            <text x="36" y="69" font-size="9.6" fill="#FFFFFF">≡ 메뉴 › 다른 밤하늘</text>
-            <line x1="36" y1="75" x2="264" y2="75" stroke="rgba(255,255,255,0.18)" stroke-width="1"/>
-
-            <rect x="34" y="81" width="232" height="34" rx="11" fill="url(#noticeRow1)" stroke="#93C5FD" stroke-width="1" stroke-opacity="0.7"/>
-            <text x="46" y="96" font-size="9.4" font-weight="700" fill="#FFFFFF">우리의 별밭</text>
-            <text x="46" y="108" font-size="7.2" fill="rgba(226,232,255,0.78)">밤하늘 코드 · 별밭-1234</text>
-            <rect x="216" y="89" width="38" height="17" rx="8.5" fill="rgba(147,197,253,0.3)" stroke="rgba(147,197,253,0.7)" stroke-width="0.8"/>
-            <text x="235" y="100.5" font-size="7.4" fill="#DBEAFE" text-anchor="middle">현재</text>
-
-            <rect x="34" y="119" width="232" height="34" rx="11" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
-            <text x="46" y="134" font-size="9.4" font-weight="700" fill="#FFFFFF">친구들과 밤하늘</text>
-            <text x="46" y="146" font-size="7.2" fill="rgba(226,232,255,0.72)">밤하늘 코드 · 달빛-5678</text>
-            <rect x="238" y="127" width="21" height="18" rx="6" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.3)" stroke-width="0.8"/>
-            <line x1="245" y1="133.5" x2="252" y2="140" stroke="rgba(255,255,255,0.8)" stroke-width="1.1" stroke-linecap="round"/>
-            <line x1="252" y1="133.5" x2="245" y2="140" stroke="rgba(255,255,255,0.8)" stroke-width="1.1" stroke-linecap="round"/>
-
-            <rect x="34" y="157" width="232" height="28" rx="9" fill="rgba(255,255,255,0.11)" stroke="rgba(255,255,255,0.35)" stroke-width="1"/>
-            <text x="46" y="175" font-size="10" fill="#FFFFFF" letter-spacing="1.6">••••</text>
-            <rect x="182" y="161" width="32" height="20" rx="6" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.45)" stroke-width="0.8"/>
-            <text x="198" y="174.5" font-size="7.2" fill="#FFFFFF" text-anchor="middle">보기</text>
-            <rect x="218" y="161" width="42" height="20" rx="6" fill="#4B659B"/>
-            <text x="239" y="174.5" font-size="7.2" fill="#FFFFFF" text-anchor="middle">들어가기</text>
-
-            <rect x="34" y="191" width="232" height="24" rx="12" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.35)" stroke-width="0.9"/>
-            <text x="150" y="206.5" font-size="7.6" fill="#FFFFFF" text-anchor="middle">다른 코드로 들어가기 / 새로 만들기</text>
-
-            <text x="150" y="248" font-size="9" fill="rgba(226,232,255,0.92)" text-anchor="middle">≡ 메뉴의 '다른 밤하늘'을 누르면</text>
-            <text x="150" y="264" font-size="9" fill="rgba(226,232,255,0.92)" text-anchor="middle">들어갔던 밤하늘 목록이 열려요</text>
-            <text x="150" y="288" font-size="9" fill="#FCE8B4" text-anchor="middle">다른 밤하늘을 누르면 바로 옮겨가요</text>
-            <text x="150" y="305" font-size="9" fill="#FCE8B4" text-anchor="middle">비밀번호가 있는 밤하늘은 확인한 뒤 들어가요</text>
-            <text x="150" y="328" font-size="8.6" fill="#93C5FD" text-anchor="middle">✕ 버튼으로 목록에서 지우고, 새 밤하늘도 만들어요</text>
-          </svg>
-        </section>
-        <section class="guide-card" aria-label="2번 공지: 방장 전용 이 밤하늘 완전 삭제">
-          <svg class="guide-svg" viewBox="0 0 300 350" role="img" aria-label="새 업데이트 안내: 방장은 방 관리에서 이 밤하늘을 완전히 삭제할 수 있고, 삭제하면 종이별과 댓글, 사진이 모두 사라지며 되돌릴 수 없습니다">
-            <defs>
-              <linearGradient id="noticeSky2" x1="0" y1="0" x2="0.6" y2="1">
-                <stop offset="0%" stop-color="#22326F"/>
-                <stop offset="100%" stop-color="#0B1234"/>
-              </linearGradient>
-            </defs>
-            <text x="150" y="22" font-size="16" fill="#FFFFFF" text-anchor="middle">새 업데이트</text>
-            <text x="150" y="39" font-size="9.3" fill="rgba(226,232,255,0.85)" text-anchor="middle">이 밤하늘 완전 삭제 · 방장 전용</text>
-
-            <rect x="22" y="50" width="256" height="132" rx="18" fill="url(#noticeSky2)" stroke="rgba(255,255,255,0.55)" stroke-width="1.5"/>
-            <text x="36" y="69" font-size="9.6" fill="#FFFFFF">≡ 메뉴 › 방 관리</text>
-            <rect x="214" y="57" width="52" height="17" rx="8.5" fill="rgba(253,224,71,0.18)" stroke="rgba(253,224,71,0.65)" stroke-width="0.8"/>
-            <text x="240" y="68.5" font-size="7.2" fill="#FEF08A" text-anchor="middle">방장 전용</text>
-            <line x1="36" y1="76" x2="264" y2="76" stroke="rgba(255,255,255,0.18)" stroke-width="1"/>
-            <text x="36" y="91" font-size="7.8" fill="rgba(226,232,255,0.78)">방 비밀번호 변경</text>
-            <rect x="34" y="97" width="232" height="20" rx="7" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.3)" stroke-width="0.8"/>
-            <text x="44" y="110.5" font-size="7.2" fill="rgba(226,232,255,0.62)">새 비밀번호 (비워 두면 해제돼요)</text>
-            <rect x="34" y="123" width="232" height="18" rx="7" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.16)" stroke-width="0.8"/>
-            <text x="44" y="135.5" font-size="7.2" fill="rgba(226,232,255,0.62)">지울 권한 부여</text>
-            <line x1="36" y1="147" x2="264" y2="147" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
-            <text x="36" y="159" font-size="7.6" fill="#FCA5A5">이 밤하늘 삭제</text>
-            <rect x="34" y="163" width="232" height="14" rx="6" fill="rgba(185,28,28,0.26)" stroke="#F87171" stroke-width="0.8"/>
-            <text x="150" y="173.3" font-size="7.4" fill="#FECACA" text-anchor="middle">이 밤하늘 완전 삭제</text>
-
-            <rect x="22" y="194" width="256" height="100" rx="18" fill="url(#noticeSky2)" stroke="rgba(248,113,113,0.6)" stroke-width="1.4"/>
-            <text x="150" y="217" font-size="9.2" fill="#FFFFFF" text-anchor="middle">이 밤하늘을 완전히 삭제할까요?</text>
-            <text x="150" y="235" font-size="7.4" fill="rgba(226,232,255,0.82)" text-anchor="middle">모든 종이별·댓글·사진이 영구적으로 지워지고</text>
-            <text x="150" y="248" font-size="7.4" fill="#FECACA" text-anchor="middle">다시는 복구할 수 없어요</text>
-            <rect x="40" y="260" width="108" height="24" rx="9" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.45)" stroke-width="0.9"/>
-            <text x="94" y="275.5" font-size="8" fill="#FFFFFF" text-anchor="middle">취소</text>
-            <rect x="156" y="260" width="104" height="24" rx="9" fill="#B91C1C"/>
-            <text x="208" y="275.5" font-size="8" fill="#FFFFFF" text-anchor="middle">완전 삭제</text>
-
-            <text x="150" y="312" font-size="8.8" fill="rgba(226,232,255,0.92)" text-anchor="middle">방장만 방 관리에서 안 쓰는 밤하늘을 완전히 삭제해요</text>
-            <text x="150" y="328" font-size="8.8" fill="rgba(226,232,255,0.92)" text-anchor="middle">삭제하면 종이별·댓글·사진이 모두 사라지고 되돌릴 수 없어요</text>
-            <text x="150" y="344" font-size="8.8" fill="#FCE8B4" text-anchor="middle">모두의 밤하늘은 삭제할 수 없어요</text>
-          </svg>
-        </section>
-      </div>
+    <div class="notice-empty" id="noticeEmpty">
+      <div class="notice-empty-title">아직 등록된 공지가 없어요.</div>
+      <div class="notice-empty-sub">새 공지가 올라오면 이곳에서 확인할 수 있어요.</div>
     </div>
-    <div class="guide-progress">
-      <div class="guide-dots" id="noticeDots" aria-label="공지 카드">
-        <button class="guide-dot active" type="button" aria-label="1번 공지" aria-current="true"></button>
-        <button class="guide-dot" type="button" aria-label="2번 공지"></button>
-      </div>
-      <span class="guide-page" id="noticePageIndicator" aria-live="polite">1 / 2</span>
+    <div class="guide-viewport hidden" id="noticeViewport" aria-hidden="true">
+      <div class="guide-track" id="noticeTrack"></div>
     </div>
-    <div class="guide-nav">
+    <div class="guide-progress hidden" id="noticeProgress">
+      <div class="guide-dots" id="noticeDots" aria-label="공지 카드"></div>
+      <span class="guide-page" id="noticePageIndicator" aria-live="polite">0 / 0</span>
+    </div>
+    <div class="guide-nav hidden" id="noticeNav">
       <button class="guide-nav-btn" id="noticePrevBtn" type="button" disabled>이전</button>
-      <button class="guide-nav-btn primary" id="noticeNextBtn" type="button">다음</button>
+      <button class="guide-nav-btn primary" id="noticeNextBtn" type="button" disabled>다음</button>
     </div>
   </div>
 </div>
@@ -3983,6 +4430,110 @@ html, body {
             <text x="150" y="336" font-size="8.6" fill="#FCE8B4" text-anchor="middle">삭제한 밤하늘은 다시 복구할 수 없어요</text>
           </svg>
         </section>
+        <section class="guide-card" aria-label="10번 카드: 계정 이어하기">
+          <svg class="guide-svg" viewBox="0 0 300 350" role="img" aria-label="계정 이어하기 안내: 원래 브라우저의 프로필 수정에서 계정 이어하기 코드를 발급받아 새 브라우저 첫 화면의 이어하기에서 입력하면 닉네임과 프로필 사진, 방장 권한, 내 별과 밤하늘 목록이 그대로 복원됩니다">
+            <defs>
+              <linearGradient id="guideTransfer10" x1="0" y1="0" x2="0.6" y2="1">
+                <stop offset="0%" stop-color="#22326F"/>
+                <stop offset="100%" stop-color="#0B1234"/>
+              </linearGradient>
+              <linearGradient id="guideTransferRow10" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#93C5FD" stop-opacity="0.24"/>
+                <stop offset="100%" stop-color="#4B659B" stop-opacity="0.2"/>
+              </linearGradient>
+            </defs>
+            <text x="150" y="22" font-size="15" fill="#FFFFFF" text-anchor="middle">계정 이어하기</text>
+            <text x="150" y="38" font-size="8.8" fill="rgba(226,232,255,0.85)" text-anchor="middle">다른 브라우저에서도 내 밤하늘을 그대로 이어가요</text>
+
+            <rect x="24" y="50" width="252" height="82" rx="18" fill="url(#guideTransfer10)" stroke="rgba(255,255,255,0.55)" stroke-width="1.5"/>
+            <text x="38" y="69" font-size="9.4" fill="#FFFFFF">1 · 원래 브라우저</text>
+            <text x="262" y="69" font-size="7.4" fill="rgba(226,232,255,0.72)" text-anchor="end">≡ 메뉴 › 내 프로필</text>
+            <rect x="38" y="78" width="224" height="42" rx="10" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.22)" stroke-width="0.9"/>
+            <text x="48" y="92" font-size="7.8" fill="#FFFFFF">계정 이어하기 코드</text>
+            <rect x="48" y="98" width="116" height="17" rx="6" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.3)" stroke-width="0.8"/>
+            <text x="56" y="110" font-size="8.4" fill="#FCE8B4" letter-spacing="1">STAR-7K2M9Q</text>
+            <rect x="170" y="99" width="36" height="16" rx="5" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.38)" stroke-width="0.8"/>
+            <text x="188" y="110" font-size="6.4" fill="#FFFFFF" text-anchor="middle">복사</text>
+            <rect x="211" y="99" width="44" height="16" rx="5" fill="#4B659B"/>
+            <text x="233" y="110" font-size="6.4" fill="#FFFFFF" text-anchor="middle">코드 발급</text>
+
+            <path d="M150 136 L150 146 M146 142 L150 146 L154 142" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+
+            <rect x="24" y="154" width="252" height="92" rx="18" fill="url(#guideTransfer10)" stroke="rgba(255,255,255,0.55)" stroke-width="1.5"/>
+            <text x="38" y="173" font-size="9.4" fill="#FFFFFF">2 · 새 브라우저 첫 화면</text>
+            <rect x="48" y="181" width="204" height="18" rx="6" fill="rgba(255,255,255,0.09)" stroke="rgba(255,255,255,0.24)" stroke-width="0.8"/>
+            <text x="58" y="193" font-size="7" fill="rgba(226,232,255,0.66)">내 닉네임</text>
+            <rect x="48" y="203" width="204" height="18" rx="6" fill="rgba(255,255,255,0.09)" stroke="rgba(255,255,255,0.24)" stroke-width="0.8"/>
+            <text x="58" y="215" font-size="7" fill="rgba(226,232,255,0.66)">밤하늘 코드 · 비밀번호</text>
+            <rect x="106" y="226" width="60" height="15" rx="7.5" fill="url(#guideTransferRow10)" stroke="rgba(203,213,225,0.55)" stroke-width="0.8"/>
+            <text x="136" y="236" font-size="7" fill="rgba(226,232,240,0.84)" text-anchor="middle">이어하기</text>
+            <circle cx="176" cy="233.5" r="7.5" fill="rgba(148,163,184,0.14)" stroke="rgba(203,213,225,0.5)" stroke-width="0.8"/>
+            <text x="176" y="236.5" font-size="7.2" fill="rgba(226,232,240,0.84)" text-anchor="middle">?</text>
+
+            <path d="M150 250 L150 260 M146 256 L150 260 L154 256" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+
+            <rect x="24" y="266" width="252" height="60" rx="18" fill="url(#guideTransfer10)" stroke="rgba(255,255,255,0.55)" stroke-width="1.5"/>
+            <text x="38" y="285" font-size="9.4" fill="#FFFFFF">3 · 그대로 복원</text>
+            <circle cx="55" cy="304" r="11" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.55)" stroke-width="1"/>
+            <text x="55" y="307.5" font-size="8" fill="#FFFFFF" text-anchor="middle">영</text>
+            <text x="74" y="301" font-size="8.8" fill="#FFFFFF">닉네임 · 프로필 사진</text>
+            <text x="74" y="313" font-size="8" fill="rgba(226,232,255,0.86)">방장 권한 · 내 별 · 밤하늘 목록</text>
+
+            <text x="150" y="344" font-size="8.6" fill="#FCE8B4" text-anchor="middle">코드는 혼자만 간직하고, 다시 발급하면 이전 코드는 무효가 돼요</text>
+          </svg>
+        </section>
+        <section class="guide-card" aria-label="11번 카드: 방장 전용 인원 내보내기와 차단">
+          <svg class="guide-svg" viewBox="0 0 300 350" role="img" aria-label="방장 전용 인원 관리 안내: 방 관리에서 친구를 내보내거나 차단할 수 있습니다. 내보내기와 차단은 친구의 종이별을 그대로 두고, 차단된 친구는 들어오거나 글을 남길 수 없습니다. 차단된 목록에서 차단 해제가 가능하고 밤하늘에 있는 친구 창은 보기만 합니다">
+            <defs>
+              <linearGradient id="guideManage11" x1="0" y1="0" x2="0.6" y2="1">
+                <stop offset="0%" stop-color="#22326F"/>
+                <stop offset="100%" stop-color="#0B1234"/>
+              </linearGradient>
+            </defs>
+            <text x="150" y="22" font-size="14" fill="#FFFFFF" text-anchor="middle">방장 전용 · 인원 관리</text>
+            <text x="150" y="38" font-size="8.8" fill="rgba(226,232,255,0.85)" text-anchor="middle">≡ 메뉴 › 방 관리에서 할 수 있어요</text>
+
+            <rect x="24" y="50" width="252" height="164" rx="18" fill="url(#guideManage11)" stroke="rgba(255,255,255,0.55)" stroke-width="1.5"/>
+            <text x="38" y="70" font-size="10.5" fill="#FFFFFF">방 관리</text>
+            <rect x="206" y="58" width="54" height="17" rx="8.5" fill="rgba(253,224,71,0.18)" stroke="rgba(253,224,71,0.65)" stroke-width="0.8"/>
+            <text x="233" y="69.5" font-size="7.2" fill="#FEF08A" text-anchor="middle">방장 전용</text>
+            <line x1="38" y1="77" x2="262" y2="77" stroke="rgba(255,255,255,0.18)" stroke-width="1"/>
+            <text x="38" y="92" font-size="7.8" fill="rgba(226,232,255,0.78)">친구 권한 · 인원 관리</text>
+
+            <rect x="38" y="99" width="224" height="45" rx="10" fill="rgba(255,255,255,0.09)" stroke="rgba(255,255,255,0.2)" stroke-width="0.8"/>
+            <circle cx="52" cy="113" r="7" fill="rgba(255,255,255,0.2)"/>
+            <text x="52" y="116" font-size="6.6" fill="#FFFFFF" text-anchor="middle">민</text>
+            <text x="64" y="113" font-size="8.2" fill="#FFFFFF">민수</text>
+            <text x="64" y="123" font-size="6.4" fill="rgba(226,232,255,0.7)">종이별 2 · 댓글 1</text>
+            <rect x="163" y="104" width="39" height="14" rx="7" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.35)" stroke-width="0.7"/>
+            <text x="182.5" y="113.5" font-size="6.2" fill="rgba(255,255,255,0.82)" text-anchor="middle">권한 없음</text>
+            <rect x="206" y="104" width="24" height="14" rx="7" fill="rgba(253,224,71,0.12)" stroke="rgba(253,224,71,0.48)" stroke-width="0.7"/>
+            <text x="218" y="113.5" font-size="6" fill="#FDE68A" text-anchor="middle">내보내기</text>
+            <rect x="233" y="104" width="22" height="14" rx="7" fill="rgba(185,28,28,0.28)" stroke="rgba(248,113,113,0.55)" stroke-width="0.7"/>
+            <text x="244" y="113.5" font-size="6" fill="#FECACA" text-anchor="middle">차단</text>
+            <rect x="163" y="122" width="39" height="14" rx="7" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.35)" stroke-width="0.7"/>
+            <text x="182.5" y="131.5" font-size="6.2" fill="rgba(255,255,255,0.82)" text-anchor="middle">권한 있음</text>
+            <rect x="206" y="122" width="24" height="14" rx="7" fill="rgba(253,224,71,0.12)" stroke="rgba(253,224,71,0.48)" stroke-width="0.7"/>
+            <text x="218" y="131.5" font-size="6" fill="#FDE68A" text-anchor="middle">내보내기</text>
+            <rect x="233" y="122" width="22" height="14" rx="7" fill="rgba(185,28,28,0.28)" stroke="rgba(248,113,113,0.55)" stroke-width="0.7"/>
+            <text x="244" y="131.5" font-size="6" fill="#FECACA" text-anchor="middle">차단</text>
+
+            <text x="38" y="160" font-size="7.8" fill="#FCA5A5">차단된 목록</text>
+            <rect x="38" y="167" width="224" height="32" rx="10" fill="rgba(185,28,28,0.16)" stroke="rgba(248,113,113,0.3)" stroke-width="0.8"/>
+            <circle cx="52" cy="183" r="7" fill="rgba(255,255,255,0.16)"/>
+            <text x="52" y="186" font-size="6.6" fill="#FFFFFF" text-anchor="middle">친</text>
+            <text x="64" y="180" font-size="8" fill="#FFFFFF">다른 친구</text>
+            <text x="64" y="190" font-size="6.2" fill="rgba(226,232,255,0.66)">차단됨</text>
+            <rect x="200" y="175" width="55" height="17" rx="8.5" fill="rgba(75,101,155,0.38)" stroke="rgba(147,197,253,0.55)" stroke-width="0.7"/>
+            <text x="227.5" y="186.5" font-size="6.4" fill="#DBEAFE" text-anchor="middle">차단 해제</text>
+
+            <text x="150" y="238" font-size="8.8" fill="#FCE8B4" text-anchor="middle">내보내기 · 차단 모두 종이별은 그대로 남아요</text>
+            <text x="150" y="258" font-size="8.8" fill="rgba(226,232,255,0.92)" text-anchor="middle">내보내기: 입장 기록과 권한만 정리 · 다시 들어올 수 있어요</text>
+            <text x="150" y="276" font-size="8.8" fill="rgba(226,232,255,0.92)" text-anchor="middle">차단: 입장과 종이별·댓글 작성을 막아요</text>
+            <text x="150" y="300" font-size="8.8" fill="#93C5FD" text-anchor="middle">차단된 목록에서 차단 해제를 누를 수 있어요</text>
+            <text x="150" y="326" font-size="8.6" fill="rgba(226,232,255,0.78)" text-anchor="middle">'밤하늘에 있는 친구' 창은 보기만 하는 곳이에요</text>
+          </svg>
+        </section>
       </div>
     </div>
     <div class="guide-progress">
@@ -3996,8 +4547,10 @@ html, body {
         <button class="guide-dot" type="button" aria-label="7번 카드"></button>
         <button class="guide-dot" type="button" aria-label="8번 카드"></button>
         <button class="guide-dot" type="button" aria-label="9번 카드"></button>
+        <button class="guide-dot" type="button" aria-label="10번 카드"></button>
+        <button class="guide-dot" type="button" aria-label="11번 카드"></button>
       </div>
-      <span class="guide-page" id="guidePageIndicator" aria-live="polite">1 / 9</span>
+      <span class="guide-page" id="guidePageIndicator" aria-live="polite">1 / 11</span>
     </div>
     <div class="guide-nav">
       <button class="guide-nav-btn" id="guidePrevBtn" type="button" disabled>이전</button>
@@ -4065,11 +4618,16 @@ html, body {
     return id;
   }
   const DEFAULT_TITLE = '우리의 종이별 일기';
+  const MAIN_ROOM_TITLE = '모두의 밤하늘';
   const LEGACY_DEFAULT_TITLE = '5tar with M3 (우리의 종이별 일기)';
   function normalizeTitle(raw) {
     const t = typeof raw === 'string' ? raw.trim() : '';
     if (!t || t === LEGACY_DEFAULT_TITLE) return DEFAULT_TITLE;
     return t;
+  }
+  function displayRoomTitle(room, rawTitle) {
+    if (room === 'main') return MAIN_ROOM_TITLE;
+    return normalizeTitle(rawTitle);
   }
 
   const CUSTOM_COLORS_KEY = '5tarwithMe_custom_colors_v1';
@@ -4226,9 +4784,10 @@ html, body {
 
   function roomHistoryTitle(entry) {
     if (!entry) return '';
+    if (entry.code === 'main') return MAIN_ROOM_TITLE;
     const t = (entry.title || '').trim();
     if (t) return t;
-    return entry.code === 'main' ? '모두의 밤하늘' : entry.code;
+    return entry.code;
   }
 
   function recordRoomVisit(code, title) {
@@ -4286,9 +4845,14 @@ html, body {
   let remoteDeleted = [];
   let titleRowId = null;
   let lastRenderSig = '';
-  let roomMeta = { id: null, ownerId: '', managers: [], pw: '', hasPw: false, members: {} };
+  let roomMeta = { id: null, ownerId: '', managers: [], pw: '', hasPw: false, members: {}, blocked: {}, removed: {} };
   let ownerClaimBusy = false;
   let lastOwnerClaimAt = 0;
+  let profileEditMode = false;
+  let issuedTransferCode = '';
+  let transferIssueBusy = false;
+  let transferRedeemBusy = false;
+  let blockedPollRoom = '';
 
   const onboardScreen = document.getElementById('onboardScreen');
   const mainScreen = document.getElementById('mainScreen');
@@ -4387,6 +4951,8 @@ html, body {
   const attachPreview = document.getElementById('attachPreview');
   const attachRemoveBtn = document.getElementById('attachRemoveBtn');
   const writeMode = document.getElementById('writeMode');
+  const reactionToggleRow = document.getElementById('reactionToggleRow');
+  const reactionToggleInput = document.getElementById('reactionToggleInput');
   const foldStage = document.getElementById('foldStage');
   const foldGuide = document.getElementById('foldGuide');
   const foldVisual = document.getElementById('foldVisual');
@@ -5142,6 +5708,16 @@ html, body {
     }
   }
 
+  function sbErrCode(res) {
+    if (!res) return '';
+    const d = res.data || {};
+    return String(d.message || d.error || d.msg || '');
+  }
+
+  function isBlockedRes(res) {
+    return sbErrCode(res) === 'blocked';
+  }
+
   function getRoomPw(room) {
     try { return localStorage.getItem('sky_room_pw_' + (room || currentRoom)) || ''; } catch (e) { return ''; }
   }
@@ -5198,8 +5774,34 @@ html, body {
     img.src = objUrl;
   });
 
+  function updateOnboardModeUI() {
+    const titleEl = document.getElementById('onboardTitle');
+    const subEl = document.getElementById('onboardSub');
+    const issueSection = document.getElementById('transferIssueSection');
+    const enterBtn = document.getElementById('enterSkyBtn');
+    if (titleEl) titleEl.textContent = profileEditMode ? '프로필 수정' : '우리의 종이별 일기';
+    if (subEl) subEl.textContent = profileEditMode ? '닉네임과 프로필 사진을 바꾸거나 계정 이어하기 코드를 발급할 수 있어요' : '프로필 사진이랑 닉네임을 설정해줘';
+    if (issueSection) issueSection.classList.toggle('hidden', !profileEditMode);
+    if (enterBtn && !enterBtn.disabled) enterBtn.textContent = profileEditMode ? '저장하고 밤하늘로 돌아가기' : ENTER_BTN_TEXT;
+    if (profileEditMode) renderTransferIssueSection();
+  }
+
+  function renderTransferIssueSection() {
+    const valEl = document.getElementById('transferCodeValue');
+    const copyBtn = document.getElementById('transferCopyBtn');
+    const msgEl = document.getElementById('transferIssueMsg');
+    if (valEl) valEl.value = issuedTransferCode || '';
+    if (copyBtn) copyBtn.disabled = !issuedTransferCode;
+    if (msgEl) {
+      msgEl.textContent = '';
+      msgEl.className = 'transfer-issue-msg';
+    }
+  }
+
   function showOnboard(prefill, opts) {
     const blankRoom = !!(opts && opts.blankRoom);
+    const keepStatus = !!(opts && opts.keepStatus);
+    profileEditMode = !!(opts && opts.profileEdit);
     if (prefill) {
       selectedPhoto = prefill.photo || '';
       if (selectedPhoto) {
@@ -5215,10 +5817,25 @@ html, body {
     try {
       roomPwInput.value = (!blankRoom && currentRoom && currentRoom !== 'main') ? (localStorage.getItem('sky_room_pw_' + currentRoom) || '') : '';
     } catch (e) { roomPwInput.value = ''; }
-    checkRoomUsage(roomInput.value);
+    if (!keepStatus) checkRoomUsage(roomInput.value);
+    updateOnboardModeUI();
     onboardScreen.classList.remove('hidden');
     mainScreen.classList.add('hidden');
   }
+
+  function keepOnboardInputVisible(el) {
+    setTimeout(() => {
+      if (!el || onboardScreen.classList.contains('hidden')) return;
+      const vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight || 0;
+      const r = el.getBoundingClientRect();
+      if (r.top < 8 || (vh && r.bottom > vh - 16)) {
+        try { el.scrollIntoView({ block: 'center', inline: 'nearest' }); } catch (e) {}
+      }
+    }, 220);
+  }
+  [nickInput, roomInput, roomPwInput].forEach(el => {
+    if (el) el.addEventListener('focus', () => keepOnboardInputVisible(el));
+  });
 
   function createOwnerBadge() {
     const span = document.createElement('span');
@@ -5336,6 +5953,8 @@ html, body {
   function showMain(profile) {
     onboardScreen.classList.add('hidden');
     mainScreen.classList.remove('hidden');
+    if (currentRoom === 'main') skyTitleText.textContent = MAIN_ROOM_TITLE;
+    updateTitleEditAvailability();
     renderMenuProfile(profile);
     maybeOpenGuideOnFirstEntry();
   }
@@ -5398,18 +6017,21 @@ html, body {
       remoteDeleted = [];
       titleRowId = null;
       lastRenderSig = '';
-      roomMeta = { id: null, ownerId: '', managers: [], pw: '', hasPw: false, members: {} };
+      roomMeta = { id: null, ownerId: '', managers: [], pw: '', hasPw: false, members: {}, blocked: {}, removed: {} };
       lastMembersSig = '';
       lastOwnerClaimAt = 0;
+      blockedPollRoom = '';
       updateRoomMetaUI();
       updateDeletedBadge();
-      skyTitleText.textContent = DEFAULT_TITLE;
+      skyTitleText.textContent = displayRoomTitle(nextRoom, '');
+      updateTitleEditAvailability();
       renderSky();
     }
     syncFromCloud();
   }
 
   const ENTER_BTN_TEXT = '우리의 밤하늘 생성하기';
+  function enterBtnLabel() { return profileEditMode ? '저장하고 밤하늘로 돌아가기' : ENTER_BTN_TEXT; }
   const enterSkyBtn = document.getElementById('enterSkyBtn');
   enterSkyBtn.addEventListener('click', async () => {
     const nick = nickInput.value.trim();
@@ -5423,22 +6045,27 @@ html, body {
       try {
         const info = await fetchRoomInfo(nextRoom);
         if (info.exists) {
-          if (info.hasPw) {
-            const chk = await sbRpc('get_room_data', {
-              p_room: nextRoom,
-              p_pw: enteredPw,
-              p_client_id: getClientId(),
-              p_nickname: nick,
-              p_photo: selectedPhoto || ''
-            });
-            if (!chk.ok || !chk.data || chk.data.ok === false) {
-              roomStatusMsg.textContent = '비밀번호가 맞지 않습니다.';
-              roomStatusMsg.className = 'room-status-msg in-use';
-              roomPwInput.focus();
-              enterSkyBtn.disabled = false;
-              enterSkyBtn.textContent = ENTER_BTN_TEXT;
-              return;
-            }
+          const chk = await sbRpc('get_room_data', {
+            p_room: nextRoom,
+            p_pw: enteredPw,
+            p_client_id: getClientId(),
+            p_nickname: nick,
+            p_photo: selectedPhoto || ''
+          });
+          if (isBlockedRes(chk)) {
+            roomStatusMsg.textContent = '이 밤하늘에서 차단되어 입장할 수 없어요.';
+            roomStatusMsg.className = 'room-status-msg in-use';
+            enterSkyBtn.disabled = false;
+            enterSkyBtn.textContent = enterBtnLabel();
+            return;
+          }
+          if (!chk.ok || !chk.data || chk.data.ok === false) {
+            roomStatusMsg.textContent = '비밀번호가 맞지 않습니다.';
+            roomStatusMsg.className = 'room-status-msg in-use';
+            if (info.hasPw) roomPwInput.focus();
+            enterSkyBtn.disabled = false;
+            enterSkyBtn.textContent = enterBtnLabel();
+            return;
           }
         } else if (enteredPw) {
           await sbRpc('upsert_room_meta', {
@@ -5452,7 +6079,7 @@ html, body {
       } catch (e) {
       } finally {
         enterSkyBtn.disabled = false;
-        enterSkyBtn.textContent = ENTER_BTN_TEXT;
+        enterSkyBtn.textContent = enterBtnLabel();
       }
     } else {
       setRoomPwCache('main', enteredPw);
@@ -5460,13 +6087,263 @@ html, body {
 
     const prof = { nick: nick, photo: selectedPhoto };
     saveProfile(prof);
+    blockedPollRoom = '';
     applyRoomSwitch(nextRoom);
     showMain(prof);
   });
 
   menuProfileBtn.addEventListener('click', () => {
     closeTopMenu();
-    showOnboard(loadProfile());
+    showOnboard(loadProfile(), { profileEdit: true });
+  });
+
+  /* 계정 이어하기 (코드 발급 · 코드 입력 · 도움말) */
+  const transferOpenBtn = document.getElementById('transferOpenBtn');
+  const transferHelpBtn = document.getElementById('transferHelpBtn');
+  const transferRedeemBackdrop = document.getElementById('transferRedeemBackdrop');
+  const transferRedeemInput = document.getElementById('transferRedeemInput');
+  const transferRedeemMsg = document.getElementById('transferRedeemMsg');
+  const transferRedeemSubmitBtn = document.getElementById('transferRedeemSubmitBtn');
+  const transferHelpBackdrop = document.getElementById('transferHelpBackdrop');
+  const transferIssueBtn = document.getElementById('transferIssueBtn');
+  const transferCopyBtn = document.getElementById('transferCopyBtn');
+  const transferCodeValue = document.getElementById('transferCodeValue');
+  const transferIssueMsg = document.getElementById('transferIssueMsg');
+
+  function normalizeTransferCode(raw) {
+    let code = String(raw || '').trim().toUpperCase().replace(/\s+/g, '');
+    if (/^STAR[A-Z0-9]{6}$/.test(code)) code = 'STAR-' + code.slice(4);
+    else if (/^[A-Z0-9]{6}$/.test(code)) code = 'STAR-' + code;
+    return code;
+  }
+
+  function collectRoomPasswords() {
+    const out = {};
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.indexOf('sky_room_pw_') === 0) {
+          const room = k.slice('sky_room_pw_'.length);
+          if (room) out[room] = localStorage.getItem(k) || '';
+        }
+      }
+    } catch (e) {}
+    return out;
+  }
+
+  function cleanTransferRoomHistory(arr) {
+    const out = [];
+    const seen = new Set();
+    if (!Array.isArray(arr)) return out;
+    arr.forEach(item => {
+      if (!item || typeof item !== 'object') return;
+      const code = typeof item.code === 'string' ? item.code.trim() : '';
+      if (!code || code.length > 40 || seen.has(code)) return;
+      seen.add(code);
+      const t = Number(item.lastVisited);
+      out.push({
+        code: code,
+        title: typeof item.title === 'string' ? item.title.trim().slice(0, 40) : '',
+        lastVisited: isFinite(t) ? t : 0
+      });
+    });
+    out.sort((a, b) => (b.lastVisited || 0) - (a.lastVisited || 0));
+    return out.slice(0, ROOM_HISTORY_MAX);
+  }
+
+  function applyTransferPayload(data) {
+    const p = (data && data.payload) || {};
+    const clientId = String((data && data.clientId) || p.clientId || '').trim();
+    const nick = String(p.nick || '').trim();
+    if (!clientId || !nick) throw new Error('invalid_payload');
+    cachedClientId = clientId;
+    try { localStorage.setItem(CLIENT_ID_KEY, clientId); } catch (e) {}
+    saveProfile({ nick: nick, photo: typeof p.photo === 'string' ? p.photo : '' });
+
+    const cleanHist = cleanTransferRoomHistory(p.roomHistory);
+    saveRoomHistory(cleanHist);
+
+    try {
+      const oldKeys = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.indexOf('sky_room_pw_') === 0) oldKeys.push(k);
+      }
+      oldKeys.forEach(k => localStorage.removeItem(k));
+    } catch (e) {}
+    const passwords = (p.roomPasswords && typeof p.roomPasswords === 'object') ? p.roomPasswords : {};
+    Object.keys(passwords).forEach(room => {
+      const pw = passwords[room];
+      if (typeof room === 'string' && room && typeof pw === 'string' && pw) {
+        try { localStorage.setItem('sky_room_pw_' + room, pw); } catch (e) {}
+      }
+    });
+
+    const target = (typeof p.lastRoom === 'string' && p.lastRoom.trim())
+      ? p.lastRoom.trim()
+      : (cleanHist[0] && cleanHist[0].code ? cleanHist[0].code : 'main');
+    try { localStorage.setItem(LAST_ROOM_KEY, target); } catch (e) {}
+    try {
+      const u = new URL(window.location.href);
+      if (target === 'main') u.searchParams.delete('room');
+      else u.searchParams.set('room', target);
+      window.location.replace(u.toString());
+    } catch (e) {
+      window.location.reload();
+    }
+  }
+
+  function openTransferRedeem() {
+    transferRedeemInput.value = '';
+    transferRedeemMsg.textContent = '';
+    transferRedeemMsg.className = 'transfer-msg';
+    transferRedeemBusy = false;
+    transferRedeemSubmitBtn.disabled = false;
+    transferRedeemSubmitBtn.textContent = '이어하기';
+    transferRedeemBackdrop.classList.add('open');
+    setTimeout(() => { try { transferRedeemInput.focus(); } catch (e) {} }, 80);
+  }
+
+  function closeTransferRedeem() {
+    if (transferRedeemBusy) return;
+    transferRedeemBackdrop.classList.remove('open');
+  }
+
+  function openTransferHelp() {
+    transferHelpBackdrop.classList.add('open');
+  }
+
+  function closeTransferHelp() {
+    transferHelpBackdrop.classList.remove('open');
+  }
+
+  async function submitTransferRedeem() {
+    if (transferRedeemBusy) return;
+    const code = normalizeTransferCode(transferRedeemInput.value);
+    if (!code) {
+      transferRedeemMsg.textContent = '이어하기 코드를 입력해 주세요.';
+      transferRedeemInput.focus();
+      return;
+    }
+    transferRedeemInput.value = code;
+    transferRedeemMsg.textContent = '';
+    transferRedeemBusy = true;
+    transferRedeemSubmitBtn.disabled = true;
+    transferRedeemSubmitBtn.textContent = '이어하는 중...';
+    try {
+      const res = await sbRpc('redeem_transfer_code', { p_code: code });
+      if (res.ok && res.data && res.data.ok && res.data.payload) {
+        try {
+          applyTransferPayload(res.data);
+          return;
+        } catch (e) {
+          transferRedeemMsg.textContent = '이어하기 정보를 불러오지 못했어요.';
+        }
+      } else {
+        const err = sbErrCode(res);
+        if (err === 'invalid_code') transferRedeemMsg.textContent = '이어하기 코드가 맞지 않거나 이미 사용한 코드예요.';
+        else if (res.networkError) transferRedeemMsg.textContent = '연결하지 못했어요. 잠시 후 다시 시도해 주세요.';
+        else transferRedeemMsg.textContent = '이어하지 못했어요. 잠시 후 다시 시도해 주세요.';
+      }
+    } finally {
+      transferRedeemBusy = false;
+      transferRedeemSubmitBtn.disabled = false;
+      transferRedeemSubmitBtn.textContent = '이어하기';
+    }
+  }
+
+  async function issueTransferCode() {
+    if (transferIssueBusy) return;
+    const nick = (nickInput.value || '').trim() || getProfileNick();
+    if (!nick) {
+      transferIssueMsg.textContent = '닉네임을 먼저 입력해 주세요.';
+      transferIssueMsg.className = 'transfer-issue-msg error';
+      nickInput.focus();
+      return;
+    }
+    const hadCode = !!issuedTransferCode;
+    transferIssueBusy = true;
+    transferIssueBtn.disabled = true;
+    transferIssueBtn.textContent = '발급 중...';
+    transferIssueMsg.textContent = '';
+    transferIssueMsg.className = 'transfer-issue-msg';
+    try {
+      const payload = {
+        nick: nick,
+        photo: selectedPhoto || getProfilePhoto() || '',
+        roomHistory: cleanTransferRoomHistory(loadRoomHistory()),
+        roomPasswords: collectRoomPasswords(),
+        lastRoom: currentRoom || 'main'
+      };
+      const res = await sbRpc('create_transfer_code', { p_client_id: getClientId(), p_payload: payload });
+      if (res.ok && res.data && res.data.code) {
+        issuedTransferCode = String(res.data.code);
+        transferCodeValue.value = issuedTransferCode;
+        transferCopyBtn.disabled = false;
+        transferIssueMsg.textContent = hadCode
+          ? '새 코드를 발급했어요. 이전 코드는 이제 사용할 수 없어요.'
+          : '이어하기 코드를 발급했어요. 다른 브라우저 첫 화면의 이어하기에서 입력해 주세요.';
+        transferIssueMsg.className = 'transfer-issue-msg ok';
+        showToast(hadCode ? '새 이어하기 코드를 발급했어요.' : '계정 이어하기 코드를 발급했어요.');
+      } else {
+        transferIssueMsg.textContent = res.networkError
+          ? '연결하지 못했어요. 잠시 후 다시 시도해 주세요.'
+          : '코드를 발급하지 못했어요. 잠시 후 다시 시도해 주세요.';
+        transferIssueMsg.className = 'transfer-issue-msg error';
+      }
+    } catch (e) {
+      transferIssueMsg.textContent = '코드를 발급하지 못했어요. 잠시 후 다시 시도해 주세요.';
+      transferIssueMsg.className = 'transfer-issue-msg error';
+    } finally {
+      transferIssueBusy = false;
+      transferIssueBtn.disabled = false;
+      transferIssueBtn.textContent = '코드 발급하기';
+    }
+  }
+
+  async function copyTransferCode() {
+    if (!issuedTransferCode) return;
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(issuedTransferCode);
+      copied = true;
+    } catch (e) {
+      copied = false;
+    }
+    if (!copied) {
+      try {
+        transferCodeValue.focus();
+        transferCodeValue.select();
+        copied = document.execCommand('copy');
+      } catch (e) { copied = false; }
+    }
+    if (copied) {
+      showToast('이어하기 코드를 복사했어요. 혼자만 간직해 주세요.');
+    } else {
+      window.prompt('아래 이어하기 코드를 복사해 주세요.', issuedTransferCode);
+    }
+  }
+
+  transferOpenBtn.addEventListener('click', openTransferRedeem);
+  transferHelpBtn.addEventListener('click', openTransferHelp);
+  document.getElementById('transferRedeemCloseBtn').addEventListener('click', closeTransferRedeem);
+  document.getElementById('transferRedeemCancelBtn').addEventListener('click', closeTransferRedeem);
+  transferRedeemBackdrop.addEventListener('click', e => { if (e.target === transferRedeemBackdrop) closeTransferRedeem(); });
+  transferRedeemSubmitBtn.addEventListener('click', submitTransferRedeem);
+  transferRedeemInput.addEventListener('input', () => {
+    transferRedeemInput.value = transferRedeemInput.value.toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 20);
+    if (transferRedeemMsg.textContent) transferRedeemMsg.textContent = '';
+  });
+  transferRedeemInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submitTransferRedeem(); } });
+  document.getElementById('transferHelpCloseBtn').addEventListener('click', closeTransferHelp);
+  document.getElementById('transferHelpCancelBtn').addEventListener('click', closeTransferHelp);
+  transferHelpBackdrop.addEventListener('click', e => { if (e.target === transferHelpBackdrop) closeTransferHelp(); });
+  transferIssueBtn.addEventListener('click', issueTransferCode);
+  transferCopyBtn.addEventListener('click', copyTransferCode);
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (transferHelpBackdrop.classList.contains('open')) { closeTransferHelp(); return; }
+    if (transferRedeemBackdrop.classList.contains('open')) { closeTransferRedeem(); return; }
   });
 
   shareRoomBtn.addEventListener('click', async () => {
@@ -5936,18 +6813,93 @@ html, body {
     closeTopMenu();
     creditsModalBackdrop.classList.add('open');
   });
-  /* 공지 카드 모달 */
+  /* 공지 카드 모달 (일반 공지 + 모두의 밤하늘 전용 환영 공지) */
+  const NOTICE_VERSION = ''; // 실제 일반 공지 발행 시 버전 문자열로 바꾸면 자동으로 뜬다 (예: '2026-12-20-v1')
+  const NOTICE_SEEN_KEY = 'sky_seen_notice_v1';
+  const MAIN_NOTICE_VERSION = '2026-12-20-main-v1';
+  const MAIN_NOTICE_SEEN_KEY = 'sky_seen_main_notice_v1';
   const noticeBackdrop = document.getElementById('noticeModalBackdrop');
   const noticeViewport = document.getElementById('noticeViewport');
   const noticeTrack = document.getElementById('noticeTrack');
-  const noticeDots = Array.prototype.slice.call(document.querySelectorAll('#noticeDots .guide-dot'));
+  const noticeDotsEl = document.getElementById('noticeDots');
   const noticePrevBtn = document.getElementById('noticePrevBtn');
   const noticeNextBtn = document.getElementById('noticeNextBtn');
   const noticePageIndicator = document.getElementById('noticePageIndicator');
-  const NOTICE_COUNT = noticeDots.length;
+  const noticeEmpty = document.getElementById('noticeEmpty');
+  const noticeProgress = document.getElementById('noticeProgress');
+  const noticeNav = document.getElementById('noticeNav');
+  const mainNoticeTemplate = document.getElementById('mainNoticeTemplate');
+  const GENERAL_NOTICE_CARDS = Array.prototype.slice.call(noticeTrack.querySelectorAll('.guide-card'));
+  let noticeDots = [];
+  let noticeCount = 0;
   let noticeIndex = 0;
 
+  function hasGeneralNoticeCards() { return GENERAL_NOTICE_CARDS.length > 0; }
+  function hasMainNotice() { return currentRoom === 'main' && !!mainNoticeTemplate; }
+  function hasNoticeCards() { return noticeCount > 0; }
+
+  function hasUnseenMainNotice() {
+    if (!hasMainNotice() || !MAIN_NOTICE_VERSION) return false;
+    try { return localStorage.getItem(MAIN_NOTICE_SEEN_KEY) !== MAIN_NOTICE_VERSION; } catch (e) { return false; }
+  }
+
+  function hasUnseenGeneralNotice() {
+    if (!NOTICE_VERSION || !hasGeneralNoticeCards()) return false;
+    try { return localStorage.getItem(NOTICE_SEEN_KEY) !== NOTICE_VERSION; } catch (e) { return false; }
+  }
+
+  function hasUnseenNotice() {
+    return hasUnseenMainNotice() || hasUnseenGeneralNotice();
+  }
+
+  function markNoticeSeen() {
+    try {
+      if (hasMainNotice() && MAIN_NOTICE_VERSION) localStorage.setItem(MAIN_NOTICE_SEEN_KEY, MAIN_NOTICE_VERSION);
+      if (hasGeneralNoticeCards() && NOTICE_VERSION) localStorage.setItem(NOTICE_SEEN_KEY, NOTICE_VERSION);
+    } catch (e) {}
+  }
+
+  function prepareNoticeDeck() {
+    noticeTrack.innerHTML = '';
+    if (noticeDotsEl) noticeDotsEl.innerHTML = '';
+    noticeDots = [];
+    noticeCount = 0;
+    const cards = [];
+    if (hasMainNotice()) {
+      const frag = mainNoticeTemplate.content.cloneNode(true);
+      const sec = frag.querySelector('.guide-card');
+      if (sec) cards.push(sec);
+    }
+    GENERAL_NOTICE_CARDS.forEach(node => cards.push(node.cloneNode(true)));
+    cards.forEach((card, i) => {
+      noticeTrack.appendChild(card);
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'guide-dot';
+      dot.setAttribute('aria-label', (i + 1) + '번 공지');
+      const idx = noticeDots.length;
+      dot.addEventListener('click', () => goNotice(idx));
+      if (noticeDotsEl) noticeDotsEl.appendChild(dot);
+      noticeDots.push(dot);
+    });
+    noticeCount = cards.length;
+    if (noticeIndex >= noticeCount) noticeIndex = Math.max(0, noticeCount - 1);
+    renderNotice();
+  }
+
   function renderNotice() {
+    const hasCards = hasNoticeCards();
+    if (noticeEmpty) noticeEmpty.classList.toggle('hidden', hasCards);
+    if (noticeProgress) noticeProgress.classList.toggle('hidden', !hasCards);
+    if (noticeNav) noticeNav.classList.toggle('hidden', !hasCards);
+    if (noticeViewport) {
+      noticeViewport.classList.toggle('hidden', !hasCards);
+      noticeViewport.setAttribute('aria-hidden', hasCards ? 'false' : 'true');
+    }
+    if (!hasCards) {
+      if (noticePageIndicator) noticePageIndicator.textContent = '0 / 0';
+      return;
+    }
     noticeTrack.style.transform = 'translateX(' + (-noticeIndex * 100) + '%)';
     noticeDots.forEach((dot, i) => {
       dot.classList.toggle('active', i === noticeIndex);
@@ -5955,12 +6907,13 @@ html, body {
       else dot.removeAttribute('aria-current');
     });
     noticePrevBtn.disabled = noticeIndex <= 0;
-    noticeNextBtn.disabled = noticeIndex >= NOTICE_COUNT - 1;
-    if (noticePageIndicator) noticePageIndicator.textContent = (noticeIndex + 1) + ' / ' + NOTICE_COUNT;
+    noticeNextBtn.disabled = noticeIndex >= noticeCount - 1;
+    if (noticePageIndicator) noticePageIndicator.textContent = (noticeIndex + 1) + ' / ' + noticeCount;
   }
 
   function goNotice(next) {
-    noticeIndex = Math.max(0, Math.min(NOTICE_COUNT - 1, next));
+    if (!hasNoticeCards()) return;
+    noticeIndex = Math.max(0, Math.min(noticeCount - 1, next));
     noticeTrack.classList.remove('dragging');
     renderNotice();
   }
@@ -5969,12 +6922,17 @@ html, body {
     closeTopMenu();
     noticeIndex = 0;
     noticeTrack.classList.remove('dragging');
-    renderNotice();
+    prepareNoticeDeck();
     noticeBackdrop.classList.add('open');
   }
 
   function closeNotice() {
+    const wasOpen = noticeBackdrop.classList.contains('open');
     noticeBackdrop.classList.remove('open');
+    if (wasOpen) {
+      markNoticeSeen();
+      scheduleAutoModals(280);
+    }
   }
 
   document.getElementById('noticeBtn').addEventListener('click', openNotice);
@@ -5985,10 +6943,10 @@ html, body {
   });
   noticePrevBtn.addEventListener('click', () => goNotice(noticeIndex - 1));
   noticeNextBtn.addEventListener('click', () => goNotice(noticeIndex + 1));
-  noticeDots.forEach((dot, i) => dot.addEventListener('click', () => goNotice(i)));
 
   let noticeDrag = null;
   noticeViewport.addEventListener('pointerdown', e => {
+    if (!hasNoticeCards()) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     noticeDrag = { id: e.pointerId, startX: e.clientX, startY: e.clientY, dx: 0, locked: false };
     noticeTrack.classList.add('dragging');
@@ -6009,7 +6967,7 @@ html, body {
     }
     if (!noticeDrag.locked) return;
     let shift = dx;
-    if ((noticeIndex === 0 && dx > 0) || (noticeIndex === NOTICE_COUNT - 1 && dx < 0)) shift = dx * 0.28;
+    if ((noticeIndex === 0 && dx > 0) || (noticeIndex === noticeCount - 1 && dx < 0)) shift = dx * 0.28;
     noticeDrag.dx = shift;
     const width = noticeViewport.clientWidth || 1;
     const pct = (shift / width) * 100;
@@ -6041,6 +6999,9 @@ html, body {
 
   /* 사용방법 guide modal */
   const GUIDE_SEEN_KEY = '5tarwithMe_guide_seen_v1';
+  const GUIDE_VERSION = '2026-12-20-v1'; // 사용방법 카드가 바뀌면 올린다
+  const GUIDE_VERSION_SEEN_KEY = 'sky_seen_guide_v1';
+  const GUIDE_NEW_START_INDEX = 9; // 새로 추가된 카드(10번: 계정 이어하기)부터 보여준다
   const guideBackdrop = document.getElementById('guideModalBackdrop');
   const guideViewport = document.getElementById('guideViewport');
   const guideTrack = document.getElementById('guideTrack');
@@ -6050,13 +7011,24 @@ html, body {
   const guidePageIndicator = document.getElementById('guidePageIndicator');
   const GUIDE_COUNT = guideDots.length;
   let guideIndex = 0;
+  let autoModalTimer = null;
 
   function hasSeenGuide() {
     try { return localStorage.getItem(GUIDE_SEEN_KEY) === '1'; } catch (e) { return false; }
   }
 
+  function hasUnseenVersionedGuide() {
+    if (!GUIDE_VERSION) return false;
+    try { return localStorage.getItem(GUIDE_VERSION_SEEN_KEY) !== GUIDE_VERSION; } catch (e) { return false; }
+  }
+
   function markGuideSeen() {
     try { localStorage.setItem(GUIDE_SEEN_KEY, '1'); } catch (e) {}
+  }
+
+  function markGuideVersionSeen() {
+    if (!GUIDE_VERSION) return;
+    try { localStorage.setItem(GUIDE_VERSION_SEEN_KEY, GUIDE_VERSION); } catch (e) {}
   }
 
   function renderGuide() {
@@ -6077,9 +7049,10 @@ html, body {
     renderGuide();
   }
 
-  function openGuide() {
+  function openGuide(opts) {
     closeTopMenu();
-    guideIndex = 0;
+    const startAt = opts && typeof opts.startAt === 'number' ? opts.startAt : 0;
+    guideIndex = Math.max(0, Math.min(GUIDE_COUNT - 1, startAt));
     guideTrack.classList.remove('dragging');
     renderGuide();
     guideBackdrop.classList.add('open');
@@ -6091,15 +7064,33 @@ html, body {
     guideBackdrop.classList.remove('open');
     guideBackdrop.setAttribute('aria-hidden', 'true');
     markGuideSeen();
+    markGuideVersionSeen();
+    scheduleAutoModals(280);
+  }
+
+  function maybeOpenAutoModals() {
+    if (!mainScreen || mainScreen.classList.contains('hidden')) return;
+    if (document.querySelector('.modal-backdrop.open, .sheet-backdrop.open')) return;
+    if (hasUnseenNotice()) {
+      openNotice();
+      return;
+    }
+    if (hasUnseenVersionedGuide()) {
+      openGuide({ startAt: hasSeenGuide() ? GUIDE_NEW_START_INDEX : 0 });
+      return;
+    }
+    if (!hasSeenGuide()) {
+      openGuide({ startAt: 0 });
+    }
+  }
+
+  function scheduleAutoModals(delay) {
+    clearTimeout(autoModalTimer);
+    autoModalTimer = setTimeout(maybeOpenAutoModals, typeof delay === 'number' ? delay : 320);
   }
 
   function maybeOpenGuideOnFirstEntry() {
-    if (hasSeenGuide()) return;
-    setTimeout(() => {
-      if (!mainScreen.classList.contains('hidden') && !guideBackdrop.classList.contains('open')) {
-        openGuide();
-      }
-    }, 220);
+    scheduleAutoModals(280);
   }
 
   document.getElementById('guideBtn').addEventListener('click', () => {
@@ -6175,7 +7166,36 @@ html, body {
     return 0.75 + hashToUnit(key) * (1.30 - 0.75);
   }
 
-  function createRealStarSVG(c, scale) {
+  function firstStarAuthorKey(star) {
+    if (!star) return '';
+    if (star.authorId) return 'id:' + star.authorId;
+    const nick = String(star.author || '').trim();
+    return nick ? 'nick:' + nick : '';
+  }
+
+  function getFirstStarIdSet(stars) {
+    const firstByAuthor = new Map();
+    (stars || []).forEach(s => {
+      if (!s || s.dbId == null || s.deletedAt) return;
+      const key = firstStarAuthorKey(s);
+      if (!key) return;
+      const prev = firstByAuthor.get(key);
+      if (!prev) { firstByAuthor.set(key, s); return; }
+      const t = Date.parse(s.createdAt || '') || 0;
+      const pt = Date.parse(prev.createdAt || '') || 0;
+      if (t < pt || (t === pt && Number(s.dbId) < Number(prev.dbId))) firstByAuthor.set(key, s);
+    });
+    const ids = new Set();
+    firstByAuthor.forEach(s => ids.add(s.dbId));
+    return ids;
+  }
+
+  function isFirstPaperStar(star) {
+    if (currentRoom === 'main' || !star || star.dbId == null) return false;
+    return getFirstStarIdSet(remoteStars).has(star.dbId);
+  }
+
+  function createRealStarSVG(c, scale, isFirst) {
     const svgNS = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(svgNS, 'svg');
     svg.setAttribute('viewBox', '0 0 40 40');
@@ -6211,6 +7231,26 @@ html, body {
     core.setAttribute('fill', c.bg);
     if (alpha < 1) core.setAttribute('fill-opacity', String(alpha));
     svg.appendChild(core);
+
+    if (isFirst) {
+      const ring = document.createElementNS(svgNS, 'circle');
+      ring.setAttribute('cx', '20');
+      ring.setAttribute('cy', '20');
+      ring.setAttribute('r', '17');
+      ring.setAttribute('fill', 'none');
+      ring.setAttribute('stroke', '#FCE8B4');
+      ring.setAttribute('stroke-width', '0.9');
+      ring.setAttribute('stroke-opacity', '0.72');
+      ring.setAttribute('class', 'first-star-ring');
+      svg.appendChild(ring);
+      const sparkle = document.createElementNS(svgNS, 'circle');
+      sparkle.setAttribute('cx', '35');
+      sparkle.setAttribute('cy', '6');
+      sparkle.setAttribute('r', '1.25');
+      sparkle.setAttribute('fill', '#FCE8B4');
+      sparkle.setAttribute('class', 'first-star-sparkle');
+      svg.appendChild(sparkle);
+    }
     return svg;
   }
 
@@ -6409,9 +7449,11 @@ html, body {
 
     let launchedBtn = null;
     let launchedCenterPx = null;
+    const firstStarIds = currentRoom !== 'main' ? getFirstStarIdSet(stars) : new Set();
     layout.items.forEach((it, idx) => {
       const s = it.star;
       if (s.deletedAt) return;
+      const isFirstStar = currentRoom !== 'main' && firstStarIds.has(s.dbId);
       const isLaunched = !!(s.ts && s.ts === justLaunchedTs);
       const canonX = (it.panel + it.localX / 100) * P;
       if (isLaunched) launchedCenterPx = P + canonX;
@@ -6422,15 +7464,17 @@ html, body {
         if (cp.px < -P || cp.px > contentW + P) return;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'sky-star-btn' + (isLaunched ? ' just-launched' : '');
+        btn.className = 'sky-star-btn' + (isLaunched ? ' just-launched' : '') + (isFirstStar ? ' is-first-star' : '');
         btn.style.left = (cp.px / contentW * 100).toFixed(4) + '%';
         btn.style.top = it.localY.toFixed(3) + '%';
         btn.dataset.band = String(it.panel + 1);
         btn.dataset.copy = cp.tag;
+        if (s.dbId != null) btn.dataset.starId = String(s.dbId);
+        btn.dataset.firstStar = isFirstStar ? '1' : '0';
         btn.style.setProperty('--delay', ((idx % 5) * 0.45) + 's');
         btn.setAttribute('aria-label', (s.author || '친구') + '의 별 쪽지 보기');
 
-        btn.appendChild(createRealStarSVG(getColorObj(s.color), getStarScale(s)));
+        btn.appendChild(createRealStarSVG(getColorObj(s.color), getStarScale(s), isFirstStar));
         btn.addEventListener('click', () => openModal(s));
         skyStarsLayer.appendChild(btn);
         if (isLaunched && (!launchedBtn || (cp.px >= curScroll && cp.px <= curScroll + P))) launchedBtn = btn;
@@ -6512,6 +7556,19 @@ html, body {
     return false;
   }
 
+  function handleBlockedFromRoom(room) {
+    if (room !== currentRoom) return;
+    if (blockedPollRoom === room) return;
+    blockedPollRoom = room;
+    try { closeSheet(); } catch (e) {}
+    try { if (modalBackdrop && modalBackdrop.classList.contains('open')) closeModal(); } catch (e) {}
+    const prof = loadProfile();
+    showOnboard(prof, { keepStatus: true });
+    roomStatusMsg.textContent = '이 밤하늘에서 차단되어 입장할 수 없어요.';
+    roomStatusMsg.className = 'room-status-msg in-use';
+    showToast('이 밤하늘에서 차단되어 입장할 수 없어요.');
+  }
+
   async function syncFromCloud() {
     if (roomPwChanging) return;
     const roomAtReq = currentRoom;
@@ -6524,12 +7581,17 @@ html, body {
         p_nickname: getProfileNick(),
         p_photo: getProfilePhoto()
       });
+      if (isBlockedRes(res)) {
+        if (roomAtReq === currentRoom) handleBlockedFromRoom(roomAtReq);
+        return;
+      }
       if (!res.ok) {
         if (roomAtReq === currentRoom && res.data && res.data.message === 'invalid_password' && getRoomPw() === reqPw) handleInvalidRoomPw();
         return;
       }
       if (!res.data) return;
       if (res.data.ok === false) {
+        if (roomAtReq === currentRoom && res.data.error === 'blocked') { handleBlockedFromRoom(roomAtReq); return; }
         if (roomAtReq === currentRoom && res.data.error === 'invalid_password' && getRoomPw() === reqPw) handleInvalidRoomPw();
         return;
       }
@@ -6540,15 +7602,17 @@ html, body {
       const nextDeleted = [];
       const nowMs = Date.now();
       let hasExpired = false;
-      let nextTitle = DEFAULT_TITLE;
+      let nextTitle = displayRoomTitle(roomAtReq, '');
       let nextTitleRowId = null;
       rows.forEach(r => {
         const p = r.payload || {};
         if (p.kind === 'title' && p.title) {
-          nextTitle = normalizeTitle(p.title);
-          nextTitleRowId = r.id;
+          if (roomAtReq !== 'main') {
+            nextTitle = normalizeTitle(p.title);
+            nextTitleRowId = r.id;
+          }
         } else if (p.text || p.image) {
-          const item = Object.assign({ dbId: r.id }, p);
+          const item = Object.assign({ dbId: r.id, createdAt: r.created_at || '' }, p);
           if (p.deletedAt) {
             const delMs = parseDeletedAtMs(item);
             if (!isNaN(delMs) && nowMs - delMs >= DELETED_TTL_MS) {
@@ -6565,7 +7629,7 @@ html, body {
       titleRowId = nextTitleRowId;
 
       const meta = data.room_meta;
-      const nextMeta = { id: null, ownerId: '', managers: [], pw: '', hasPw: false, members: {} };
+      const nextMeta = { id: null, ownerId: '', managers: [], pw: '', hasPw: false, members: {}, blocked: {}, removed: {} };
       if (meta && meta.id) {
         nextMeta.id = meta.id;
         nextMeta.ownerId = typeof meta.ownerId === 'string' ? meta.ownerId : '';
@@ -6573,13 +7637,15 @@ html, body {
         nextMeta.pw = typeof meta.pw === 'string' ? meta.pw : '';
         nextMeta.hasPw = !!meta.hasPassword;
         nextMeta.members = (meta.members && typeof meta.members === 'object') ? meta.members : {};
+        nextMeta.blocked = (meta.blocked && typeof meta.blocked === 'object') ? meta.blocked : {};
+        nextMeta.removed = (meta.removed && typeof meta.removed === 'object') ? meta.removed : {};
       }
       // 방장이 아니면 pw는 서버에서 마스킹되어 빈 문자열로 온다 → 방 관리용 값은 방장일 때만 유지
       if (nextMeta.ownerId !== getClientId()) nextMeta.pw = '';
       else if (!nextMeta.pw) nextMeta.pw = getRoomPw();
       const metaCompare = { id: nextMeta.id, ownerId: nextMeta.ownerId, managers: nextMeta.managers, pw: nextMeta.pw, hasPw: nextMeta.hasPw };
       const prevCompare = { id: roomMeta.id, ownerId: roomMeta.ownerId, managers: roomMeta.managers, pw: roomMeta.pw, hasPw: roomMeta.hasPw };
-      const membersSig = JSON.stringify(nextMeta.members);
+      const membersSig = JSON.stringify({ members: nextMeta.members, blocked: nextMeta.blocked, removed: nextMeta.removed, managers: nextMeta.managers });
       const metaChanged = JSON.stringify(metaCompare) !== JSON.stringify(prevCompare);
       if (metaChanged || membersSig !== lastMembersSig) {
         const membersChanged = membersSig !== lastMembersSig;
@@ -6601,6 +7667,7 @@ html, body {
       if (skyTitleText.textContent !== nextTitle) {
         skyTitleText.textContent = nextTitle;
       }
+      updateTitleEditAvailability();
       syncRoomHistoryTitle(roomAtReq, nextTitle);
       const sig = computeSkySig(nextStars, nextDeleted);
       if (sig !== lastRenderSig) {
@@ -6653,7 +7720,10 @@ html, body {
       kind: 'room_meta',
       pw: roomMeta.pw || '',
       ownerId: roomMeta.ownerId || '',
-      managers: (roomMeta.managers || []).slice()
+      managers: (roomMeta.managers || []).slice(),
+      members: roomMeta.members || {},
+      blocked: roomMeta.blocked || {},
+      removed: roomMeta.removed || {}
     };
     const nextP = Object.assign(base, patch);
     const changingPw = Object.prototype.hasOwnProperty.call(patch, 'pw');
@@ -6674,7 +7744,9 @@ html, body {
           managers: Array.isArray(res.data.managers) ? res.data.managers.filter(x => typeof x === 'string') : nextP.managers.slice(),
           pw: typeof res.data.pw === 'string' ? res.data.pw : nextP.pw,
           hasPw: !!res.data.hasPassword,
-          members: roomMeta.members || {}
+          members: (res.data.members && typeof res.data.members === 'object') ? res.data.members : (nextP.members || {}),
+          blocked: (res.data.blocked && typeof res.data.blocked === 'object') ? res.data.blocked : (nextP.blocked || {}),
+          removed: (res.data.removed && typeof res.data.removed === 'object') ? res.data.removed : (nextP.removed || {})
         };
         if (changingPw) setRoomPwCache(currentRoom, roomMeta.pw);
         updateRoomMetaUI();
@@ -6705,6 +7777,8 @@ html, body {
     foldStep = 0;
     foldStage.classList.remove('active');
     writeMode.style.display = 'block';
+    if (reactionToggleInput) reactionToggleInput.checked = true;
+    if (reactionToggleRow) reactionToggleRow.classList.toggle('hidden', currentRoom !== 'main');
     sheetTitle.textContent = '같이 띄울 종이별 쓰기';
     sheetBackdrop.classList.add('open');
   }
@@ -6731,6 +7805,20 @@ html, body {
   function renderModalExtras(star) {
     const prof = loadProfile();
     const myNick = prof ? prof.nick : '친구';
+    const reactionsOff = currentRoom === 'main' && !!star && star.allowReactions === false;
+    const likeRow = modalLikeBtn ? modalLikeBtn.closest('.like-row') : null;
+    const commentForm = modalCommentInput ? modalCommentInput.closest('.comment-form') : null;
+    const offNotice = document.getElementById('modalReactionsOff');
+    if (likeRow) likeRow.classList.toggle('hidden', reactionsOff);
+    if (commentForm) commentForm.classList.toggle('hidden', reactionsOff);
+    if (modalCommentsList) modalCommentsList.classList.toggle('hidden', reactionsOff);
+    if (offNotice) offNotice.classList.toggle('hidden', !reactionsOff);
+    if (reactionsOff) {
+      if (modalCommentsList) modalCommentsList.innerHTML = '';
+      modalLikeBtn.classList.remove('liked');
+      modalLikeNames.textContent = '';
+      return;
+    }
     const likes = Array.isArray(star.likes) ? star.likes : [];
     const likedByMe = likes.includes(myNick);
     modalLikeBtn.classList.toggle('liked', likedByMe);
@@ -6779,7 +7867,7 @@ html, body {
   function applyStarPayloadLocal(dbId, payload) {
     const idx = remoteStars.findIndex(s => s.dbId === dbId);
     if (idx !== -1) {
-      remoteStars[idx] = Object.assign({ dbId: dbId }, payload);
+      remoteStars[idx] = Object.assign({}, remoteStars[idx], payload, { dbId: dbId });
       lastRenderSig = computeSkySig(remoteStars, remoteDeleted);
       if (activeStarDbId === dbId) renderModalExtras(remoteStars[idx]);
     }
@@ -6805,6 +7893,7 @@ html, body {
     const myNick = prof ? prof.nick : '친구';
     const star = remoteStars.find(s => s.dbId === activeStarDbId);
     if (!star) return;
+    if (currentRoom === 'main' && star.allowReactions === false) return;
     const curLikes = Array.isArray(star.likes) ? star.likes.slice() : [];
     const pos = curLikes.indexOf(myNick);
     if (pos >= 0) curLikes.splice(pos, 1);
@@ -6822,6 +7911,12 @@ html, body {
 
   async function submitComment() {
     if (!activeStarDbId) return;
+    const star = remoteStars.find(s => s.dbId === activeStarDbId);
+    if (currentRoom === 'main' && star && star.allowReactions === false) {
+      modalCommentInput.value = '';
+      renderModalExtras(star);
+      return;
+    }
     const txt = modalCommentInput.value.trim();
     if (!txt) { modalCommentInput.focus(); return; }
     const prof = loadProfile();
@@ -6829,7 +7924,6 @@ html, body {
     const myPhoto = (prof && prof.photo) ? prof.photo : '';
     const newCm = { author: myNick, authorId: getClientId(), photo: myPhoto, text: txt, ts: Date.now() };
     modalCommentInput.value = '';
-    const star = remoteStars.find(s => s.dbId === activeStarDbId);
     const prevComments = star && Array.isArray(star.comments) ? star.comments.slice() : [];
     const nextComments = prevComments.concat([newCm]);
     if (star) {
@@ -6882,6 +7976,12 @@ html, body {
     txt.textContent = '✦ ' + (star.date || '') + who;
     modalDate.appendChild(txt);
     if (isOwnerAuthor(star.authorId)) modalDate.appendChild(createOwnerBadge());
+    if (isFirstPaperStar(star)) {
+      const badge = document.createElement('span');
+      badge.className = 'first-star-badge';
+      badge.textContent = '첫 종이별';
+      modalDate.appendChild(badge);
+    }
   }
 
   function openModal(star) {
@@ -7194,6 +8294,7 @@ html, body {
         };
         if (typeof pos.skyPanel === 'number') item.skyPanel = pos.skyPanel;
         if (imageUrl) item.image = imageUrl;
+        if (currentRoom === 'main' && reactionToggleInput && !reactionToggleInput.checked) item.allowReactions = false;
         justLaunchedTs = ts;
         remoteStars = remoteStars.concat([item]);
         stripInput.value = '';
@@ -7203,12 +8304,14 @@ html, body {
 
         let created = null;
         try {
-          const res = await sbRpc('create_star', { p_room: currentRoom, p_pw: getRoomPw(), p_payload: item });
+          const res = await sbRpc('create_star', { p_room: currentRoom, p_pw: getRoomPw(), p_payload: item, p_client_id: getClientId() });
           if (res.ok && res.data && res.data.id) created = res.data;
         } catch (e) {}
         if (created) {
           item.dbId = created.id;
+          item.createdAt = created.created_at || new Date().toISOString();
           lastRenderSig = computeSkySig(remoteStars, remoteDeleted);
+          renderSky();
         } else {
           remoteStars = remoteStars.filter(s => s !== item);
           justLaunchedTs = null;
@@ -7224,7 +8327,18 @@ html, body {
     }
   });
 
+  function updateTitleEditAvailability() {
+    const isMain = currentRoom === 'main';
+    const btn = document.getElementById('editTitleBtn');
+    if (!btn) return;
+    btn.disabled = isMain;
+    btn.classList.toggle('title-readonly', isMain);
+    btn.setAttribute('aria-label', isMain ? '모두의 밤하늘은 제목을 바꿀 수 없어요' : '밤하늘 제목 바꾸기');
+    btn.title = isMain ? '모두의 밤하늘은 제목을 바꿀 수 없어요' : '';
+  }
+
   document.getElementById('editTitleBtn').addEventListener('click', () => {
+    if (currentRoom === 'main') return;
     titleEditInput.value = skyTitleText.textContent;
     titleModalBackdrop.classList.add('open');
     setTimeout(() => titleEditInput.focus(), 50);
@@ -7238,16 +8352,19 @@ html, body {
   });
 
   document.getElementById('titleSaveBtn').addEventListener('click', async () => {
+    if (currentRoom === 'main') { titleModalBackdrop.classList.remove('open'); return; }
     const v = titleEditInput.value.trim();
     if (!v) return;
-    skyTitleText.textContent = v;
-    syncRoomHistoryTitle(currentRoom, v);
+    const nextTitle = displayRoomTitle(currentRoom, v);
+    skyTitleText.textContent = nextTitle;
+    const v2 = nextTitle;
+    syncRoomHistoryTitle(currentRoom, nextTitle);
     titleModalBackdrop.classList.remove('open');
     try {
       if (titleRowId) {
-        await patchStar(titleRowId, { kind: 'title', title: v });
+        await patchStar(titleRowId, { kind: 'title', title: v2 });
       } else {
-        const res = await sbRpc('create_star', { p_room: currentRoom, p_pw: getRoomPw(), p_payload: { kind: 'title', title: v } });
+        const res = await sbRpc('create_star', { p_room: currentRoom, p_pw: getRoomPw(), p_payload: { kind: 'title', title: v2 }, p_client_id: getClientId() });
         if (res.ok && res.data && res.data.id) titleRowId = res.data.id;
       }
     } catch (e) {}
@@ -7285,6 +8402,8 @@ html, body {
   function collectRoomParticipants() {
     const map = new Map();
     const ownerId = roomMeta.ownerId || '';
+    const blocked = roomMeta.blocked && typeof roomMeta.blocked === 'object' ? roomMeta.blocked : {};
+    const removed = roomMeta.removed && typeof roomMeta.removed === 'object' ? roomMeta.removed : {};
     const touch = (key, author, kind, photo) => {
       if (!key || key === ownerId) return;
       let entry = map.get(key);
@@ -7298,9 +8417,10 @@ html, body {
       if (kind === 'star') entry.stars++;
       else if (kind === 'comment') entry.comments++;
     };
-    // 1) 방에 들어온 적 있는 친구 (members 접속 기록)
+    // 1) 방에 들어온 친구 (members 접속 기록). 차단·내보내기 된 친구는 제외
     const members = roomMeta.members && typeof roomMeta.members === 'object' ? roomMeta.members : {};
     Object.keys(members).forEach(cid => {
+      if (blocked[cid] || removed[cid]) return;
       const m = members[cid] || {};
       touch(cid, m.nickname || '', 'member', m.photo || '');
     });
@@ -7308,10 +8428,16 @@ html, body {
 
     // 2) 별/댓글 작성자 (구버전: authorId가 없으면 닉네임 키 'legacy:닉네임'으로)
     const touchAuthor = (authorId, author, kind, photo) => {
-      if (authorId) { touch(authorId, author, kind, photo); return; }
+      if (authorId) {
+        if (blocked[authorId] || removed[authorId]) return;
+        touch(authorId, author, kind, photo);
+        return;
+      }
       const nick = (author || '').trim();
       if (!nick) return;
-      touch('legacy:' + nick, author, kind, photo);
+      const legacyKey = 'legacy:' + nick;
+      if (blocked[legacyKey] || removed[legacyKey]) return;
+      touch(legacyKey, author, kind, photo);
     };
     remoteStars.concat(remoteDeleted).forEach(s => {
       touchAuthor(s.authorId, s.author, 'star', s.photo);
@@ -7332,12 +8458,67 @@ html, body {
     return list;
   }
 
+  function renderBlockedList() {
+    const el = document.getElementById('roomBlockedList');
+    if (!el) return;
+    el.innerHTML = '';
+    const blocked = roomMeta.blocked && typeof roomMeta.blocked === 'object' ? roomMeta.blocked : {};
+    const keys = Object.keys(blocked);
+    if (!keys.length) {
+      const empty = document.createElement('div');
+      empty.className = 'rm-empty';
+      empty.textContent = '아직 차단된 친구가 없어요.';
+      el.appendChild(empty);
+      return;
+    }
+    keys.forEach(key => {
+      const b = blocked[key] || {};
+      const row = document.createElement('div');
+      row.className = 'rm-blocked-row';
+      row.dataset.blockedId = key;
+      const info = document.createElement('div');
+      info.className = 'rm-member-info';
+      let av;
+      if (b.photo) {
+        av = document.createElement('img');
+        av.className = 'rm-member-avatar';
+        av.src = b.photo;
+        av.alt = '';
+      } else {
+        av = document.createElement('span');
+        av.className = 'rm-member-avatar';
+        av.textContent = (b.nickname || '?').trim().charAt(0) || '?';
+      }
+      info.appendChild(av);
+      const text = document.createElement('div');
+      text.className = 'rm-member-text';
+      const nm = document.createElement('span');
+      nm.className = 'rm-member-name';
+      nm.textContent = (b.nickname || '친구').trim() || '친구';
+      const sub = document.createElement('span');
+      sub.className = 'rm-member-sub';
+      sub.textContent = '차단됨';
+      text.appendChild(nm);
+      text.appendChild(sub);
+      info.appendChild(text);
+      row.appendChild(info);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'rm-unblock-btn';
+      btn.textContent = '차단 해제';
+      btn.addEventListener('click', () => unblockMember(key));
+      row.appendChild(btn);
+      el.appendChild(row);
+    });
+  }
+
   function renderRoomManage() {
     if (!isRoomOwner()) return;
     const pw = roomMeta.pw || '';
     roomPwStateMsg.textContent = pw ? '지금 비밀번호가 설정되어 있어요. 보기 버튼을 누르면 확인할 수 있어요.' : '지금은 비밀번호가 없는 방이에요.';
     setRoomPwCurrentShown(roomPwCurrentShown);
     renderRoomDeleteSection();
+    renderBlockedList();
     roomMembersList.innerHTML = '';
     const participants = collectRoomParticipants();
     if (!participants.length) {
@@ -7352,6 +8533,8 @@ html, body {
       const row = document.createElement('div');
       row.className = 'rm-member-row';
       row.dataset.memberId = pt.id;
+      const main = document.createElement('div');
+      main.className = 'rm-member-main';
       const info = document.createElement('div');
       info.className = 'rm-member-info';
       let av;
@@ -7380,7 +8563,7 @@ html, body {
       text.appendChild(nm);
       text.appendChild(sub);
       info.appendChild(text);
-      row.appendChild(info);
+      main.appendChild(info);
 
       const on = managers.indexOf(pt.managerKey) !== -1;
       const btn = document.createElement('button');
@@ -7389,7 +8572,26 @@ html, body {
       btn.textContent = on ? '권한 있음' : '권한 없음';
       btn.setAttribute('aria-pressed', on ? 'true' : 'false');
       btn.addEventListener('click', () => toggleManager(pt.managerKey));
-      row.appendChild(btn);
+      main.appendChild(btn);
+      row.appendChild(main);
+
+      const actions = document.createElement('div');
+      actions.className = 'rm-member-actions';
+      const kickBtn = document.createElement('button');
+      kickBtn.type = 'button';
+      kickBtn.className = 'rm-action-btn kick';
+      kickBtn.textContent = '내보내기';
+      kickBtn.title = '밤하늘 입장 기록과 권한만 정리해요. 종이별은 그대로 남아요.';
+      kickBtn.addEventListener('click', () => kickMember(pt));
+      const banBtn = document.createElement('button');
+      banBtn.type = 'button';
+      banBtn.className = 'rm-action-btn ban';
+      banBtn.textContent = '차단하기';
+      banBtn.title = '이 밤하늘에 들어오거나 종이별·댓글을 남기지 못하게 해요.';
+      banBtn.addEventListener('click', () => banMember(pt));
+      actions.appendChild(kickBtn);
+      actions.appendChild(banBtn);
+      row.appendChild(actions);
       roomMembersList.appendChild(row);
     });
   }
@@ -7406,6 +8608,63 @@ html, body {
       showToast(i >= 0 ? '지울 권한을 해제했어요!' : '지울 권한을 줬어요!');
     } else {
       showToast('저장하지 못했어요. 다시 시도해 주세요.');
+    }
+  }
+
+  async function kickMember(pt) {
+    if (!isRoomOwner()) return;
+    const members = Object.assign({}, roomMeta.members || {});
+    if (pt.id.indexOf('legacy:') !== 0) delete members[pt.id];
+    const managers = (roomMeta.managers || []).filter(k => k !== pt.managerKey && k !== pt.id);
+    const removed = Object.assign({}, roomMeta.removed || {});
+    removed[pt.id] = {
+      nickname: pt.name || '친구',
+      photo: pt.photo || '',
+      removedAt: new Date().toISOString(),
+      legacy: !!pt.isLegacy
+    };
+    const ok = await saveRoomMeta({ members, managers, removed });
+    if (ok) {
+      renderRoomManage();
+      showToast('밤하늘에서 내보냈어요. 종이별은 그대로 남아 있어요.');
+    } else {
+      showToast('내보내지 못했어요. 다시 시도해 주세요.');
+    }
+  }
+
+  async function banMember(pt) {
+    if (!isRoomOwner()) return;
+    const members = Object.assign({}, roomMeta.members || {});
+    if (pt.id.indexOf('legacy:') !== 0) delete members[pt.id];
+    const managers = (roomMeta.managers || []).filter(k => k !== pt.managerKey && k !== pt.id);
+    const blocked = Object.assign({}, roomMeta.blocked || {});
+    blocked[pt.id] = {
+      nickname: pt.name || '친구',
+      photo: pt.photo || '',
+      blockedAt: new Date().toISOString(),
+      legacy: !!pt.isLegacy
+    };
+    const removed = Object.assign({}, roomMeta.removed || {});
+    delete removed[pt.id];
+    const ok = await saveRoomMeta({ members, managers, blocked, removed });
+    if (ok) {
+      renderRoomManage();
+      showToast('밤하늘에서 차단했어요. 이제 들어오거나 글을 남길 수 없어요.');
+    } else {
+      showToast('차단하지 못했어요. 다시 시도해 주세요.');
+    }
+  }
+
+  async function unblockMember(key) {
+    if (!isRoomOwner()) return;
+    const blocked = Object.assign({}, roomMeta.blocked || {});
+    delete blocked[key];
+    const ok = await saveRoomMeta({ blocked });
+    if (ok) {
+      renderRoomManage();
+      showToast('차단을 해제했어요.');
+    } else {
+      showToast('차단을 해제하지 못했어요. 다시 시도해 주세요.');
     }
   }
 
@@ -7604,6 +8863,7 @@ html, body {
     return {
       ok: !!(res.ok && res.data && res.data.ok !== false),
       invalid: isInvalidPwRes(res),
+      blocked: isBlockedRes(res),
       networkError: !!res.networkError,
       status: res.status
     };
@@ -7638,8 +8898,22 @@ html, body {
         return;
       }
       if (!info.hasPw) {
-        setRoomPwCache(code, '');
-        finishRoomSwitch(entry);
+        setRoomSwitcherMsg('밤하늘 확인 중...');
+        const chkNoPw = await verifyRoomPw(code, '');
+        if (chkNoPw.ok) {
+          setRoomPwCache(code, '');
+          finishRoomSwitch(entry);
+          return;
+        }
+        if (chkNoPw.blocked) {
+          setRoomSwitcherMsg('이 밤하늘에서 차단되어 입장할 수 없어요.', true);
+          return;
+        }
+        if (chkNoPw.networkError) {
+          setRoomSwitcherMsg('확인하지 못했어요. 잠시 후 다시 시도해 주세요.', true);
+          return;
+        }
+        setRoomSwitcherMsg('밤하늘에 들어가지 못했어요. 잠시 후 다시 시도해 주세요.', true);
         return;
       }
       const cachedPw = getRoomPw(code);
@@ -7652,6 +8926,10 @@ html, body {
       const chk = await verifyRoomPw(code, cachedPw);
       if (chk.ok) {
         finishRoomSwitch(entry);
+        return;
+      }
+      if (chk.blocked) {
+        setRoomSwitcherMsg('이 밤하늘에서 차단되어 입장할 수 없어요.', true);
         return;
       }
       if (chk.invalid) {
@@ -7692,7 +8970,9 @@ html, body {
         finishRoomSwitch({ code: pending.code, title: pending.title });
         return;
       }
-      if (chk.invalid) {
+      if (chk.blocked) {
+        roomSwitchPwError.textContent = '이 밤하늘에서 차단되어 입장할 수 없어요.';
+      } else if (chk.invalid) {
         roomSwitchPwError.textContent = '비밀번호가 맞지 않아요. 다시 입력해 주세요.';
         roomSwitchPwInput.focus();
         roomSwitchPwInput.select();
@@ -7772,12 +9052,14 @@ html, body {
     remoteDeleted = [];
     titleRowId = null;
     lastRenderSig = '';
-    roomMeta = { id: null, ownerId: '', managers: [], pw: '', hasPw: false, members: {} };
+    roomMeta = { id: null, ownerId: '', managers: [], pw: '', hasPw: false, members: {}, blocked: {}, removed: {} };
     lastMembersSig = '';
     lastOwnerClaimAt = 0;
+    blockedPollRoom = '';
     updateRoomMetaUI();
     updateDeletedBadge();
-    skyTitleText.textContent = DEFAULT_TITLE;
+    skyTitleText.textContent = MAIN_ROOM_TITLE;
+    updateTitleEditAvailability();
     renderSky();
   }
 
@@ -7852,7 +9134,8 @@ html, body {
     const ownerId = roomMeta.ownerId || '';
     const myId = getClientId();
     const members = roomMeta.members && typeof roomMeta.members === 'object' ? roomMeta.members : {};
-    const list = Object.keys(members).map(cid => {
+    const blocked = roomMeta.blocked && typeof roomMeta.blocked === 'object' ? roomMeta.blocked : {};
+    const list = Object.keys(members).filter(cid => !blocked[cid]).map(cid => {
       const m = members[cid] || {};
       const t = Date.parse(m.lastSeen || '');
       return {
@@ -7960,7 +9243,14 @@ html, body {
   let lastMembersRosterSig = '';
   function membersRosterSig() {
     const members = roomMeta.members && typeof roomMeta.members === 'object' ? roomMeta.members : {};
-    return JSON.stringify(Object.keys(members).sort().map(k => [k, (members[k] || {}).nickname || '', ((members[k] || {}).photo || '').length]));
+    const blocked = roomMeta.blocked && typeof roomMeta.blocked === 'object' ? roomMeta.blocked : {};
+    const removed = roomMeta.removed && typeof roomMeta.removed === 'object' ? roomMeta.removed : {};
+    return JSON.stringify({
+      managers: roomMeta.managers || [],
+      members: Object.keys(members).sort().map(k => [k, (members[k] || {}).nickname || '', ((members[k] || {}).photo || '').length]),
+      blocked: Object.keys(blocked).sort(),
+      removed: Object.keys(removed).sort()
+    });
   }
   function onMembersChanged() {
     updateFriendsOnlineBadge();
