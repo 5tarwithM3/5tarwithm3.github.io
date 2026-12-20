@@ -4803,6 +4803,22 @@ input, textarea {
   const todayStr = now.getFullYear() + '.' + String(now.getMonth()+1).padStart(2,'0') + '.' + String(now.getDate()).padStart(2,'0') + ' (' + WEEKDAYS[now.getDay()] + ')';
 
   const urlParams = new URLSearchParams(window.location.search);
+  // 구주소(wooyo1126.github.io/5tarwithMe)에서 넘어온 자동 이어하기 코드 (#transfer=CODE 또는 ?transfer=CODE)
+  const hashParams = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
+  const initialTransferCode = (hashParams.get('transfer') || urlParams.get('transfer') || '').trim();
+  if (hashParams.has('transfer') || urlParams.has('transfer')) {
+    try {
+      const cleanTransferUrl = new URL(window.location.href);
+      cleanTransferUrl.searchParams.delete('transfer');
+      if (cleanTransferUrl.hash) {
+        const cleanHashParams = new URLSearchParams(cleanTransferUrl.hash.replace(/^#/, ''));
+        cleanHashParams.delete('transfer');
+        const restHash = cleanHashParams.toString();
+        cleanTransferUrl.hash = restHash ? '#' + restHash : '';
+      }
+      window.history.replaceState({}, '', cleanTransferUrl.toString());
+    } catch (e) {}
+  }
   const LAST_ROOM_KEY = 'sky_last_room_v1';
   const ROOM_HISTORY_KEY = 'sky_room_history_v1';
   const ROOM_HISTORY_MAX = 20;
@@ -6257,7 +6273,7 @@ input, textarea {
     return out.slice(0, ROOM_HISTORY_MAX);
   }
 
-  function applyTransferPayload(data) {
+  function applyTransferPayload(data, opts) {
     const p = (data && data.payload) || {};
     const clientId = String((data && data.clientId) || p.clientId || '').trim();
     const nick = String(p.nick || '').trim();
@@ -6289,6 +6305,9 @@ input, textarea {
       ? p.lastRoom.trim()
       : (cleanHist[0] && cleanHist[0].code ? cleanHist[0].code : 'main');
     try { localStorage.setItem(LAST_ROOM_KEY, target); } catch (e) {}
+    if (opts && opts.skipRedirect) {
+      return { profile: { nick: nick, photo: typeof p.photo === 'string' ? p.photo : '' }, target: target };
+    }
     try {
       const u = new URL(window.location.href);
       if (target === 'main') u.searchParams.delete('room');
@@ -9637,6 +9656,43 @@ input, textarea {
   } catch (e) {}
   const savedProf = loadProfile();
   (async function initApp() {
+    if (initialTransferCode) {
+      const autoCode = normalizeTransferCode(initialTransferCode);
+      onboardScreen.classList.add('hidden');
+      try {
+        const nextSessionId = makeDeviceSessionId();
+        const res = await sbRpc('redeem_transfer_code', { p_code: autoCode, p_new_session_id: nextSessionId });
+        if (res.ok && res.data && res.data.ok && res.data.payload) {
+          cachedDeviceSessionId = nextSessionId;
+          try { localStorage.setItem(DEVICE_SESSION_KEY, nextSessionId); } catch (e) {}
+          let applied = null;
+          try {
+            applied = applyTransferPayload(res.data, { skipRedirect: true });
+          } catch (e) {
+            applied = null;
+          }
+          if (applied) {
+            currentRoom = applied.target;
+            updateRoomUrl(currentRoom);
+            blockedPollRoom = '';
+            removedPollRoom = '';
+            recordRoomVisit(currentRoom);
+            showMain(applied.profile);
+            syncFromCloud();
+            showToast('이전 주소에서 계정을 자동으로 이어받았어요.');
+            return;
+          }
+          showToast('이전 주소에서 계정을 이어받지 못했어요. 잠시 후 다시 시도해 주세요.');
+        } else {
+          const err = sbErrCode(res);
+          if (err === 'invalid_code') showToast('이전하기 코드가 만료되었거나 이미 사용했어요. 새 주소에서 다시 시작해 주세요.');
+          else if (res.networkError) showToast('연결하지 못했어요. 잠시 후 다시 시도해 주세요.');
+          else showToast('이전 주소에서 계정을 이어받지 못했어요. 잠시 후 다시 시도해 주세요.');
+        }
+      } catch (e) {
+        showToast('이전 주소에서 계정을 이어받지 못했어요. 잠시 후 다시 시도해 주세요.');
+      }
+    }
     if (savedProf && savedProf.nick) {
       try {
         const sres = await sbRpc('verify_client_session', { p_client_id: getClientId(), p_session_id: getDeviceSessionId() });
