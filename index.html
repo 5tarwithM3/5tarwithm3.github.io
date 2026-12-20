@@ -7713,6 +7713,7 @@ input, textarea {
     try { nickInput.value = ''; } catch (e) {}
     try { roomInput.value = ''; } catch (e) {}
     try { roomPwInput.value = ''; } catch (e) {}
+    try { roomPwInput.placeholder = '비밀번호 (선택 · 없으면 비워두기)'; } catch (e) {}
     try { photoPreview.removeAttribute('src'); photoPreview.classList.remove('has-photo'); } catch (e) {}
     blockedPollRoom = '';
     removedPollRoom = '';
